@@ -1,16 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.3
+Arsip Dakwah Manhaj Salaf - Update v2.7.4
+
+v2.7.4:
+1. BACA SELENGKAPNYA: caption tidak lagi memanjang ke bawah. Kini area scroll berukuran normal (tinggi tetap), caption sepanjang apa pun tidak terpotong dan bisa digulir sampai akhir. Blok/seleksi teks untuk disalin tetap ada saat digulir.
+2. BUKA POSTER MAKER: tampil layar "Membuka Poster Maker" seketika, unduhan latar (riwayat GitHub) dibatalkan dan pemuat gambar dihentikan sebelum pindah halaman, ditambah pemuatan awal maker.html saat sidebar dibuka dan percobaan ulang otomatis bila belum berpindah.
+3. PENCARIAN TANPA LAG: mengetik tidak lagi membekukan keyboard. Saran muncul setelah selesai mengetik (maks 30 baris), daftar poster difilter saat tekan Enter, ada tombol X untuk menghapus. Teks pencarian disimpan sekali (cache) sehingga tidak ada pembacaan tata letak per poster. Kata default tipis di kolom pencarian tetap.
 
 v2.7.3:
 1. IKON KLIP KERTAS: kini garis dua warna emas dan abu khas website (seperti ikon lain) dan sedikit diperkecil sehingga ukurannya sama dengan ikon lain di sidebar.
 2. MODE RINGKAS: tombol "i" kategori tidak lagi melorot ke bawah, sejajar dengan nama kategori.
 3. PENCARIAN: hasil pencarian tidak lagi tertimpa tombol Penanda / Urutan yang melayang. Latar hasil dibuat solid dan blur dihapus agar lebih ringan.
-
-v2.7.2:
-1. MODE RINGKAS - KATEGORI BISA DIGESER: area sentuh tombol "i" memakai elemen semu yang di mode ringkas menempel ke seluruh layar, sehingga menahan geseran kanan-kiri. Kini dibatasi tepat di sekitar tombol. Ditambah geser dengan mouse di desktop, bayangan pinggir penanda masih ada konten ke kiri/kanan, dan kategori aktif otomatis berada di tengah.
-2. TIDAK LAGI NGEZOOM: elemen yang sama membuat halaman melebar 8px (layar tampak ter-zoom). Diperbaiki, ditambah pengaman agar halaman tidak pernah bisa melebar ke samping.
-3. KETUK AREA ATAS PENCARIAN TIDAK LAGI MEMBUKA INFO KATEGORI (Rumah Tangga / bulan haram).
-4. Kategori aktif kini sinkron saat berpindah antara tampilan utama dan ringkas. Judul poster di mode ringkas tidak lagi tertutup klip kertas dan tidak menyempit bila gambar gagal dimuat.
 -->
 
 <!DOCTYPE html>
@@ -297,6 +296,11 @@ v2.7.2:
         .search-wrapper{position:relative;max-width:550px;margin:-25px auto 25px auto;width:90%;z-index:40;}
         #search{ width:100%;padding:14px 20px;border:none; border-radius:24px;font-size:16px;outline:none; background:rgba(255, 255, 255, 0.12); color:#fff; box-shadow:0 8px 32px rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); border: 1px solid rgba(255, 255, 255, 0.1); transition: 0.3s; }
         #search:focus{background:rgba(255, 255, 255, 0.25);border-color:rgba(212, 175, 55, 0.3);}
+        #search{ padding-right:46px; }
+        #searchClear{ position:absolute; right:10px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; border:1px solid rgba(212,175,55,0.45); background:rgba(0,0,0,0.35); color:#D4AF37; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; z-index:2; }
+        #searchClear:hover{ background:#D4AF37; color:#111; }
+        #search:placeholder-shown + #searchClear{ display:none; }
+        #search-result .search-more{ cursor:default; color:#888; font-size:12px; text-align:center; }
         #search-result{ position:absolute;top:calc(100% + 10px);left:0;right:0; background:#151515; border:1px solid rgba(255, 255, 255, 0.1); border-radius:16px; overflow:hidden; max-height:350px; overflow-y:auto; display:none; z-index:9999; }
         .search-item{padding:12px 16px;border-bottom:1px solid rgba(255, 255, 255, 0.05);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;transition:0.2s;}
         .search-item:hover{background:rgba(212, 175, 55, 0.15);color:#D4AF37;}
@@ -490,7 +494,10 @@ v2.7.2:
         .poster-content-wrapper{ position:relative; color:#ddd; line-height:1.8; font-size:15px; overflow:hidden; transition:max-height 0.4s ease; text-align:center; }
         .poster-content-wrapper.collapsed{ max-height:250px; }
         .cap2{ white-space:pre-wrap; overflow-wrap:break-word; word-break:normal; }
-        .poster-content-wrapper.expanded{ max-height:2000px; }
+        .poster-content-wrapper.expanded{ max-height:min(60vh,460px); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; scrollbar-width:thin; scrollbar-color:rgba(212,175,55,.55) transparent; }
+        .poster-content-wrapper.expanded::-webkit-scrollbar{ width:6px; }
+        .poster-content-wrapper.expanded::-webkit-scrollbar-thumb{ background:rgba(212,175,55,.55); border-radius:6px; }
+        .poster-content-wrapper.expanded::-webkit-scrollbar-track{ background:transparent; }
         .read-more-btn{ display:inline-block; margin-top:10px; background:transparent; color:#D4AF37; border:none; font-weight:bold; cursor:pointer; font-size:14px; padding:5px 0; text-decoration:underline; }
         .read-more-btn:hover{ color:#fff; }
 
@@ -842,7 +849,9 @@ v2.7.2:
         .modal-card .sub-caption { color: #bbb; font-size: 14px; text-align: center; margin-bottom: 15px; font-style: italic; }
         .modal-card .m-content { color: #ddd; font-size: 14px; line-height: 1.6; text-align: center; overflow: hidden; transition: max-height 0.4s ease; }
         .modal-card .m-content.collapsed { max-height: 180px; }
-        .modal-card .m-content.expanded { max-height: 3000px; }
+        .modal-card .m-content.expanded { max-height: min(45vh,420px); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; scrollbar-width: thin; scrollbar-color: rgba(212,175,55,.55) transparent; }
+        .modal-card .m-content.expanded::-webkit-scrollbar { width: 6px; }
+        .modal-card .m-content.expanded::-webkit-scrollbar-thumb { background: rgba(212,175,55,.55); border-radius: 6px; }
         .modal-card .m-read-more-btn { display: block; margin: 10px auto; background: transparent; color: #D4AF37; border: none; font-weight: bold; cursor: pointer; font-size: 14px; text-decoration: underline; }
         
         .modal-card .m-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 15px; }
@@ -1312,7 +1321,7 @@ v2.7.2:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.3</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.4</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1341,7 +1350,8 @@ v2.7.2:
         <div class="sub-title"><svg class="ic ic-m" aria-hidden="true"><use href="#ic-sparkle"/></svg>Manhaj Salaf<svg class="ic ic-ml" aria-hidden="true"><use href="#ic-sparkle"/></svg></div>
     </div>
     <div class="search-wrapper">
-        <input type="text" id="search" placeholder="Cari judul, kategori, tag, caption...">
+        <input type="text" id="search" placeholder="Cari judul, kategori, tag, caption..." autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button type="button" id="searchClear" aria-label="Hapus pencarian" title="Hapus pencarian" onclick="hapusPencarian()"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div id="search-result"></div>
     </div>
     
@@ -1553,7 +1563,7 @@ v2.7.2:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.3';
+        const APP_VERSION = 'v2.7.4';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1614,6 +1624,11 @@ v2.7.2:
         }
 
         function openSidebar() {
+            if (!document.getElementById('prefetchMaker')) {
+                const l = document.createElement('link');
+                l.id = 'prefetchMaker'; l.rel = 'prefetch'; l.href = 'maker.html';
+                document.head.appendChild(l);
+            }
             document.getElementById('sidebarOverlay').classList.add('active');
             document.getElementById('sidebarDrawer').classList.add('active');
         }
@@ -1628,9 +1643,46 @@ v2.7.2:
             if (menu === 'arsip') {
                 scrollToTop();
             } else if (menu === 'maker') {
-                window.location.href = 'maker.html';
+                bukaMakerCepat();
             }
         }
+
+        /* v2.7.4: pindah ke Poster Maker dengan cepat (umpan balik seketika, hentikan kerja latar, coba ulang bila macet) */
+        const _fetchAktif = new Set();
+        let _makerBuka = false;
+        function batalkanKerjaLatar() {
+            _fetchAktif.forEach(function(c) { try { c.abort(); } catch (e) {} });
+            _fetchAktif.clear();
+            try { if (typeof lzCardIO !== 'undefined' && lzCardIO) lzCardIO.disconnect(); } catch (e) {}
+            try { if (typeof lzRaf !== 'undefined' && lzRaf) cancelAnimationFrame(lzRaf); } catch (e) {}
+        }
+        function bukaMakerCepat() {
+            if (_makerBuka) return;
+            _makerBuka = true;
+            let ov = document.getElementById('makerOverlay');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'makerOverlay';
+                ov.setAttribute('role', 'status');
+                ov.style.cssText = 'position:fixed;inset:0;z-index:1000000;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#D4AF37;font-family:Segoe UI,Arial,sans-serif;';
+                ov.innerHTML = '<div style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(212,175,55,0.2);border-top-color:#D4AF37;animation:makerSpin .8s linear infinite;"></div><div style="font-size:15px;letter-spacing:.5px;">Membuka Poster Maker...</div><style>@keyframes makerSpin{to{transform:rotate(360deg)}}</style>';
+                document.body.appendChild(ov);
+            }
+            batalkanKerjaLatar();
+            requestAnimationFrame(function() {
+                requestAnimationFrame(function() { window.location.href = 'maker.html'; });
+            });
+            setTimeout(function() {
+                if (_makerBuka && document.getElementById('makerOverlay')) window.location.assign('maker.html');
+            }, 7000);
+        }
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) {
+                _makerBuka = false;
+                const ov = document.getElementById('makerOverlay');
+                if (ov) ov.remove();
+            }
+        });
 
         // SISTEM SMOOTH & REAL-PROGRESS DRIVER
         let currentProgress = 0;
@@ -2515,6 +2567,7 @@ v2.7.2:
 
             document.getElementById('search').value = '';
             document.getElementById('search-result').style.display = 'none';
+            if (typeof searchToken !== 'undefined') searchToken++;
 
             filterDisplayPosters();
             setTimeout(() => { document.getElementById('post-list').scrollIntoView({ behavior: urutTerbaru ? 'auto' : 'smooth', block: 'start' }); }, 200);
@@ -2761,12 +2814,13 @@ v2.7.2:
         }
         async function fetchJsonWaktu(url, ms) {
             const ctl = ('AbortController' in window) ? new AbortController() : null;
+            if (ctl) _fetchAktif.add(ctl);
             const t = setTimeout(function() { if (ctl) ctl.abort(); }, ms || 15000);
             try {
                 const res = await fetch(url, ctl ? { signal: ctl.signal } : {});
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return await res.json();
-            } finally { clearTimeout(t); }
+            } finally { clearTimeout(t); if (ctl) _fetchAktif.delete(ctl); }
         }
         function hariLokalDariIso(iso) {
             const d = new Date(iso);
@@ -3272,6 +3326,7 @@ v2.7.2:
                 btn.innerHTML = IT('bookc', 'Tutup');
             } else {
                 content.classList.remove('expanded'); content.classList.add('collapsed');
+                content.scrollTop = 0;
                 btn.innerHTML = IT('book', 'Baca Selengkapnya');
             }
         }
@@ -3284,6 +3339,7 @@ v2.7.2:
                 btn.innerHTML = IT('bookc', 'Tutup');
             } else {
                 content.classList.remove('expanded'); content.classList.add('collapsed');
+                content.scrollTop = 0;
                 btn.innerHTML = IT('book', 'Baca Selengkapnya');
             }
         }
@@ -3391,52 +3447,141 @@ v2.7.2:
         let timeoutId;
         let highlightTimer;
 
-        searchInput.addEventListener('input', function() {
-            if (isSelecting) { return; }
-            clearTimeout(timeoutId); 
-            clearTimeout(highlightTimer);
-            timeoutId = setTimeout(() => {
-                const key = this.value.trim().toLowerCase();
-                if (key === '') {
-                    resultBox.style.display = 'none'; resultBox.innerHTML = '';
-                    filterDisplayPosters();
-                    document.querySelectorAll('.highlight').forEach(el => { el.outerHTML = el.innerText; });
-                    return;
+        /* v2.7.4: PENCARIAN TANPA LAG - indeks teks dibuat sekali, saran muncul setelah selesai mengetik, filter daftar saat Enter */
+        let searchIndex = null;
+        let searchIndexLen = -1;
+        let searchToken = 0;
+        const posterTeksCache = new WeakMap();
+        const SARAN_MAKS = 30;
+        function normSpasi(t) { return String(t == null ? '' : t).toLowerCase().replace(/\s+/g, ' '); }
+        function searchBangunIndeks() {
+            if (searchIndex && searchIndexLen === semuaPosterCache.length) return searchIndex;
+            searchIndex = semuaPosterCache.map(function(item) {
+                return {
+                    item: item,
+                    j: normSpasi(item.judul),
+                    s: normSpasi(item.subJudul),
+                    k: normSpasi(item.kategori),
+                    t: normSpasi(item.tags),
+                    c: normSpasi(item.caption)
+                };
+            });
+            searchIndexLen = semuaPosterCache.length;
+            return searchIndex;
+        }
+        function searchHapusHighlight() {
+            document.querySelectorAll('.highlight').forEach(function(el) { el.replaceWith(document.createTextNode(el.textContent)); });
+        }
+        function searchTampilSaran() {
+            const key = normSpasi(searchInput.value.trim());
+            if (key === '') { resultBox.style.display = 'none'; resultBox.innerHTML = ''; return; }
+            const idx = searchBangunIndeks();
+            const hasil = [];
+            let total = 0;
+            for (let i = 0; i < idx.length; i++) {
+                const e = idx[i];
+                if (e.j.indexOf(key) >= 0 || e.s.indexOf(key) >= 0 || e.k.indexOf(key) >= 0 || e.t.indexOf(key) >= 0 || e.c.indexOf(key) >= 0) {
+                    total++;
+                    if (hasil.length < SARAN_MAKS) hasil.push(e.item);
                 }
-                const hasil = semuaPosterCache.filter(item => 
-                    item.judul.toLowerCase().includes(key) ||
-                    item.subJudul.toLowerCase().includes(key) ||
-                    item.kategori.toLowerCase().includes(key) ||
-                    item.tags.toLowerCase().includes(key) ||
-                    item.caption.toLowerCase().includes(key)
-                );
-                if (hasil.length > 0) {
-                    resultBox.style.display = 'block';
-                    resultBox.innerHTML = hasil.map(item => {
-                        const katEmoji = katIcon(item.kategori, emojiMapGlobal[item.kategori.toLowerCase()] || emojiMapGlobal[item.kategori]);
-                        return `
+            }
+            resultBox.style.display = 'block';
+            if (total > 0) {
+                let h = hasil.map(function(item) {
+                    const katEmoji = katIcon(item.kategori, emojiMapGlobal[String(item.kategori).toLowerCase()] || emojiMapGlobal[item.kategori]);
+                    return `
                             <div class="search-item" onclick="pilihDariDropdown('${item.id}')">
                                 <span>${IT('books', '')}${item.judul}</span>
                                 <small>${katEmoji} ${item.kategori}</small>
                             </div>
                         `;
-                    }).join('');
-                } else {
-                    resultBox.style.display = 'block';
-                    resultBox.innerHTML = `<div class="search-item" style="cursor:default;color:#888;">Tidak ada hasil.</div>`;
+                }).join('');
+                if (total > hasil.length) h += `<div class="search-item search-more">Menampilkan ${hasil.length} dari ${total} hasil. Tekan Enter untuk menampilkan semuanya.</div>`;
+                else h += `<div class="search-item search-more">${total} hasil. Tekan Enter untuk menyaring daftar.</div>`;
+                resultBox.innerHTML = h;
+            } else {
+                resultBox.innerHTML = `<div class="search-item" style="cursor:default;color:#888;">Tidak ada hasil.</div>`;
+            }
+        }
+        function posterTeks(poster) {
+            let t = posterTeksCache.get(poster);
+            if (t === undefined) { t = normSpasi(poster.textContent); posterTeksCache.set(poster, t); }
+            return t;
+        }
+        function searchTerapkanDaftar() {
+            const key = normSpasi(searchInput.value.trim());
+            const token = ++searchToken;
+            clearTimeout(highlightTimer);
+            if (key === '') { searchReset(); return; }
+            resultBox.style.display = 'none';
+            const posters = document.querySelectorAll('.poster');
+            const tampil = isCompactView ? 'grid' : 'block';
+            for (let i = 0; i < posters.length; i++) {
+                const p = posters[i];
+                const cocok = posterTeks(p).indexOf(key) >= 0;
+                const mau = cocok ? tampil : 'none';
+                if (p.style.display !== mau) p.style.display = mau;
+            }
+            sinkronSeparatorHari();
+            searchHighlightBertahap(key, token);
+            try { searchInput.blur(); } catch (e) {}
+            setTimeout(function() {
+                const target = document.getElementById('post-list');
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        }
+        function searchHighlightBertahap(key, token) {
+            searchHapusHighlight();
+            const pola = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+            const daftar = [];
+            document.querySelectorAll('.poster').forEach(function(p) { if (p.style.display !== 'none') daftar.push(p); });
+            let i = 0;
+            function langkah() {
+                if (token !== searchToken) return;
+                const akhir = Math.min(i + 12, daftar.length);
+                for (; i < akhir; i++) {
+                    const p = daftar[i];
+                    const judulEl = p.querySelector('h3');
+                    if (judulEl) highlightTeksNode(judulEl, pola);
+                    const cw = p.querySelector('.poster-content-wrapper');
+                    if (cw) highlightTeksNode(cw, pola);
                 }
-                const posters = document.querySelectorAll('.poster');
-                posters.forEach(poster => {
-                    const text = poster.innerText.toLowerCase();
-                    poster.style.display = text.includes(key) ? (isCompactView ? 'grid' : 'block') : 'none';
-                });
-                sinkronSeparatorHari();
-                highlightTimer = setTimeout(() => {
-                    if (searchInput.value.trim().toLowerCase() !== key) return;
-                    document.querySelectorAll('.highlight').forEach(el => { el.outerHTML = el.innerText; });
-                    highlightText(key);
-                }, 100);
-            }, 300);
+                if (i < daftar.length) requestAnimationFrame(langkah);
+            }
+            requestAnimationFrame(langkah);
+        }
+        function searchReset() {
+            searchToken++;
+            clearTimeout(timeoutId);
+            clearTimeout(highlightTimer);
+            resultBox.style.display = 'none'; resultBox.innerHTML = '';
+            searchHapusHighlight();
+            filterDisplayPosters();
+        }
+        function hapusPencarian() {
+            searchInput.value = '';
+            searchReset();
+            try { searchInput.focus(); } catch (e) {}
+        }
+
+        searchInput.addEventListener('input', function() {
+            if (isSelecting) { return; }
+            clearTimeout(timeoutId);
+            if (this.value.trim() === '') {
+                timeoutId = setTimeout(searchReset, 0);
+                return;
+            }
+            timeoutId = setTimeout(searchTampilSaran, 450);
+        });
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                if (e.isComposing) return;
+                e.preventDefault();
+                clearTimeout(timeoutId);
+                searchTerapkanDaftar();
+            } else if (e.key === 'Escape') {
+                hapusPencarian();
+            }
         });
 
         function pilihDariDropdown(id) {
