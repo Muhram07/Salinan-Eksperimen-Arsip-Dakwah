@@ -1,5 +1,11 @@
 <!--
-Studio Poster Maker Pro - Update v2.8.0
+Studio Poster Maker Pro - Update v2.8.1
+
+v2.8.1:
+1. AI DESAINER: SEMUA MODEL GEMINI KINI IKUT TERPAKAI. Dulu hanya 10 model teratas yang dipakai dan keluarga Gemma tersaring, sehingga model baru (Gemini 4 Hydrogen/Neon/Carbon/Argon, 3.8 Flash, 3.6 Flash, 3.5 Flash Lite, 3.1 Pro, 3 Flash, 2 Flash, dst) jarang kebagian giliran. Kini batas dinaikkan jadi 40 model per tahap dan Gemma 4 (31B/26B) masuk sebagai cadangan paling akhir.
+2. SESUAI PERAN. Desain/teks/penilai visual hanya memakai model teks; model gambar (Nano Banana/Image) hanya untuk Gambar AI; model suara/Live/TTS/Transcribe, Embedding, Lyria, Genie, Omni, Decision, Antigravity, Deep Research, Robotics, Computer Use dikecualikan karena bukan pembuat teks desain. Tahap berat: Pro lalu standar lalu Lite; tahap ringan: Lite dulu.
+3. GEMMA AMAN. Gemma tanpa instruksi sistem dan mode JSON bawaan, jadi instruksi digabung ke permintaan dan mode JSON dilewati khusus Gemma. Model limit/tidak tersedia tetap otomatis dilewati.
+4. Tes semua model Gemini ikut memuat Gemma. Fitur lain tidak diubah.
 
 v2.8.0:
 1. AI DESAINER CAROUSEL: AKAR MASALAH ISI SLIDE BERUBAH SENDIRI DIPERBAIKI. Kolom isi slide dulu terikat ke data lama (panel dimuat ulang tiap dibuka), sehingga ketikan tidak tersimpan dan yang dibaca AI adalah isi lama. Kini setiap ketikan langsung masuk ke data aktif, isi kolom disinkronkan ulang saat panel dibuka, dan saat tombol Buat ditekan isi semua kolom difoto dulu lalu dipakai persis itu.
@@ -7,12 +13,6 @@ v2.8.0:
 3. TIDAK ADA MATERI LAMA YANG BOCOR. Tiap slide dikirim sebagai permintaan baru yang berdiri sendiri: isi slide dibatasi penanda khusus, materi generate/slide lain/teks di gambar referensi dan berkas lampiran dinyatakan bukan isi, mode Redesain tidak dipakai di Carousel, acuan desain "Sama persis" kini hanya berisi gaya (teks slide acuan dikosongkan, tidak lagi dipotong jadi "...") dan disimpan bersama carousel yang sedang dibuat, bukan nomor slide lama. Tombol Buat semua slide selalu mulai bersih.
 4. TEKS UTUH, TIDAK DISINGKAT. Kotak baru "Pakai teks tiap slide UTUH" (aktif bawaan): aturan penyingkatan, nada bahasa, dan pembersih tanda baca dimatikan untuk slide yang kolomnya terisi; teks panjang dipecah jadi beberapa layer dan font diperkecil agar muat, kata tidak dipotong. Di Poster Tunggal, mode ini aktif otomatis bila perintah Anda memuat larangan menyingkat/meringkas. Log monitor mencatat kolom slide mana yang dipakai.
 5. Dasar AI Desainer dan fitur lain tidak diubah.
-
-v2.7.9:
-1. AI DESAINER: PILIHAN JENIS POSTER TERPISAH. Di bawah "Pengaturan AI Provider & API Key" kini ada kartu "Jenis Poster" dengan dua tombol: Poster Tunggal dan Carousel. Pilih Poster Tunggal: hanya UI poster tunggal (tombol Buat Desain) yang tampil. Pilih Carousel: hanya UI Carousel (jumlah slide, tema, nomor part, isi per slide, tombol Buat semua slide) yang tampil, tombol Buat Desain tunggal disembunyikan sehingga tidak salah pencet.
-2. DATA TETAP TERSIMPAN. Pindah mode tidak menghapus apa pun: pilihan mode, perintah poster tunggal, isi/tema per slide, status slide, acuan desain, logo, username, dan API key tetap di localStorage + IndexedDB (tidak hilang saat refresh/update versi). Data hanya hilang bila dihapus manual lewat tombol "Hapus data" di kartu Jenis Poster (dengan konfirmasi).
-3. TOMBOL INFO (i) di kartu Jenis Poster: penjelasan perbedaan kedua mode, keamanan data, dan tips memakainya.
-4. Dasar AI Desainer dan alur Carousel v2.7.8 tidak diubah.
 
 -->
 
@@ -2439,7 +2439,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.8.0';
+const APP_VERSION = 'v2.8.1';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -25435,6 +25435,7 @@ function provId(){return PROVS[cfg.provider]?cfg.provider:'gemini';}
 function keysOf(p){const a=(cfg.keys&&cfg.keys[p])||[];const o=[];for(let i=0;i<5;i++){const k=String(a[i]||'').trim();if(k)o.push({i:i+1,k:k});}return o;}
 function liveKeys(p){return keysOf(p).filter(function(x){return !S.kdead[p+'|'+x.i];});}
 function splitList(s){return String(s||'').split(/[,\s]+/).filter(Boolean);}
+const GEM_NOTXT=/image|banana|tts|embed|aqa|live|audio|imagen|veo|robot|computer|learnlm|transcri|translate|genie|lyria|omni|decision|antigravity|deep-research|research|native|clip|-ocr/i;
 function modelVer(n){const m=/gemini-(\d+(?:\.\d+)?)/i.exec(n);return m?parseFloat(m[1]):0;}
 function sizeOf(id){
  const s=String(id).toLowerCase().replace(/[_\/]/g,'-');
@@ -25495,9 +25496,9 @@ function discRank(p,tier,vision){
  const L=(S.disc[p]&&S.disc[p].list)||[];
  let c=L.filter(function(m){return !vision||m.vision;});
  if(p==='gemini'){
-  c=c.filter(function(m){return /^gemini/i.test(m.id)&&!/image|tts|embed|aqa|live|audio|imagen|veo|robot|computer|learnlm|gemma/i.test(m.id);});
-  if(tier==='hi'){const st=c.filter(function(m){return !/lite|flash-8b/i.test(m.id);});if(st.length)c=st;}
-  const tr=function(n){return tier==='hi'?(/pro/i.test(n)?0:(/lite/i.test(n)?2:1)):(/lite/i.test(n)?0:(/flash/i.test(n)?1:2));};
+  c=c.filter(function(m){return /^(gemini|gemma)/i.test(m.id)&&!GEM_NOTXT.test(m.id)&&!(vision&&/gemma-?[12]\b/i.test(m.id));});
+  if(tier==='hi'){const st=c.filter(function(m){return !/lite|flash-8b|gemma/i.test(m.id);});if(st.length)c=st;}
+  const tr=function(n){if(/gemma/i.test(n))return 3;return tier==='hi'?(/pro/i.test(n)?0:(/lite/i.test(n)?2:1)):(/lite/i.test(n)?0:(/pro/i.test(n)?2:1));};
   const pre=function(n){return /preview|exp/i.test(n)?1:0;};
   c.sort(function(a,b){return (tr(a.id)-tr(b.id))||(pre(a.id)-pre(b.id))||(modelVer(b.id)-modelVer(a.id))||a.id.localeCompare(b.id);});
  }else{
@@ -25505,7 +25506,7 @@ function discRank(p,tier,vision){
   if(tier==='hi'){const mn=vision?20:60;const st=c.filter(function(m){return sizeOf(m.id)>=mn;});if(st.length)c=st;}
   c.sort(function(a,b){return (tier==='hi'?(sizeOf(b.id)-sizeOf(a.id)):(sizeOf(a.id)-sizeOf(b.id)))||a.id.localeCompare(b.id);});
  }
- return c.slice(0,10).map(function(m){return m.id;});
+ return c.slice(0,p==='gemini'?40:10).map(function(m){return m.id;});
 }
 function modelPool(p,tier,vision){
  const P=PROVS[p];
@@ -25523,7 +25524,7 @@ function modelPool(p,tier,vision){
 }
 function geminiImagePool(){
  const L=(S.disc.gemini&&S.disc.gemini.list)||[];
- const c=L.map(function(m){return m.id;}).filter(function(n){return /^gemini/i.test(n)&&/image/i.test(n)&&!/imagen/i.test(n);});
+ const c=L.map(function(m){return m.id;}).filter(function(n){return /^(gemini|nano)/i.test(n)&&/image|banana/i.test(n)&&!/imagen|tts|live|audio|embed/i.test(n);});
  c.sort(function(a,b){return modelVer(b)-modelVer(a)||a.localeCompare(b);});
  return uniq([cfg.imageModel].concat(c));
 }
@@ -25610,8 +25611,12 @@ async function aiCall(rq){
   if(p==='gemini'){
    url=P.base+'models/'+encodeURIComponent(mdl)+':generateContent';
    headers={'Content-Type':'application/json','x-goog-api-key':key};
-   body={contents:[{role:'user',parts:parts.map(gPart)}],generationConfig:rq.gen||{}};
-   if(rq.system)body.systemInstruction={parts:[{text:rq.system}]};
+   body={contents:[{role:'user',parts:parts.map(gPart)}],generationConfig:Object.assign({},rq.gen||{})};
+   if(/gemma/i.test(mdl)){
+    /* v2.8.1: Gemma tanpa systemInstruction & mode JSON bawaan: instruksi digabung ke teks pertama */
+    delete body.generationConfig.responseMimeType;delete body.generationConfig.responseSchema;delete body.generationConfig.thinkingConfig;
+    if(rq.system){const ps=body.contents[0].parts;const ti=ps.findIndex(function(x){return typeof x.text==='string';});if(ti>=0)ps[ti]={text:'[INSTRUKSI SISTEM]\n'+rq.system+'\n[AKHIR INSTRUKSI]\n\n'+ps[ti].text};else ps.unshift({text:rq.system});}
+   }else if(rq.system)body.systemInstruction={parts:[{text:rq.system}]};
   }else{
    url=P.base+'chat/completions';headers=authH(p,key);body=toOA(p,parts,rq.system,rq.gen,mdl,noJ);
   }
@@ -25815,7 +25820,7 @@ async function adzTestGeminiAll(ks){
  log('Mengambil daftar model Gemini ...');
  let list=[];
  for(const k of ks){try{list=await fetchModels('gemini',k.k);if(list.length)break;}catch(e){}}
- let ids=list.map(function(m){return m.id;}).filter(function(id){return /^gemini/i.test(id)&&!/embed|imagen|tts|image|live|audio|aqa|robotics|computer-use|transcribe|veo|native/i.test(id);});
+ let ids=list.map(function(m){return m.id;}).filter(function(id){return /^(gemini|gemma)/i.test(id)&&!GEM_NOTXT.test(id);});
  if(!ids.length){const D=PROVS.gemini.def;ids=[].concat(D.hi,D.lo,D.vis,D.visLo).filter(function(x,i,a){return a.indexOf(x)===i;});log('Daftar model gagal dibaca, memakai daftar bawaan.','wn');}
  ids=ids.filter(function(x,i,a){return a.indexOf(x)===i;}).sort();
  log('Menguji '+ids.length+' model Gemini dengan '+ks.length+' key ...');
