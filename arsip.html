@@ -1,30 +1,16 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.8
+Arsip Dakwah Manhaj Salaf - Update v2.7.9
+
+v2.7.9:
+1. POSTER MAKER LANGSUNG & SEDERHANA: tombol Poster Maker kini langsung membuka https://file-dakwah-muhram-of.pages.dev/maker seperti tautan biasa. Seluruh mekanisme tambahan sebelumnya (layar loading buatan, window.stop, pengosongan daftar poster, muat ulang otomatis, pengalihan darurat) dihapus karena justru membuat lambat dan layar putih. Satu-satunya tambahan: bila ada unduhan yang masih berlangsung, muncul pertanyaan beralih atau tidak; bila tidak ada, langsung beralih.
 
 v2.7.8:
 1. ALAMAT POSTER MAKER LANGSUNG: tombol Poster Maker kini menuju alamat bersih /maker (https://file-dakwah-muhram-of.pages.dev/maker) langsung, bukan maker.html. Cloudflare Pages mengalihkan maker.html ke /maker (redirect 308), dan alihan tambahan inilah yang membuat perpindahan tersendat dari halaman arsip yang berat. Peringatan opsi beralih atau tidak tetap muncul bila ada unduhan berlangsung.
-
-v2.7.7:
-1. BUKA POSTER MAKER SELALU TEMBUS: sebelum pindah, bila masih ada unduhan tertunda (gambar/data) muncul konfirmasi "yakin beralih atau tidak"; bila tidak ada langsung beralih tanpa pertanyaan. Saat beralih, unduhan dihentikan lalu memori halaman arsip dibebaskan (gambar dan daftar poster dikosongkan) supaya perpindahan ringan seperti saat aplikasi baru dibuka. Bila setelah 8 detik belum berpindah, halaman arsip otomatis dimuat ulang dan langsung diteruskan ke maker.html pada pemuatan baru yang masih ringan. Bila pengguna kembali ke arsip lewat riwayat, daftar dimuat ulang otomatis.
 -->
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script>
-(function() {
-    try {
-        var t = sessionStorage.getItem('arsipKeMaker');
-        if (t) {
-            sessionStorage.removeItem('arsipKeMaker');
-            if (Date.now() - parseInt(t, 10) < 20000) {
-                document.documentElement.style.background = '#0b0b0b';
-                window.location.href = '/maker';
-            }
-        }
-    } catch (e) {}
-})();
-</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arsip Dakwah Manhaj Salaf</title>
@@ -1333,7 +1319,7 @@ v2.7.7:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.8</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.9</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1575,7 +1561,7 @@ v2.7.7:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.8';
+        const APP_VERSION = 'v2.7.9';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1656,85 +1642,19 @@ v2.7.7:
 
         /* v2.7.4: pindah ke Poster Maker dengan cepat (umpan balik seketika, hentikan kerja latar, coba ulang bila macet) */
         const _fetchAktif = new Set();
-        let _makerBuka = false;
-        function batalkanKerjaLatar() {
-            _fetchAktif.forEach(function(c) { try { c.abort(); } catch (e) {} });
-            _fetchAktif.clear();
-            try { if (typeof lzCardIO !== 'undefined' && lzCardIO) lzCardIO.disconnect(); } catch (e) {}
-            try { if (typeof lzRaf !== 'undefined' && lzRaf) cancelAnimationFrame(lzRaf); } catch (e) {}
-            try { if (typeof lzQueue !== 'undefined') lzQueue.length = 0; } catch (e) {}
-            try { const l = document.getElementById('prefetchMaker'); if (l) l.remove(); } catch (e) {}
-        }
-        let _dikosongkan = false;
+        const MAKER_URL = 'https://file-dakwah-muhram-of.pages.dev/maker';
         function hitungTertunda() {
             let n = _fetchAktif.size;
             try { document.querySelectorAll('img').forEach(function(im) { if (im.getAttribute('src') && !im.complete) n++; }); } catch (e) {}
             return n;
         }
-        function bebaskanMemoriArsip() {
-            try {
-                document.querySelectorAll('img').forEach(function(im) { im.removeAttribute('src'); im.removeAttribute('srcset'); });
-                const pl = document.getElementById('post-list');
-                if (pl) pl.textContent = '';
-                _dikosongkan = true;
-            } catch (e) {}
-        }
         function bukaMakerCepat() {
-            if (_makerBuka) return;
             const tertunda = hitungTertunda();
             if (tertunda > 0) {
-                if (!window.confirm('Masih ada ' + tertunda + ' unduhan yang belum selesai (gambar/data arsip).\n\nJika beralih sekarang, unduhan itu akan dibatalkan.\n\nYakin beralih ke Poster Maker?')) return;
+                if (!window.confirm('Masih ada ' + tertunda + ' unduhan yang belum selesai.\n\nJika beralih sekarang, unduhan itu akan dibatalkan.\n\nYakin beralih ke Poster Maker?')) return;
             }
-            _makerBuka = true;
-            let ov = document.getElementById('makerOverlay');
-            if (!ov) {
-                ov = document.createElement('div');
-                ov.id = 'makerOverlay';
-                ov.setAttribute('role', 'status');
-                ov.style.cssText = 'position:fixed;inset:0;z-index:1000000;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#D4AF37;font-family:Segoe UI,Arial,sans-serif;';
-                ov.innerHTML = '<div style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(212,175,55,0.2);border-top-color:#D4AF37;animation:makerSpin .8s linear infinite;"></div><div id="makerTeks" style="font-size:15px;letter-spacing:.5px;">Membuka Poster Maker...</div><style>@keyframes makerSpin{to{transform:rotate(360deg)}}</style>';
-                document.body.appendChild(ov);
-            }
-            batalkanKerjaLatar();
-            let sudahPergi = false;
-            function pergi() {
-                if (sudahPergi) return;
-                sudahPergi = true;
-                window.location.assign('/maker');
-            }
-            setTimeout(function() {
-                try { window.stop(); } catch (e) {}
-                bebaskanMemoriArsip();
-                requestAnimationFrame(function() { setTimeout(pergi, 30); });
-            }, 60);
-            setTimeout(pergi, 500);
-            setTimeout(function() {
-                const o = document.getElementById('makerOverlay');
-                if (_makerBuka && o && !document.getElementById('makerTautan')) {
-                    const a = document.createElement('a');
-                    a.id = 'makerTautan'; a.href = '/maker';
-                    a.textContent = 'Belum terbuka? Ketuk di sini';
-                    a.style.cssText = 'color:#D4AF37;font-size:14px;text-decoration:underline;padding:10px 16px;';
-                    o.appendChild(a);
-                }
-            }, 4000);
-            setTimeout(function() {
-                if (_makerBuka && document.getElementById('makerOverlay')) {
-                    const tk = document.getElementById('makerTeks');
-                    if (tk) tk.textContent = 'Menyegarkan halaman agar lebih lancar...';
-                    try { sessionStorage.setItem('arsipKeMaker', String(Date.now())); } catch (e) {}
-                    window.location.reload();
-                }
-            }, 8000);
+            window.location.href = MAKER_URL;
         }
-        window.addEventListener('pageshow', function(e) {
-            if (e.persisted) {
-                if (_dikosongkan) { window.location.reload(); return; }
-                _makerBuka = false;
-                const ov = document.getElementById('makerOverlay');
-                if (ov) ov.remove();
-            }
-        });
 
         // SISTEM SMOOTH & REAL-PROGRESS DRIVER
         let currentProgress = 0;
