@@ -1,17 +1,30 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.6
+Arsip Dakwah Manhaj Salaf - Update v2.7.7
+
+v2.7.7:
+1. BUKA POSTER MAKER SELALU TEMBUS: sebelum pindah, bila masih ada unduhan tertunda (gambar/data) muncul konfirmasi "yakin beralih atau tidak"; bila tidak ada langsung beralih tanpa pertanyaan. Saat beralih, unduhan dihentikan lalu memori halaman arsip dibebaskan (gambar dan daftar poster dikosongkan) supaya perpindahan ringan seperti saat aplikasi baru dibuka. Bila setelah 8 detik belum berpindah, halaman arsip otomatis dimuat ulang dan langsung diteruskan ke maker.html pada pemuatan baru yang masih ringan. Bila pengguna kembali ke arsip lewat riwayat, daftar dimuat ulang otomatis.
 
 v2.7.6:
 1. BUKA POSTER MAKER LANCAR: sebelum pindah halaman, semua unduhan yang masih berjalan (gambar poster, riwayat, prefetch) dihentikan total dengan window.stop() dan antrean gambar dikosongkan, sehingga permintaan maker.html tidak lagi mengantre di belakang unduhan lain. Prefetch maker.html saat sidebar dibuka dihapus karena justru ikut bersaing. Pindah halaman dipicu lewat dua jalur (setelah layar loading tampil atau paling lambat 120 ms). Bila setelah 4 detik belum berpindah, muncul tautan "Ketuk di sini" ke maker.html, dan percobaan ulang otomatis setelah 7 detik.
-
-v2.7.5:
-1. HASIL PENCARIAN LAZY BERJENDELA: daftar saran memuat 30 hasil, saat digulir ke bawah otomatis ditambah 30 berikutnya, saat digulir ke atas ditambah 30 sebelumnya. Jendela dibatasi maksimal 90 baris di DOM (baris yang jauh dibuang dan diganti spacer setinggi aslinya), sehingga walau hasilnya ribuan tetap ringan namun terasa seperti membaca semuanya. Status "Menampilkan X-Y dari N hasil" menempel di bawah dan ikut berubah. Seret scrollbar jauh juga langsung lompat ke posisi yang sesuai.
-2. BLOK/SELEKSI CAPTION: pada Baca Selengkapnya, titik awal blok yang sudah dipilih kini dijaga. Bila awal blok tiba-tiba melompat ke luar caption (ke judul/sub judul) saat digulir, awal blok dikembalikan ke posisi semula dan ujung blok tetap mengikuti jari.
 -->
 
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>
+(function() {
+    try {
+        var t = sessionStorage.getItem('arsipKeMaker');
+        if (t) {
+            sessionStorage.removeItem('arsipKeMaker');
+            if (Date.now() - parseInt(t, 10) < 20000) {
+                document.documentElement.style.background = '#0b0b0b';
+                window.location.href = 'maker.html';
+            }
+        }
+    } catch (e) {}
+})();
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arsip Dakwah Manhaj Salaf</title>
@@ -1320,7 +1333,7 @@ v2.7.5:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.6</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.7</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1562,7 +1575,7 @@ v2.7.5:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.6';
+        const APP_VERSION = 'v2.7.7';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1652,8 +1665,26 @@ v2.7.5:
             try { if (typeof lzQueue !== 'undefined') lzQueue.length = 0; } catch (e) {}
             try { const l = document.getElementById('prefetchMaker'); if (l) l.remove(); } catch (e) {}
         }
+        let _dikosongkan = false;
+        function hitungTertunda() {
+            let n = _fetchAktif.size;
+            try { document.querySelectorAll('img').forEach(function(im) { if (im.getAttribute('src') && !im.complete) n++; }); } catch (e) {}
+            return n;
+        }
+        function bebaskanMemoriArsip() {
+            try {
+                document.querySelectorAll('img').forEach(function(im) { im.removeAttribute('src'); im.removeAttribute('srcset'); });
+                const pl = document.getElementById('post-list');
+                if (pl) pl.textContent = '';
+                _dikosongkan = true;
+            } catch (e) {}
+        }
         function bukaMakerCepat() {
             if (_makerBuka) return;
+            const tertunda = hitungTertunda();
+            if (tertunda > 0) {
+                if (!window.confirm('Masih ada ' + tertunda + ' unduhan yang belum selesai (gambar/data arsip).\n\nJika beralih sekarang, unduhan itu akan dibatalkan.\n\nYakin beralih ke Poster Maker?')) return;
+            }
             _makerBuka = true;
             let ov = document.getElementById('makerOverlay');
             if (!ov) {
@@ -1661,7 +1692,7 @@ v2.7.5:
                 ov.id = 'makerOverlay';
                 ov.setAttribute('role', 'status');
                 ov.style.cssText = 'position:fixed;inset:0;z-index:1000000;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#D4AF37;font-family:Segoe UI,Arial,sans-serif;';
-                ov.innerHTML = '<div style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(212,175,55,0.2);border-top-color:#D4AF37;animation:makerSpin .8s linear infinite;"></div><div style="font-size:15px;letter-spacing:.5px;">Membuka Poster Maker...</div><style>@keyframes makerSpin{to{transform:rotate(360deg)}}</style>';
+                ov.innerHTML = '<div style="width:54px;height:54px;border-radius:50%;border:4px solid rgba(212,175,55,0.2);border-top-color:#D4AF37;animation:makerSpin .8s linear infinite;"></div><div id="makerTeks" style="font-size:15px;letter-spacing:.5px;">Membuka Poster Maker...</div><style>@keyframes makerSpin{to{transform:rotate(360deg)}}</style>';
                 document.body.appendChild(ov);
             }
             batalkanKerjaLatar();
@@ -1669,11 +1700,14 @@ v2.7.5:
             function pergi() {
                 if (sudahPergi) return;
                 sudahPergi = true;
-                try { window.stop(); } catch (e) {}
-                window.location.href = 'maker.html';
+                window.location.assign('maker.html');
             }
-            requestAnimationFrame(function() { setTimeout(pergi, 0); });
-            setTimeout(pergi, 120);
+            setTimeout(function() {
+                try { window.stop(); } catch (e) {}
+                bebaskanMemoriArsip();
+                requestAnimationFrame(function() { setTimeout(pergi, 30); });
+            }, 60);
+            setTimeout(pergi, 500);
             setTimeout(function() {
                 const o = document.getElementById('makerOverlay');
                 if (_makerBuka && o && !document.getElementById('makerTautan')) {
@@ -1686,13 +1720,16 @@ v2.7.5:
             }, 4000);
             setTimeout(function() {
                 if (_makerBuka && document.getElementById('makerOverlay')) {
-                    try { window.stop(); } catch (e) {}
-                    window.location.assign('maker.html');
+                    const tk = document.getElementById('makerTeks');
+                    if (tk) tk.textContent = 'Menyegarkan halaman agar lebih lancar...';
+                    try { sessionStorage.setItem('arsipKeMaker', String(Date.now())); } catch (e) {}
+                    window.location.reload();
                 }
-            }, 7000);
+            }, 8000);
         }
         window.addEventListener('pageshow', function(e) {
             if (e.persisted) {
+                if (_dikosongkan) { window.location.reload(); return; }
                 _makerBuka = false;
                 const ov = document.getElementById('makerOverlay');
                 if (ov) ov.remove();
