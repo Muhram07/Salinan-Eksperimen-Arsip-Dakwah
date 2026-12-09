@@ -1,15 +1,14 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.4
+Arsip Dakwah Manhaj Salaf - Update v2.7.5
+
+v2.7.5:
+1. HASIL PENCARIAN LAZY BERJENDELA: daftar saran memuat 30 hasil, saat digulir ke bawah otomatis ditambah 30 berikutnya, saat digulir ke atas ditambah 30 sebelumnya. Jendela dibatasi maksimal 90 baris di DOM (baris yang jauh dibuang dan diganti spacer setinggi aslinya), sehingga walau hasilnya ribuan tetap ringan namun terasa seperti membaca semuanya. Status "Menampilkan X-Y dari N hasil" menempel di bawah dan ikut berubah. Seret scrollbar jauh juga langsung lompat ke posisi yang sesuai.
+2. BLOK/SELEKSI CAPTION: pada Baca Selengkapnya, titik awal blok yang sudah dipilih kini dijaga. Bila awal blok tiba-tiba melompat ke luar caption (ke judul/sub judul) saat digulir, awal blok dikembalikan ke posisi semula dan ujung blok tetap mengikuti jari.
 
 v2.7.4:
 1. BACA SELENGKAPNYA: caption tidak lagi memanjang ke bawah. Kini area scroll berukuran normal (tinggi tetap), caption sepanjang apa pun tidak terpotong dan bisa digulir sampai akhir. Blok/seleksi teks untuk disalin tetap ada saat digulir.
 2. BUKA POSTER MAKER: tampil layar "Membuka Poster Maker" seketika, unduhan latar (riwayat GitHub) dibatalkan dan pemuat gambar dihentikan sebelum pindah halaman, ditambah pemuatan awal maker.html saat sidebar dibuka dan percobaan ulang otomatis bila belum berpindah.
 3. PENCARIAN TANPA LAG: mengetik tidak lagi membekukan keyboard. Saran muncul setelah selesai mengetik (maks 30 baris), daftar poster difilter saat tekan Enter, ada tombol X untuk menghapus. Teks pencarian disimpan sekali (cache) sehingga tidak ada pembacaan tata letak per poster. Kata default tipis di kolom pencarian tetap.
-
-v2.7.3:
-1. IKON KLIP KERTAS: kini garis dua warna emas dan abu khas website (seperti ikon lain) dan sedikit diperkecil sehingga ukurannya sama dengan ikon lain di sidebar.
-2. MODE RINGKAS: tombol "i" kategori tidak lagi melorot ke bawah, sejajar dengan nama kategori.
-3. PENCARIAN: hasil pencarian tidak lagi tertimpa tombol Penanda / Urutan yang melayang. Latar hasil dibuat solid dan blur dihapus agar lebih ringan.
 -->
 
 <!DOCTYPE html>
@@ -301,6 +300,8 @@ v2.7.3:
         #searchClear:hover{ background:#D4AF37; color:#111; }
         #search:placeholder-shown + #searchClear{ display:none; }
         #search-result .search-more{ cursor:default; color:#888; font-size:12px; text-align:center; }
+        #search-result{ overflow-anchor:none; overscroll-behavior:contain; }
+        #search-result #sr-status{ position:sticky; bottom:0; background:#1c1810; border-top:1px solid rgba(212,175,55,0.25); }
         #search-result{ position:absolute;top:calc(100% + 10px);left:0;right:0; background:#151515; border:1px solid rgba(255, 255, 255, 0.1); border-radius:16px; overflow:hidden; max-height:350px; overflow-y:auto; display:none; z-index:9999; }
         .search-item{padding:12px 16px;border-bottom:1px solid rgba(255, 255, 255, 0.05);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;transition:0.2s;}
         .search-item:hover{background:rgba(212, 175, 55, 0.15);color:#D4AF37;}
@@ -1321,7 +1322,7 @@ v2.7.3:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.4</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.5</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1563,7 +1564,7 @@ v2.7.3:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.4';
+        const APP_VERSION = 'v2.7.5';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -3472,33 +3473,144 @@ v2.7.3:
         function searchHapusHighlight() {
             document.querySelectorAll('.highlight').forEach(function(el) { el.replaceWith(document.createTextNode(el.textContent)); });
         }
-        function searchTampilSaran() {
-            const key = normSpasi(searchInput.value.trim());
-            if (key === '') { resultBox.style.display = 'none'; resultBox.innerHTML = ''; return; }
-            const idx = searchBangunIndeks();
-            const hasil = [];
-            let total = 0;
-            for (let i = 0; i < idx.length; i++) {
-                const e = idx[i];
-                if (e.j.indexOf(key) >= 0 || e.s.indexOf(key) >= 0 || e.k.indexOf(key) >= 0 || e.t.indexOf(key) >= 0 || e.c.indexOf(key) >= 0) {
-                    total++;
-                    if (hasil.length < SARAN_MAKS) hasil.push(e.item);
-                }
-            }
-            resultBox.style.display = 'block';
-            if (total > 0) {
-                let h = hasil.map(function(item) {
-                    const katEmoji = katIcon(item.kategori, emojiMapGlobal[String(item.kategori).toLowerCase()] || emojiMapGlobal[item.kategori]);
-                    return `
+        /* v2.7.5: daftar saran berjendela (30 depan, 30 belakang, maks 90 baris di DOM) */
+        const SR_BATCH = 30, SR_MAXWIN = 90;
+        const srSt = { list: [], start: 0, end: 0, topH: 0, botH: 0, avg: 70, raf: 0 };
+        function srEl(id) { return document.getElementById(id); }
+        function srItemHtml(item) {
+            const katEmoji = katIcon(item.kategori, emojiMapGlobal[String(item.kategori).toLowerCase()] || emojiMapGlobal[item.kategori]);
+            return `
                             <div class="search-item" onclick="pilihDariDropdown('${item.id}')">
                                 <span>${IT('books', '')}${item.judul}</span>
                                 <small>${katEmoji} ${item.kategori}</small>
                             </div>
                         `;
-                }).join('');
-                if (total > hasil.length) h += `<div class="search-item search-more">Menampilkan ${hasil.length} dari ${total} hasil. Tekan Enter untuk menampilkan semuanya.</div>`;
-                else h += `<div class="search-item search-more">${total} hasil. Tekan Enter untuk menyaring daftar.</div>`;
-                resultBox.innerHTML = h;
+        }
+        function srNodes(from, to) {
+            const t = document.createElement('template');
+            let h = '';
+            for (let i = from; i < to; i++) h += srItemHtml(srSt.list[i]);
+            t.innerHTML = h;
+            return Array.prototype.slice.call(t.content.children);
+        }
+        function srApplyH() {
+            const top = srEl('sr-top'), bot = srEl('sr-bot');
+            if (top) top.style.height = Math.max(0, Math.round(srSt.topH)) + 'px';
+            if (bot) bot.style.height = Math.max(0, Math.round(srSt.botH)) + 'px';
+        }
+        function srStatus() {
+            const st = srEl('sr-status');
+            if (!st) return;
+            const n = srSt.list.length;
+            st.textContent = 'Menampilkan ' + (srSt.start + 1) + '-' + srSt.end + ' dari ' + n + ' hasil. Tekan Enter untuk ' + (n > SR_BATCH ? 'menampilkan semuanya.' : 'menyaring daftar.');
+        }
+        function srRender(start) {
+            const n = srSt.list.length;
+            srSt.start = Math.max(0, Math.min(start, Math.max(0, n - 1)));
+            srSt.end = Math.min(n, srSt.start + (start === 0 ? SR_BATCH : SR_MAXWIN));
+            resultBox.innerHTML = '<div id="sr-top"></div><div id="sr-bot"></div><div class="search-item search-more" id="sr-status"></div>';
+            const bot = srEl('sr-bot');
+            const nodes = srNodes(srSt.start, srSt.end);
+            nodes.forEach(function(nd) { resultBox.insertBefore(nd, bot); });
+            let h = 0;
+            nodes.forEach(function(nd) { h += nd.offsetHeight; });
+            if (nodes.length) srSt.avg = Math.max(30, h / nodes.length);
+            srSt.topH = srSt.start * srSt.avg;
+            srSt.botH = (n - srSt.end) * srSt.avg;
+            srApplyH();
+            srStatus();
+        }
+        function srGeser(dir) {
+            const n = srSt.list.length, top = srEl('sr-top'), bot = srEl('sr-bot');
+            if (!top || !bot) return;
+            if (dir > 0) {
+                if (srSt.end >= n) return;
+                const ne = Math.min(n, srSt.end + SR_BATCH);
+                const nodes = srNodes(srSt.end, ne);
+                let h = 0;
+                nodes.forEach(function(nd) { resultBox.insertBefore(nd, bot); h += nd.offsetHeight; });
+                srSt.botH = Math.max(0, srSt.botH - h);
+                srSt.end = ne;
+                const cnt = srSt.end - srSt.start - SR_MAXWIN;
+                if (cnt > 0) {
+                    let rh = 0;
+                    for (let q = 0; q < cnt; q++) { const el = top.nextElementSibling; rh += el.offsetHeight; el.remove(); }
+                    srSt.topH += rh; srSt.start += cnt;
+                }
+                if (srSt.end >= n) srSt.botH = 0;
+                srApplyH();
+            } else {
+                if (srSt.start <= 0) return;
+                const ns = Math.max(0, srSt.start - SR_BATCH);
+                const nodes = srNodes(ns, srSt.start);
+                const first = top.nextElementSibling;
+                let h = 0;
+                nodes.forEach(function(nd) { resultBox.insertBefore(nd, first); h += nd.offsetHeight; });
+                const lama = srSt.topH;
+                srSt.topH = Math.max(0, lama - h);
+                srSt.start = ns;
+                const cnt = srSt.end - srSt.start - SR_MAXWIN;
+                if (cnt > 0) {
+                    let rh = 0;
+                    for (let q = 0; q < cnt; q++) { const el = bot.previousElementSibling; rh += el.offsetHeight; el.remove(); }
+                    srSt.botH += rh; srSt.end -= cnt;
+                }
+                srApplyH();
+                if (h > lama) resultBox.scrollTop += (h - lama);
+                if (srSt.start === 0 && srSt.topH > 0) {
+                    const sisa = srSt.topH; srSt.topH = 0; srApplyH();
+                    resultBox.scrollTop = Math.max(0, resultBox.scrollTop - sisa);
+                }
+            }
+            srStatus();
+        }
+        function srLompat(idx) {
+            const n = srSt.list.length;
+            const start = Math.max(0, Math.min(n - SR_BATCH, idx - SR_BATCH));
+            const top = srEl('sr-top'), bot = srEl('sr-bot');
+            if (!top || !bot) return;
+            while (top.nextElementSibling && top.nextElementSibling !== bot) top.nextElementSibling.remove();
+            srSt.start = start;
+            srSt.end = Math.min(n, start + SR_MAXWIN);
+            const nodes = srNodes(srSt.start, srSt.end);
+            nodes.forEach(function(nd) { resultBox.insertBefore(nd, bot); });
+            srSt.topH = srSt.start * srSt.avg;
+            srSt.botH = (n - srSt.end) * srSt.avg;
+            srApplyH();
+            resultBox.scrollTop = srSt.topH + Math.max(0, idx - srSt.start) * srSt.avg;
+            srStatus();
+        }
+        function srAdjust() {
+            if (resultBox.style.display === 'none' || !srSt.list.length) return;
+            const top = srEl('sr-top'), bot = srEl('sr-bot');
+            if (!top || !bot) return;
+            const n = srSt.list.length;
+            const st = resultBox.scrollTop, vh = resultBox.clientHeight;
+            const itemsTop = top.offsetTop + top.offsetHeight, itemsBot = bot.offsetTop;
+            if (st > itemsBot + vh * 0.5 || st + vh < itemsTop - vh * 0.5) { srLompat(Math.floor(st / srSt.avg)); return; }
+            if (srSt.end < n && st + vh > itemsBot - 300) { srGeser(1); srOnScroll(); }
+            else if (srSt.start > 0 && st < itemsTop + 300) { srGeser(-1); srOnScroll(); }
+        }
+        function srOnScroll() {
+            if (srSt.raf) return;
+            srSt.raf = requestAnimationFrame(function() { srSt.raf = 0; srAdjust(); });
+        }
+        resultBox.addEventListener('scroll', srOnScroll, { passive: true });
+
+        function searchTampilSaran() {
+            const key = normSpasi(searchInput.value.trim());
+            if (key === '') { srSt.list = []; resultBox.style.display = 'none'; resultBox.innerHTML = ''; return; }
+            const idx = searchBangunIndeks();
+            const hasil = [];
+            for (let i = 0; i < idx.length; i++) {
+                const e = idx[i];
+                if (e.j.indexOf(key) >= 0 || e.s.indexOf(key) >= 0 || e.k.indexOf(key) >= 0 || e.t.indexOf(key) >= 0 || e.c.indexOf(key) >= 0) hasil.push(e.item);
+            }
+            srSt.list = hasil;
+            resultBox.style.display = 'block';
+            if (hasil.length > 0) {
+                srRender(0);
+                resultBox.scrollTop = 0;
             } else {
                 resultBox.innerHTML = `<div class="search-item" style="cursor:default;color:#888;">Tidak ada hasil.</div>`;
             }
@@ -3554,6 +3666,7 @@ v2.7.3:
             searchToken++;
             clearTimeout(timeoutId);
             clearTimeout(highlightTimer);
+            srSt.list = [];
             resultBox.style.display = 'none'; resultBox.innerHTML = '';
             searchHapusHighlight();
             filterDisplayPosters();
@@ -4410,6 +4523,58 @@ v2.7.3:
         } catch (e) {}
         setInterval(function() { if (hijriKey(hijriDate(hijriGetAdj())) !== hijriState.key) hijriResolve(); }, 30000);
         document.addEventListener('visibilitychange', function() { if (!document.hidden && hijriKey(hijriDate(hijriGetAdj())) !== hijriState.key) hijriResolve(); });
+
+        /* v2.7.5: PENJAGA BLOK TEKS CAPTION - awal blok tidak boleh melompat keluar caption saat digulir */
+        (function penjagaSeleksiCaption() {
+            let box = null, awal = -1, akhir = -1;
+            const SEL = '.poster-content-wrapper.expanded, .m-content.expanded';
+            function kotakDari(node) {
+                const el = node && (node.nodeType === 1 ? node : node.parentElement);
+                return (el && el.closest) ? el.closest(SEL) : null;
+            }
+            function ofset(b, node, off) {
+                const r = document.createRange();
+                r.selectNodeContents(b);
+                r.setEnd(node, off);
+                return r.toString().length;
+            }
+            function titik(b, n) {
+                const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null);
+                let c = 0, t, last = null;
+                while ((t = w.nextNode())) {
+                    const l = t.nodeValue.length;
+                    if (n <= c + l) return { node: t, off: n - c };
+                    c += l; last = t;
+                }
+                return last ? { node: last, off: last.nodeValue.length } : null;
+            }
+            document.addEventListener('selectionchange', function() {
+                const sel = window.getSelection();
+                if (!sel || sel.rangeCount === 0 || sel.isCollapsed) { if (sel && sel.isCollapsed) box = null; return; }
+                const r = sel.getRangeAt(0);
+                const bs = kotakDari(r.startContainer), be = kotakDari(r.endContainer);
+                if (bs && bs === be) {
+                    box = bs;
+                    awal = ofset(bs, r.startContainer, r.startOffset);
+                    akhir = ofset(bs, r.endContainer, r.endOffset);
+                    return;
+                }
+                if (!box || !box.isConnected || !box.classList.contains('expanded') || awal < 0) { box = null; return; }
+                if (bs !== box && be === box) {
+                    /* awal blok melompat keluar caption: kembalikan, ujung blok tetap */
+                    const a = titik(box, awal);
+                    const z = titik(box, ofset(box, r.endContainer, r.endOffset));
+                    if (!a || !z) return;
+                    const nr = document.createRange();
+                    nr.setStart(a.node, a.off);
+                    nr.setEnd(z.node, z.off);
+                    sel.removeAllRanges();
+                    sel.addRange(nr);
+                } else if (bs !== box && be !== box) {
+                    box = null;
+                }
+            });
+        })();
 
         loadPosters();
     </script>
