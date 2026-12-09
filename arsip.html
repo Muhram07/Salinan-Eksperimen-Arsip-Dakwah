@@ -1,11 +1,12 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.9
+Arsip Dakwah Manhaj Salaf - Update v2.8.0
+
+v2.8.0:
+1. AKAR MASALAH POSTER MAKER LAMBAT DIPERBAIKI: di latar belakang arsip mengukur ukuran SEMUA file poster (HEAD/GET tanpa cache, bahkan mengunduh penuh gambar bila content-length tidak ada) lewat antrean hingga 10 permintaan bersamaan ke server yang sama dengan /maker. Permintaan halaman Maker ikut antre di belakangnya, sehingga terasa lama padahal di tab baru langsung terbuka. Kini sebelum pindah, semua kerja jaringan latar (pengukur ukuran, antrean, pemuatan riwayat) dihentikan seketika, sehingga halaman Maker langsung mendapat jalur penuh. Pengukur latar juga tidak lagi berjalan setelah proses pindah dimulai.
+2. Pertanyaan "beralih atau tidak" kini hanya muncul bila ada gambar poster yang benar-benar masih diunduh di layar; kerja latar yang tak terlihat tidak lagi dihitung sebagai unduhan tertunda.
 
 v2.7.9:
-1. POSTER MAKER LANGSUNG & SEDERHANA: tombol Poster Maker kini langsung membuka https://file-dakwah-muhram-of.pages.dev/maker seperti tautan biasa. Seluruh mekanisme tambahan sebelumnya (layar loading buatan, window.stop, pengosongan daftar poster, muat ulang otomatis, pengalihan darurat) dihapus karena justru membuat lambat dan layar putih. Satu-satunya tambahan: bila ada unduhan yang masih berlangsung, muncul pertanyaan beralih atau tidak; bila tidak ada, langsung beralih.
-
-v2.7.8:
-1. ALAMAT POSTER MAKER LANGSUNG: tombol Poster Maker kini menuju alamat bersih /maker (https://file-dakwah-muhram-of.pages.dev/maker) langsung, bukan maker.html. Cloudflare Pages mengalihkan maker.html ke /maker (redirect 308), dan alihan tambahan inilah yang membuat perpindahan tersendat dari halaman arsip yang berat. Peringatan opsi beralih atau tidak tetap muncul bila ada unduhan berlangsung.
+1. POSTER MAKER LANGSUNG & SEDERHANA: tombol Poster Maker kini langsung membuka https://file-dakwah-muhram-of.pages.dev/maker seperti tautan biasa. Bila ada unduhan yang masih berlangsung, muncul pertanyaan beralih atau tidak; bila tidak ada, langsung beralih.
 -->
 
 <!DOCTYPE html>
@@ -1319,7 +1320,7 @@ v2.7.8:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.9</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.0</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1561,7 +1562,7 @@ v2.7.8:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.9';
+        const APP_VERSION = 'v2.8.0';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1648,13 +1649,31 @@ v2.7.8:
             try { document.querySelectorAll('img').forEach(function(im) { if (im.getAttribute('src') && !im.complete) n++; }); } catch (e) {}
             return n;
         }
+        /* v2.8.0: hentikan seluruh kerja jaringan latar agar halaman Maker langsung dapat jalur penuh */
+        function hentikanKerjaLatar() {
+            try { storBerhenti = true; } catch (e) {}
+            try { if (storAbort) storAbort.abort(); } catch (e) {}
+            try { if (typeof storQueues !== 'undefined') storQueues.forEach(function(q) { q.length = 0; }); } catch (e) {}
+            try { _fetchAktif.forEach(function(c) { try { c.abort(); } catch (e2) {} }); _fetchAktif.clear(); } catch (e) {}
+        }
         function bukaMakerCepat() {
-            const tertunda = hitungTertunda();
+            let tertunda = 0;
+            try { document.querySelectorAll('img').forEach(function(im) { if (im.getAttribute('src') && !im.complete) tertunda++; }); } catch (e) {}
             if (tertunda > 0) {
                 if (!window.confirm('Masih ada ' + tertunda + ' unduhan yang belum selesai.\n\nJika beralih sekarang, unduhan itu akan dibatalkan.\n\nYakin beralih ke Poster Maker?')) return;
             }
+            hentikanKerjaLatar();
             window.location.href = MAKER_URL;
         }
+        /* bila halaman dipulihkan dari cache tombol Kembali, nyalakan lagi pengukur latar */
+        window.addEventListener('pageshow', function(ev) {
+            if (ev.persisted && storBerhenti) {
+                storBerhenti = false;
+                storAbort = ('AbortController' in window) ? new AbortController() : null;
+                storPrefetchJalan = false;
+                try { storPump(); } catch (e) {}
+            }
+        });
 
         // SISTEM SMOOTH & REAL-PROGRESS DRIVER
         let currentProgress = 0;
@@ -3831,6 +3850,8 @@ v2.7.8:
         let storPrefetchJadwal = false;
         let storPrefetchJalan = false;
         let storAktif = 0;
+        let storBerhenti = false;     /* v2.8.0: true saat pindah ke Poster Maker -> semua pengukuran latar dihentikan */
+        let storAbort = ('AbortController' in window) ? new AbortController() : null;
         let storPanelCek = null;     /* pembaruan progres panel saat memindai */
         let storRaf = 0;
 
@@ -3844,6 +3865,7 @@ v2.7.8:
             return 10;
         }
         function storPump() {
+            if (storBerhenti) return;
             const maks = storMaxAktif();
             while (storAktif < maks) {
                 let item = null;
@@ -3883,20 +3905,22 @@ v2.7.8:
         /* teks dibaca penuh agar ukuran = ukuran asli file (bukan ukuran terkompresi server) */
         async function storUkurLangsung(url, isText) {
             let size = null;
+            const sig = storAbort ? storAbort.signal : undefined;
             try {
                 if (!isText) {
-                    const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+                    const r = await fetch(url, { method: 'HEAD', cache: 'no-store', signal: sig });
                     if (r.ok) {
                         const cl = parseInt(r.headers.get('content-length'), 10);
                         if (cl > 0) size = cl;
-                        else { const g = await fetch(url, { cache: 'no-store' }); if (g.ok) size = (await g.blob()).size; }
+                        else { const g = await fetch(url, { cache: 'no-store', signal: sig }); if (g.ok) size = (await g.blob()).size; }
                     }
                 } else {
-                    const g = await fetch(url, { cache: 'no-store' });
+                    const g = await fetch(url, { cache: 'no-store', signal: sig });
                     if (g.ok) size = (await g.arrayBuffer()).byteLength;
                 }
             } catch (e) {
-                try { const g2 = await fetch(url, { cache: 'no-store' }); if (g2.ok) size = (await g2.blob()).size; } catch (e2) {}
+                if (storBerhenti) return null;
+                try { const g2 = await fetch(url, { cache: 'no-store', signal: sig }); if (g2.ok) size = (await g2.blob()).size; } catch (e2) {}
             }
             return size;
         }
@@ -3949,7 +3973,7 @@ v2.7.8:
         }
         /* pra-ukur seluruh folder diam-diam (prioritas terendah) agar lencana & panel nyaris instan */
         function storMulaiPrefetch() {
-            if (storPrefetchJalan) return;
+            if (storPrefetchJalan || storBerhenti) return;
             storPrefetchJalan = true;
             const c = navigator.connection || {};
             if (c.saveData === true || /(^|-)2g$/.test(c.effectiveType || '')) return;
