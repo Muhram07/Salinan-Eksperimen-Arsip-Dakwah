@@ -1,14 +1,12 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.7.5
+Arsip Dakwah Manhaj Salaf - Update v2.7.6
+
+v2.7.6:
+1. BUKA POSTER MAKER LANCAR: sebelum pindah halaman, semua unduhan yang masih berjalan (gambar poster, riwayat, prefetch) dihentikan total dengan window.stop() dan antrean gambar dikosongkan, sehingga permintaan maker.html tidak lagi mengantre di belakang unduhan lain. Prefetch maker.html saat sidebar dibuka dihapus karena justru ikut bersaing. Pindah halaman dipicu lewat dua jalur (setelah layar loading tampil atau paling lambat 120 ms). Bila setelah 4 detik belum berpindah, muncul tautan "Ketuk di sini" ke maker.html, dan percobaan ulang otomatis setelah 7 detik.
 
 v2.7.5:
 1. HASIL PENCARIAN LAZY BERJENDELA: daftar saran memuat 30 hasil, saat digulir ke bawah otomatis ditambah 30 berikutnya, saat digulir ke atas ditambah 30 sebelumnya. Jendela dibatasi maksimal 90 baris di DOM (baris yang jauh dibuang dan diganti spacer setinggi aslinya), sehingga walau hasilnya ribuan tetap ringan namun terasa seperti membaca semuanya. Status "Menampilkan X-Y dari N hasil" menempel di bawah dan ikut berubah. Seret scrollbar jauh juga langsung lompat ke posisi yang sesuai.
 2. BLOK/SELEKSI CAPTION: pada Baca Selengkapnya, titik awal blok yang sudah dipilih kini dijaga. Bila awal blok tiba-tiba melompat ke luar caption (ke judul/sub judul) saat digulir, awal blok dikembalikan ke posisi semula dan ujung blok tetap mengikuti jari.
-
-v2.7.4:
-1. BACA SELENGKAPNYA: caption tidak lagi memanjang ke bawah. Kini area scroll berukuran normal (tinggi tetap), caption sepanjang apa pun tidak terpotong dan bisa digulir sampai akhir. Blok/seleksi teks untuk disalin tetap ada saat digulir.
-2. BUKA POSTER MAKER: tampil layar "Membuka Poster Maker" seketika, unduhan latar (riwayat GitHub) dibatalkan dan pemuat gambar dihentikan sebelum pindah halaman, ditambah pemuatan awal maker.html saat sidebar dibuka dan percobaan ulang otomatis bila belum berpindah.
-3. PENCARIAN TANPA LAG: mengetik tidak lagi membekukan keyboard. Saran muncul setelah selesai mengetik (maks 30 baris), daftar poster difilter saat tekan Enter, ada tombol X untuk menghapus. Teks pencarian disimpan sekali (cache) sehingga tidak ada pembacaan tata letak per poster. Kata default tipis di kolom pencarian tetap.
 -->
 
 <!DOCTYPE html>
@@ -1322,7 +1320,7 @@ v2.7.4:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.5</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.7.6</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1564,7 +1562,7 @@ v2.7.4:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.7.5';
+        const APP_VERSION = 'v2.7.6';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1625,11 +1623,6 @@ v2.7.4:
         }
 
         function openSidebar() {
-            if (!document.getElementById('prefetchMaker')) {
-                const l = document.createElement('link');
-                l.id = 'prefetchMaker'; l.rel = 'prefetch'; l.href = 'maker.html';
-                document.head.appendChild(l);
-            }
             document.getElementById('sidebarOverlay').classList.add('active');
             document.getElementById('sidebarDrawer').classList.add('active');
         }
@@ -1656,6 +1649,8 @@ v2.7.4:
             _fetchAktif.clear();
             try { if (typeof lzCardIO !== 'undefined' && lzCardIO) lzCardIO.disconnect(); } catch (e) {}
             try { if (typeof lzRaf !== 'undefined' && lzRaf) cancelAnimationFrame(lzRaf); } catch (e) {}
+            try { if (typeof lzQueue !== 'undefined') lzQueue.length = 0; } catch (e) {}
+            try { const l = document.getElementById('prefetchMaker'); if (l) l.remove(); } catch (e) {}
         }
         function bukaMakerCepat() {
             if (_makerBuka) return;
@@ -1670,11 +1665,30 @@ v2.7.4:
                 document.body.appendChild(ov);
             }
             batalkanKerjaLatar();
-            requestAnimationFrame(function() {
-                requestAnimationFrame(function() { window.location.href = 'maker.html'; });
-            });
+            let sudahPergi = false;
+            function pergi() {
+                if (sudahPergi) return;
+                sudahPergi = true;
+                try { window.stop(); } catch (e) {}
+                window.location.href = 'maker.html';
+            }
+            requestAnimationFrame(function() { setTimeout(pergi, 0); });
+            setTimeout(pergi, 120);
             setTimeout(function() {
-                if (_makerBuka && document.getElementById('makerOverlay')) window.location.assign('maker.html');
+                const o = document.getElementById('makerOverlay');
+                if (_makerBuka && o && !document.getElementById('makerTautan')) {
+                    const a = document.createElement('a');
+                    a.id = 'makerTautan'; a.href = 'maker.html';
+                    a.textContent = 'Belum terbuka? Ketuk di sini';
+                    a.style.cssText = 'color:#D4AF37;font-size:14px;text-decoration:underline;padding:10px 16px;';
+                    o.appendChild(a);
+                }
+            }, 4000);
+            setTimeout(function() {
+                if (_makerBuka && document.getElementById('makerOverlay')) {
+                    try { window.stop(); } catch (e) {}
+                    window.location.assign('maker.html');
+                }
             }, 7000);
         }
         window.addEventListener('pageshow', function(e) {
