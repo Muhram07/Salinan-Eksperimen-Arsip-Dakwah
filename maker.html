@@ -1,16 +1,14 @@
 <!--
-Studio Poster Maker Pro - Update v2.8.2
+Studio Poster Maker Pro - Update v2.8.4
 
-v2.8.2:
-1. AI DESAINER: BENTUK LATAR LOGO BARU "PITA ATAS (TEMPEL)". Pita lebar menggantung yang menempel ke tepi paling atas poster (sisi atas tanpa garis, bahu melengkung ke luar, sudut bawah membulat) seperti poster profesional. Otomatis dipakai untuk poster/slide yang isinya banyak teks (mulai sekitar 420 karakter; pada carousel dihitung dari slide terpanjang supaya semua slide seragam) agar ruang teks lebih lega. Bisa dipilih manual di Bentuk latar logo.
-2. AI DESAINER: LATAR USERNAME BARU. Pilihan "Latar username": Otomatis (khusus poster padat), Tanpa latar, Pita lengkung, dan Bilah penuh dengan lekukan di tengah. Latar menempel di paling bawah poster, username dan nomor slide ikut turun mepet bawah dan warna teksnya menyesuaikan latar. Garis tepi latar logo dan latar username kini 2 sampai 3 px dengan warna serasi suasana poster.
-3. AI DESAINER: PROPORSI LOGO TAHAP KEDUA. Setelah semua logo disamakan tingginya, logo yang terlalu lebar dikecilkan sedikit dan logo yang terlalu kecil dibesarkan sedikit (batas sekitar 76% sampai 124%), tetap di dalam latar logo.
-4. AI DESAINER CAROUSEL: PENGHITUNG KARAKTER TIAP SLIDE. Di bawah kolom tiap slide tampil jumlah karakter, tanpa spasi, kata, baris, bilah kepadatan berwarna, dan status (terlalu sedikit, lega, pas, padat, terlalu banyak) beserta perkiraan sisa karakter yang masih muat, disesuaikan dengan ukuran kanvas.
-5. Fitur lain tidak diubah.
+v2.8.4:
+1. TOMBOL ARAH: saat menekan atas/bawah/kiri/kanan, kotak sudut dan garis tebal sisi disembunyikan, tersisa garis putus-putus yang lebih tipis; normal lagi 2 detik setelah dilepas.
+2. MODE GESER CEPAT: ketuk 2x tombol Posisi di elemen untuk memunculkan tombol arah dan -px / +px; ketuk 2x lagi untuk keluar. Petunjuk pemula muncul hanya saat diam dan berhenti setelah fitur pernah dipakai.
 
-v2.8.1:
-1. AI DESAINER: SEMUA MODEL GEMINI KINI IKUT TERPAKAI (batas 40 model per tahap, Gemma 4 sebagai cadangan akhir, model suara/gambar/Live dikecualikan sesuai peran, Gemma tanpa instruksi sistem dan mode JSON).
-2. Tes semua model Gemini ikut memuat Gemma. Fitur lain tidak diubah.
+v2.8.3:
+1. AI DESAINER: OPSI "GAMBAR AI" DIBUAT ULANG MENJADI "PNG AI". AI menambahkan ilustrasi grafis berupa PNG transparan yang langsung menempel di kanvas pada posisi dan ukuran yang pas. Jika gambar referensi punya ilustrasi (misalnya ikhwan, mobil, bangunan), AI menggambar ulang subjek yang sama, dengan pose, arah, posisi, dan ukuran yang sama, tetapi versi elegan berwarna lembut. Makhluk hidup selalu faceless dan neckless (tanpa wajah dan tanpa leher; pilihan gaya: kepala polos atau tanpa kepala), benda mati dibuat sebagai grafis elegan berwarna soft. Jika referensi tidak punya ilustrasi, AI menentukan sendiri ilustrasi dan letaknya, atau mengikuti kolom "Perintah PNG AI" (opsional, contoh: mobil, ikhwan keluar, akhwat). Latar kunci warna dipotong otomatis dan dicoba ulang sekali dengan warna kunci lain bila belum bersih.
+2. DUPLIKAT: hasil duplikat kini hanya turun ke bawah (posisi horizontal tetap), jadi tetap lurus vertikal dengan aslinya.
+3. Fitur lain tidak diubah.
 -->
 
 
@@ -157,6 +155,27 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0b0b0b;color:#fff;f
 .stalk-container{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;pointer-events:auto;z-index:110;bottom:-48px;}
 .canva-stalk-btn{width:34px;height:34px;border-radius:50%;background:#1e1e1e;border:2px solid #D4AF37;color:#D4AF37;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:grab;box-shadow:0 4px 12px rgba(0,0,0,.7);touch-action:none;}
 .canva-stalk-btn:active{background:#D4AF37;color:#111;}
+/* v2.8.4: tampilan saat menggeser dengan tombol arah + mode geser cepat */
+.selection-box.nudging{border-color:transparent;box-shadow:none;}
+.selection-box.nudging::after{content:'';position:absolute;left:-1px;top:-1px;width:calc(200% + 4px);height:calc(200% + 4px);box-sizing:border-box;border:calc(1px * var(--nk,1)) dashed #D4AF37;transform:scale(.5);transform-origin:0 0;pointer-events:none;}
+.nudging .sel-handle,.nudging .sel-handle-edge,.nudging:not(.qm) .stalk-container{visibility:hidden;}
+.nudging.qm .canva-stalk-btn{opacity:.35;box-shadow:none;}
+.qm-btn{display:none;flex-shrink:0;-webkit-user-select:none;user-select:none;}
+.qm .qm-btn{display:flex;}
+.qm #stalkDelete,.qm #stalkRotate{display:none;}
+.qm .stalk-container{bottom:-86px;gap:8px;width:max-content;}
+.qm.qm-up .stalk-container{bottom:auto;top:-86px;}
+#qmUp,#qmDown{position:absolute;left:50%;margin-left:-17px;}
+#qmUp{bottom:40px;}
+#qmDown{top:40px;}
+#qmMinus,#qmPlus{font-size:10px;font-weight:900;}
+.qm #stalkMove{flex-shrink:0;background:#D4AF37;color:#111;font-size:11px;font-weight:900;}
+#stalkMove.wiggle{animation:qmWig .3s linear 3;}
+@keyframes qmWig{25%{transform:rotate(-16deg) scale(1.15);}75%{transform:rotate(16deg) scale(1.15);}}
+#qmTip{position:fixed;display:none;z-index:9000;pointer-events:none;transform:translateX(-50%);background:#D4AF37;color:#111;font-size:11px;font-weight:800;padding:7px 10px;border-radius:9px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.6);}
+#qmTip.show{display:block;}
+#qmTip::before{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;bottom:100%;border:6px solid transparent;border-bottom-color:#D4AF37;}
+#qmTip.above::before{bottom:auto;top:100%;border-bottom-color:transparent;border-top-color:#D4AF37;}
 
 #canvasDirectTextEditor{position:absolute;display:none;background:transparent;border:2px solid #D4AF37;color:#fff;outline:none;line-height:1.2;z-index:160;caret-color:#FFE259;box-shadow:0 0 15px rgba(212,175,55,.6);word-break:break-word;user-select:text;overflow-y:auto;max-height:80vh;padding:4px;;overflow-y:auto;overscroll-behavior:contain;}
 #canvasDirectTextEditor::-webkit-scrollbar{width:6px;}
@@ -1353,9 +1372,15 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 <div class="sel-handle-edge t" data-handle="t"></div>
 <div class="sel-handle-edge b" data-handle="b"></div>
 <div class="stalk-container" id="stalkContainer">
+<button type="button" class="canva-stalk-btn qm-btn" id="qmMinus" title="Kurangi sensitivitas">−px</button>
+<button type="button" class="canva-stalk-btn qm-btn" id="qmLeft" title="Geser kiri">◀</button>
 <button type="button" class="canva-stalk-btn" id="stalkDelete" style="color:#ff6b6b; border-color:#ff6b6b;" title="Hapus">🗑️</button>
+<button type="button" class="canva-stalk-btn qm-btn" id="qmUp" title="Geser atas">▲</button>
+<button type="button" class="canva-stalk-btn qm-btn" id="qmDown" title="Geser bawah">▼</button>
 <button type="button" class="canva-stalk-btn" id="stalkMove" title="Pindah">✥</button>
 <button type="button" class="canva-stalk-btn" id="stalkRotate" title="Rotasi">🔄</button>
+<button type="button" class="canva-stalk-btn qm-btn" id="qmRight" title="Geser kanan">▶</button>
+<button type="button" class="canva-stalk-btn qm-btn" id="qmPlus" title="Tambah sensitivitas">+px</button>
 </div>
 </div>
 
@@ -2441,7 +2466,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.8.2';
+const APP_VERSION = 'v2.8.4';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -10438,6 +10463,7 @@ function updateNudgeStep(v){
 nudgeStep=parseInt(v);
 const lbl=document.getElementById('valNudgeStep');
 if(lbl)lbl.innerText=v+'px';
+if(typeof _qmLabel==='function')_qmLabel();
 }
 
 let _dpad=null;
@@ -10470,6 +10496,7 @@ function executeNudge(dx,dy,rep,mult){
 mult=mult||1;
 const el=getActiveElement();
 if(!el||el.locked)return;
+if(typeof _qmNudgeView==='function')_qmNudgeView();   /* v2.8.4 */
 const preX=el.x, preY=el.y;
 let cxOff=0, cyOff=0;
 if(el.type==='image'){ const bw=el.width||300, bh=el.height||300; cxOff=(((el.cropL||0)-(el.cropR||0))/200)*bw; cyOff=(((el.cropT||0)-(el.cropB||0))/200)*bh; }
@@ -14673,7 +14700,7 @@ if(!el)return;
 const s=getCurrentSlide();
 const copy=_cloneEl(el);
 copy.id='el_'+Date.now();
-copy.x+=35;
+/* v2.8.3: duplikat hanya turun ke bawah (x tetap, lurus vertikal) */
 copy.y+=35;
 if(el.type==='image'&&el.img)copy.img=el.img;
 if(el.textSkinImg)copy.textSkinImg=el.textSkinImg;
@@ -17635,6 +17662,7 @@ function fpvDrawSmart(c, f){
 }
 function fpvDrawSel(c){
     const r = fpvSelRect(); if(!r) return;
+    if(selBox.classList.contains('nudging')){ c.save(); c.setLineDash([4, 3]); c.strokeStyle = '#D4AF37'; c.lineWidth = .5; c.strokeRect(r.l + .5, r.t + .5, r.w, r.h); c.restore(); return; }
     c.save();
     c.setLineDash([4, 3]); c.strokeStyle = '#D4AF37'; c.lineWidth = 1; c.strokeRect(r.l + .5, r.t + .5, r.w, r.h);
     c.setLineDash([]);
@@ -24529,7 +24557,7 @@ if(!cfg._v268){cfg.review=Math.max(parseInt(cfg.review)||0,3);cfg._v268=1;try{lo
 if(!cfg._v266){cfg.useImages=false;cfg.assets=true;cfg.rich=true;cfg._v266=1;try{localStorage.setItem(LS_KEY,JSON.stringify(cfg));}catch(e){}}
 function loadCfg(){
  let c={};try{c=JSON.parse(localStorage.getItem(LS_KEY)||'{}')||{};}catch(e){}
- c=Object.assign({provider:'gemini',keys:{},models:{},imageModel:'gemini-2.5-flash-image',useImages:false,replace:false,margin:7,lang:'id',smart:true,assets:true,review:2,ghost:true,rich:true,logoOn:true,logoShape:'auto',logoColor:'auto',logoLayout:'auto',logoTint:'auto',fx:true,tone:'gaul',rec:false},c);
+ c=Object.assign({provider:'gemini',keys:{},models:{},imageModel:'gemini-2.5-flash-image',useImages:false,replace:false,margin:7,lang:'id',smart:true,assets:true,review:2,ghost:true,rich:true,logoOn:true,logoShape:'auto',logoColor:'auto',logoLayout:'auto',logoTint:'auto',fx:true,tone:'gaul',rec:false,pngCmd:'',pngBeing:'blank'},c);
  if(!c.keys||typeof c.keys!=='object')c.keys={};
  if(!c.models||typeof c.models!=='object')c.models={};
  Object.keys(PROVS).forEach(function(p){let a=Array.isArray(c.keys[p])?c.keys[p].slice(0,5):[];while(a.length<5)a.push('');c.keys[p]=a;if(!c.models[p]||typeof c.models[p]!=='object')c.models[p]={hi:'',lo:'',vis:''};});
@@ -24539,6 +24567,9 @@ function loadCfg(){
  return c;
 }
 function saveCfg(){try{localStorage.setItem(LS_KEY,JSON.stringify(cfg));}catch(e){}try{pdbPut('cfg',JSON.parse(JSON.stringify(cfg))).catch(function(){});}catch(e){}}
+/* v2.8.3: PNG AI (menggantikan Gambar AI): kolom perintah opsional + gaya makhluk hidup, tersimpan di cfg (localStorage + IndexedDB) */
+function adzPngUi(){try{const c=document.getElementById('adzPngCmd');if(c)c.value=cfg.pngCmd||'';const b=document.getElementById('adzPngBeing');if(b)b.value=(cfg.pngBeing==='nohead')?'nohead':'blank';adzPngSync();}catch(e){}}
+window.adzPngSync=function(){const bx=document.getElementById('adzPngBox'),u=document.getElementById('adzUseImg');if(bx&&u)bx.style.display=u.checked?'block':'none';};
 const $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function delay(ms){return new Promise(function(r){setTimeout(r,ms);});}
@@ -24633,7 +24664,12 @@ function build(){
   '<label class="adz-chk"><input type="checkbox" id="adzRich"><span>Mode desainer pro: poster rumit 24-44 layer (cahaya, pola, bingkai, ornamen, lencana, watermark tipografi, teks berefek emas/outline/3D). Matikan untuk poster sederhana.</span></label>'+
   '<label class="adz-chk"><input type="checkbox" id="adzAssets"><span>Aset PNG otomatis: kuas, coretan, lingkaran, percikan, halftone, glow, sinar, bokeh, kilau, grain, pola bintang, bingkai, sudut ornamen, pemisah, gelombang, lencana, bola 3D, pita, plat emas, watermark. Dibuat lokal (gratis, tanpa kuota).</span></label>'+
   '<label class="adz-chk"><input type="checkbox" id="adzFx"><span>Efek atmosfer PNG otomatis (blur lembut): dedaunan melayang, percikan api, percikan tanah, cahaya silau, dan debu berkilau dipasang sesuai tema poster, di belakang teks dengan transparansi rendah.</span></label>'+
-  '<label class="adz-chk"><input type="checkbox" id="adzUseImg"><span>Gambar AI (tidak disarankan: hasil Gemini kurang memukau, lambat, boros kuota). Biarkan mati: desain memakai gradasi, bentuk, teks berefek, dan aset PNG lokal.</span></label>'+
+  '<label class="adz-chk"><input type="checkbox" id="adzUseImg" onchange="adzPngSync()"><span><b>PNG AI</b>: AI menambahkan ilustrasi grafis PNG transparan yang langsung menempel di kanvas. Jika gambar referensi punya ilustrasi, AI menggambar ulang subjek yang sama (posisi, ukuran, dan pose sama) dalam versi elegan berwarna lembut; makhluk hidup dibuat tanpa wajah dan tanpa leher. Jika referensi tidak punya ilustrasi, AI menentukan sendiri atau mengikuti perintah di bawah. Memakai model gambar Gemini: lebih lambat dan boros kuota (pada Carousel dibuat per slide).</span></label>'+
+  '<div id="adzPngBox" style="display:none;padding:2px 0 8px 0">'+
+   '<label class="adz-lab" style="margin-top:4px">Perintah PNG AI (opsional)</label><input id="adzPngCmd" class="adz-in" autocomplete="off" spellcheck="false" placeholder="Contoh: mobil, ikhwan keluar rumah, akhwat membaca">'+
+   '<div class="adz-hint">Kosongkan jika AI boleh memilih sendiri ilustrasinya atau meniru ilustrasi pada gambar referensi. Isi untuk menentukan ilustrasi apa yang dibuat; pisahkan dengan koma (maksimal 3).</div>'+
+   '<label class="adz-lab">Gaya makhluk hidup</label><select id="adzPngBeing" class="adz-sel"><option value="blank">Kepala polos (tanpa wajah dan tanpa leher)</option><option value="nohead">Tanpa kepala (terpotong di bahu, tanpa wajah dan leher)</option></select>'+
+  '</div>'+
   '<label class="adz-lab">Putaran koreksi otomatis: <span id="adzRevV">2</span> (AI menilai hasil lalu merapikan posisi; 0 = mati)</label><input id="adzRev" class="adz-range" type="range" min="0" max="3" step="1" value="2">'+
   '<label class="adz-chk"><input type="checkbox" id="adzGhost"><span>Animasi hantu: saat panel di-X, kursor emas bergerak alami dan layer muncul satu per satu (hanya tampilan, tidak menambah pemakaian AI).</span></label>'+
   '<label class="adz-chk"><input type="checkbox" id="adzRec"><span>\uD83C\uDFAC Rekam animasi layer (HD hemat): hanya saat layer muncul satu per satu dan dirapikan AI, kanvas poster beserta kursor emas direkam otomatis, berhenti saat layer tidak berubah lagi. Panel otomatis disembunyikan agar animasi terlihat. Hasil sekitar 2-6 MB; bisa diputar, disimpan, atau dibagikan.</span></label>'+
@@ -24685,7 +24721,7 @@ function paintThumbs(){
 window.openAiDesigner=function(){
  build();cfg=loadCfg();
  paintProv();$('adzAutoProv').checked=cfg.autoProv!==false;
- $('adzUseImg').checked=!!cfg.useImages;$('adzReplace').checked=!!cfg.replace;$('adzMargin').value=cfg.margin;$('adzMarginV').textContent=cfg.margin;
+ $('adzUseImg').checked=!!cfg.useImages;adzPngUi();$('adzReplace').checked=!!cfg.replace;$('adzMargin').value=cfg.margin;$('adzMarginV').textContent=cfg.margin;
  $('adzSmart').checked=cfg.smart!==false;$('adzAssets').checked=cfg.assets!==false;if($('adzFx'))$('adzFx').checked=cfg.fx!==false;$('adzRich').checked=cfg.rich!==false;$('adzRev').value=cfg.review;$('adzRevV').textContent=cfg.review;
  $('adzGhost').checked=cfg.ghost!==false;$('adzRec').checked=!!cfg.rec&&cfg.ghost!==false;
  $('adzApiCard').open=!keysOf(provId()).length;
@@ -24814,7 +24850,7 @@ window.addEventListener('pagehide',flushAll);
 function cfgUiSync(){
  try{
   paintProv();$('adzAutoProv').checked=cfg.autoProv!==false;
-  $('adzUseImg').checked=!!cfg.useImages;$('adzReplace').checked=!!cfg.replace;$('adzMargin').value=cfg.margin;$('adzMarginV').textContent=cfg.margin;
+  $('adzUseImg').checked=!!cfg.useImages;adzPngUi();$('adzReplace').checked=!!cfg.replace;$('adzMargin').value=cfg.margin;$('adzMarginV').textContent=cfg.margin;
   $('adzSmart').checked=cfg.smart!==false;$('adzAssets').checked=cfg.assets!==false;if($('adzFx'))$('adzFx').checked=cfg.fx!==false;$('adzRich').checked=cfg.rich!==false;
   $('adzRev').value=cfg.review;$('adzRevV').textContent=cfg.review;$('adzGhost').checked=cfg.ghost!==false;if($('adzRec'))$('adzRec').checked=!!cfg.rec&&cfg.ghost!==false;
   paintLogoUi();paintToneUi();
@@ -25400,7 +25436,7 @@ function readCfg(){
  cfg.ghost=$('adzGhost').checked;
  cfg.rec=!!($('adzRec')&&$('adzRec').checked)&&cfg.ghost;
  if($('adzLogoOn'))cfg.logoOn=$('adzLogoOn').checked;
- cfg.useImages=$('adzUseImg').checked;cfg.replace=$('adzReplace').checked;cfg.margin=parseInt($('adzMargin').value)||7;
+ cfg.useImages=$('adzUseImg').checked;if($('adzPngCmd'))cfg.pngCmd=String($('adzPngCmd').value||'').trim().slice(0,300);if($('adzPngBeing'))cfg.pngBeing=($('adzPngBeing').value==='nohead')?'nohead':'blank';cfg.replace=$('adzReplace').checked;cfg.margin=parseInt($('adzMargin').value)||7;
  cfg.smart=$('adzSmart').checked;cfg.assets=$('adzAssets').checked;cfg.fx=$('adzFx')?$('adzFx').checked:true;cfg.rich=$('adzRich').checked;cfg.review=Math.max(0,Math.min(3,parseInt($('adzRev').value)||0));saveCfg();
 }
 
@@ -25989,19 +26025,43 @@ function verbOn(){
 }
 function effMode(){return (S.carCtx&&S.mode==='remix')?'new':S.mode;}
 const VERB_SYS=' 7) VERBATIM OVERRIDE (wins over every length, size and copy rule above): the text layers must contain ALL of the user text, word for word, in the same order. If the brief copy is shorter or different, ignore the brief copy. Use several body text layers inside one large card, body size 2.4-3.2 percent of width, lines up to 60 characters; the headline and kicker come from the user text itself. Never output "..." or truncated sentences.';
+function pngOn(){return !!cfg.useImages;}
+function pngCmdTxt(){return String(cfg.pngCmd||'').replace(/\s+/g,' ').trim().slice(0,300);}
+function pngLivingRule(){
+ return cfg.pngBeing==='nohead'
+  ?'Every person or animal MUST be drawn faceless and neckless: do NOT draw the head, face or neck at all; the figure ends cleanly at the shoulder line (body, clothing, arms, hands and pose stay). No facial features anywhere.'
+  :'Every person or animal MUST be drawn faceless and neckless: the head is one smooth plain featureless shape (no eyes, nose, mouth, ears, eyebrows or hair strands) that sits directly on the shoulders with NO visible neck. Body, clothing, headwear, hands and pose stay elegant.';
+}
 function copyRules(){
+ const t=copyRulesBase();
+ if(!pngOn())return t;
+ return t.replace(/\(f\) Do not depict people[^\n]*/,'(f) PNG AI is ON: an illustration may show a living being (person or animal) only as an elegant, soft-colored graphic PNG drawn FACELESS and NECKLESS (no facial features, no neck); objects, vehicles and buildings are fine as soft elegant graphics.');
+}
+function copyRulesBase(){
  if(!verbOn())return COPY_RULES;
  return 'COPY RULES (VERBATIM MODE, da\'wah content): (a) The user supplied the FULL text of this poster. Use EVERY word of it VERBATIM, in the same order, with the same paragraphs and line breaks, spelling, numbers, Arabic text, hadith or verse references and @usernames. NEVER summarize, shorten, abbreviate, paraphrase, merge, reorder, translate or drop anything, and never cut text with "...". (b) NEVER add Quran verses, hadith, quotes, citations, numbers or rulings the user did not write. (c) Write no extra original copy. (d) Long text is expected: split it over several text layers (kicker, title, body paragraphs, closing) and make room by REDUCING font size and spacing (body may go down to 2.4 percent of width, line length up to 60 characters) and by enlarging the text card; if it still does not fit, reduce sizes further but never cut words. The headline is the user\'s own title line, never a new invented one. (e) Write in the language of the text. (f) Do not depict people, faces or animals in any illustration.\n';
 }
 const COPY_RULES=
  'COPY RULES (da\'wah content): (a) Any wording, @usernames, hadith/verse/scholar text the user supplied is used VERBATIM. (b) NEVER invent Quran verses, hadith, scholar quotes, citations, numbers, sources or fiqh rulings. (c) Where the user gave only a theme or a message, you may write short original reminder copy in plain Indonesian (diksi singkat, kontras, bermakna dalam, bernada nasihat yang santun dan sedikit menyentil kelalaian, tanpa menghina, mengkafirkan atau menunjuk orang). Original copy is never put in quotation marks as if it were someone\'s saying and never attributed to anyone. (d) Keep the copy tight: kicker 2-6 words, headline max 7 words, body max about 45 words in total, closing line max 12 words. (e) Write in the language of the request (default Indonesian). (f) Do not depict people, faces or animals in any illustration; use objects, architecture, nature, calligraphy-free symbols or abstract shapes.\n';
 function briefSystem(d){
+ const t=briefSystemBase(d);
+ if(!pngOn())return t;
+ const cmd=pngCmdTxt();
+ return t+'\nPNG AI MODE (ON) overrides the illustration rules above (people and animals are allowed only as faceless, neckless graphics). In the JSON, "illustration" must be filled: needed true, and add "items": [ up to 3 objects {"subject":"what is drawn, in English (e.g. standing man in thobe, car, mosque)","living":true|false,"pose":"pose, direction, clothing and main colors as seen in the reference, or your own idea","fromRef":true|false,"refIndex":1,"x":0-100,"y":0-100,"w":0-100,"h":0-100} ] where x,y = top-left corner and w,h = size, all in PERCENT of the canvas. RULES: (1) If a reference image contains an illustration (a person, vehicle, object, building or animal), list EACH such illustration as an item with fromRef true and measure its x,y,w,h from the reference as precisely as you can (same position, same size, same pose and direction). (2) Only when no reference illustration exists: '+(cmd?('the user asked for these illustrations: '+JSON.stringify(cmd)+'; make one item per subject and place them where the layout is balanced and away from the text.'):'choose ONE fitting illustration for the topic yourself and place it where the layout is balanced and away from the text.')+' (3) A user PNG command decides the subjects, but keep the reference position when the reference has an illustration there. (4) Illustrations are soft, elegant graphic PNGs with muted harmonious colors. Living beings are faceless and neckless.\n';
+}
+function briefSystemBase(d){
  return 'You are the creative director who interprets SHORT, informal client requests (usually Indonesian) for da\'wah / Islamic reminder posters and social cards. Understand the real intent even if the request is brief or loosely worded, then decide the copy, hierarchy, palette and decoration. Reply with ONE JSON object only.\n'+
  'CANVAS: '+d.W+'x'+d.H+' px (aspect '+(d.W/d.H).toFixed(3)+').\n'+copyRules()+toneRules()+
  'If reference image(s) are attached (labelled), analyse them deeply: palette (hex), font personality, how the headline is built (stacked lines, two colors, brush stroke behind a word...), card/pill shapes, decorative devices (brush strokes, stickers, rings, dots, rays, frames), illustration subject and where it sits, margins, vertical rhythm. Reproduce the DNA, not the exact text.\n'+
  'SCHEMA: {"intent":"1-2 sentences: what the poster must achieve","audience":"","tone":"","archetype":"stack-center|editorial-left|card-focus|split-band|illustration-hero","look":"3d-lit|refined-2d","effects":"which text effects and light/ornament devices to use (gold gradient, extrude, glow, frame, corners, rays, bokeh, star pattern, wordmark watermark, ribbon, orb)","copy":{"kicker":"","headline":"","headlineEmphasis":"the one word/phrase to highlight, or empty","subheadline":"","body":["short paragraph 1","optional paragraph 2"],"closing":"","footer":["@handle1","@handle2"]},"palette":{"bg":["#hex","#hex"],"accent":"#hex","accent2":"#hex","text":"#hex","muted":"#hex"},"fonts":{"display":"","body":"","accent":""},"decor":["each decorative device to build, e.g. brush stroke behind headline emphasis, gold gradient headline, glow behind title, light rays, bokeh, star8 pattern, ornamental frame and corners, divider, ribbon or burst badge, wordmark watermark, sparkles"],"illustration":{"needed":true,"description":"English prompt for ONE flat-style object illustration without people/animals/text, or empty","placement":"where it sits (e.g. top-right, behind headline, bottom-center)"},"referenceDNA":"what to copy from the reference(s), or empty","zones":[{"role":"kicker|headline|subheadline|body|closing|footer|illustration","yPct":0,"hPct":0}]}';
 }
 function systemPrompt(m){
+ const t=systemPromptBase(m);
+ if(!pngOn())return t;
+ const cmd=pngCmdTxt();
+ return t+'\nPNG AI MODE (ON). THESE RULES OVERRIDE every earlier rule about images, people and animals: (1) Output 1 to 3 image layers with cutout:true (never a rectangular photo) and keep the background type gradient or solid (never "image"). (2) Image layer format: {"kind":"image","name":"Ilustrasi ...","imagePrompt":"detailed English description of the subject: what it is, its pose, direction, clothing, proportions and main colors","living":true|false,"fromRef":true|false,"refIndex":1,"cutout":true,"keyColor":"magenta|green","x":,"y":,"w":,"h":} where x,y,w,h (percent) is the box in which the PNG is fitted keeping its own aspect ratio, so give a box with the same aspect as the subject. (3) When the creative brief has illustration.items, create ONE image layer per item with EXACTLY the same x,y,w,h and fromRef, and use its subject and pose as the imagePrompt. (4) Without a brief: if a reference image contains an illustration, create one image layer per illustration with fromRef true and measure its position and size from the reference; otherwise '+(cmd?('use the user PNG command '+JSON.stringify(cmd)+' (one image layer per subject)'):'choose ONE fitting illustration for the topic yourself')+' and place it where the layout is balanced. (5) Layer order: put the image layers right after the background and decoration layers and BEFORE the text layers, so text stays on top; keep all text readable and away from the illustration box (or add a fade or card) unless the reference clearly overlaps them. (6) The look is a soft, elegant graphic PNG with muted harmonious colors that match the poster palette, never harsh or photorealistic. Living beings (people, animals) must be faceless and neckless: set living true and never describe a face; objects, vehicles and buildings are soft elegant graphics. (7) imagePrompt never contains text, letters or numbers. (8) In remix mode keep existing image layers with keepId and add a PNG only if the slide has no illustration.\n';
+}
+function systemPromptBase(m){
  const d=canvasDims(),mx=+(m/d.W*100).toFixed(1),my=+(m/d.H*100).toFixed(1),ratio=(d.W/d.H).toFixed(3);
  return 'You are a senior poster art director and layout engineer who outputs EDITABLE layer stacks with pixel-accurate positions. Reply with ONE JSON object only (no markdown, no commentary).\n'+
  'CANVAS: '+d.W+'x'+d.H+' px, aspect W/H = '+ratio+'. ALL geometry is in PERCENT: x = LEFT edge % of canvas width, y = TOP edge % of canvas height, w = width % of canvas width, h = height % of canvas height. For text layers h is ignored (height is automatic); y is the top of the text block. For centered text use x=(100-w)/2.\n'+
@@ -26023,7 +26083,7 @@ function systemPrompt(m){
  'SPACING RULES: decorative layers sit BEHIND text and must not hide it; any non-text shape that overlaps text but is not a real card must set bleed true (otherwise it is treated as a card and resized). A real card is a shape without bleed whose area contains the text center. Keep frames and corners clear of text (inset at least 4 percent).\n'
  :'ASSETS: add 2-5 decorative asset layers so the poster looks designed (for the da\'wah/modern style: brush stroke behind the key headline word, scribble underline under a keyword, ring around one word, splatter or halftone accent at a corner with low opacity 0.15-0.5). ')
  +'In reference mode recreate every decorative device seen in the reference using the closest kind. If an illustration is needed and image generation is ON, add ONE image layer with cutout:true (sticker-style), placed above the background and below the text unless overlap is intended; keep text readable.\n'+
- 'RULES: 1) Real layers like a designer: background, decor, optional illustration, headline, body, source/credit, footer/handle. 2) Use at most 3 fonts. Arabic text must use Amiri, Scheherazade New, Aref Ruqaa, Cairo or Reem Kufi with align center. 3) '+copyRules()+toneRules()+' 4) '+(cfg.rich?'24-44':'8-20')+' layers total, at most '+(cfg.useImages?'2':'0')+' image layers'+(cfg.useImages?'':' (image generation is OFF: use only shapes, assets, fades and text; use keepId only in remix mode)')+(cfg.assets?'':'; asset layers are OFF: do not output kind asset')+'. 5) Full-canvas backgrounds/overlays set "bleed":true; everything else stays inside the safe area. 6) Follow the APPROVED CREATIVE BRIEF when given: its palette, fonts, copy, decor list and zones.'+(verbOn()?VERB_SYS:'');
+ 'RULES: 1) Real layers like a designer: background, decor, optional illustration, headline, body, source/credit, footer/handle. 2) Use at most 3 fonts. Arabic text must use Amiri, Scheherazade New, Aref Ruqaa, Cairo or Reem Kufi with align center. 3) '+copyRules()+toneRules()+' 4) '+(cfg.rich?'24-44':'8-20')+' layers total, at most '+(cfg.useImages?'3':'0')+' image layers'+(cfg.useImages?'':' (image generation is OFF: use only shapes, assets, fades and text; use keepId only in remix mode)')+(cfg.assets?'':'; asset layers are OFF: do not output kind asset')+'. 5) Full-canvas backgrounds/overlays set "bleed":true; everything else stays inside the safe area. 6) Follow the APPROVED CREATIVE BRIEF when given: its palette, fonts, copy, decor list and zones.'+(verbOn()?VERB_SYS:'');
 }
 function qaSystem(m){
  const d=canvasDims(),ratio=(d.W/d.H).toFixed(3);
@@ -26205,10 +26265,10 @@ async function designParts(brief){
 
 /* ---------- Gambar AI + potong latar (PNG transparan) ---------- */
 function nearestRatio(w,h){const r=w/h,c=[['1:1',1],['3:4',.75],['4:5',.8],['2:3',.667],['9:16',.5625],['16:9',1.778],['4:3',1.333],['3:2',1.5]];let b=c[0],bd=9;c.forEach(function(x){const dd=Math.abs(x[1]-r);if(dd<bd){bd=dd;b=x;}});return b[0];}
-async function genImage(full,w,h,refUrl){
+async function genImage(full,w,h,refUrl,refNote){
  const parts=[{text:full+' Aspect ratio '+nearestRatio(w,h)+'.'}];
- if(refUrl){parts[0].text+=' The attached image is ONLY a rendering-style and color reference: do NOT reproduce its layout, text or composition.';parts.push(imgPart(refUrl));}
- if(!keysOf('gemini').length)throw new Error('Gambar AI hanya lewat Gemini: isi API key Gemini (tab provider Gemini) atau matikan Gambar AI. dilewati');
+ if(refUrl){parts[0].text+=(refNote||' The attached image is ONLY a rendering-style and color reference: do NOT reproduce its layout, text or composition.');parts.push(imgPart(refUrl));}
+ if(!keysOf('gemini').length)throw new Error('PNG AI hanya lewat Gemini: isi API key Gemini (tab provider Gemini) atau matikan PNG AI. dilewati');
  await ensureDisc('gemini');
  const ipool=geminiImagePool();
  let j;
@@ -26220,6 +26280,49 @@ async function genImage(full,w,h,refUrl){
  return 'data:'+(id.mimeType||id.mime_type||'image/png')+';base64,'+id.data;
 }
 function plainPrompt(p){return 'Create an image. '+p+'. Absolutely no text, letters, numbers, logos or watermarks in the image.';}
+/* v2.8.3: PNG AI. Ilustrasi grafis elegan berwarna lembut; makhluk hidup faceless + neckless; subjek di latar warna kunci lalu dipotong jadi PNG transparan */
+function pngLiveGuess(l){
+ if(l.living===true)return true;if(l.living===false)return false;
+ return /\b(man|men|woman|women|person|people|human|boy|girl|child|kid|family|figure|ikhwan|akhwat|muslim|muslimah|ustadz|ustadzah|scholar|worshipper|worshipper|bird|animal|cat|dog|horse|camel|sheep|lion|eagle|fish)\b/i.test(String(l.imagePrompt||''));
+}
+function pngPrompt(p,key,living){
+ const kc=key==='green'?'pure green (#00FF00)':'pure magenta (#FF00FF)';
+ return 'Create ONE isolated graphic illustration for a poster: '+p+'. STYLE: elegant modern flat vector graphic with soft, muted, harmonious colors (gentle gradients, smooth clean shapes, subtle soft shading), refined and calm; no harsh black outlines, no photorealism, no 3D render, no glossy effects. '+(living?(pngLivingRule()+' '):'Objects, vehicles and buildings are drawn as clean elegant graphics with soft colors. ')+'Subject centered, fully visible, not cropped by the frame, generous empty margin around it. The background MUST be one perfectly flat uniform solid '+kc+' color: no gradient, no floor, no cast shadow, no texture, no border, no vignette, and never use that color inside the subject. No text, letters, numbers, logos or watermarks.';
+}
+function pngRefNote(p){
+ return ' The attached image is the REFERENCE POSTER. Find the illustrated subject that matches this description: '+p+' and redraw ONLY that subject: the same kind of subject, the same pose, the same direction, the same proportions and a softened version of its colors. Ignore the reference text, layout, frames and background. Do not copy any face.';
+}
+/* pastikan ada ilustrasi bila PNG AI aktif (cadangan bila model rancangan lupa menambahkan) */
+function pngEnsure(L,brief,d){
+ const num=function(v,def){v=parseFloat(v);return isFinite(v)?v:def;};
+ let have=0;
+ L.forEach(function(l){
+  if(!l||l.kind!=='image'||l.keepId)return;
+  l.cutout=true;l.radius=0;if(!l.keyColor)l.keyColor='magenta';
+  if(l._res||String(l.imagePrompt||'').trim())have++;
+  l.x=num(l.x,25);l.y=num(l.y,50);l.w=num(l.w,50);l.h=num(l.h,30);
+ });
+ if(have)return have;
+ const items=(brief&&brief.illustration&&Array.isArray(brief.illustration.items))?brief.illustration.items.filter(function(x){return x&&String(x.subject||'').trim();}).slice(0,3):[];
+ const add=[];
+ if(items.length){
+  items.forEach(function(it,i){add.push({kind:'image',name:'Ilustrasi PNG '+(i+1),imagePrompt:String(it.subject)+(it.pose?('. '+String(it.pose)):''),living:(it.living===true?true:(it.living===false?false:undefined)),fromRef:!!it.fromRef,refIndex:parseInt(it.refIndex)||1,cutout:true,keyColor:i%2?'green':'magenta',x:num(it.x,25),y:num(it.y,50),w:num(it.w,50),h:num(it.h,30),radius:0});});
+ }else{
+  let cmds=pngCmdTxt().split(/[,;\n]+/).map(function(t){return t.trim();}).filter(Boolean).slice(0,3);
+  if(!cmds.length){
+   const t=(brief&&brief.illustration&&brief.illustration.description)?String(brief.illustration.description):('one fitting elegant illustration for the poster topic "'+String((S.lastSpec&&S.lastSpec.title)||(($('adzPrompt').value||'').trim().slice(0,80)))+'"');
+   cmds=[t];
+  }
+  const n=cmds.length;
+  const box=n===1?[[25,56,50,30]]:(n===2?[[8,58,40,28],[52,58,40,28]]:[[4,60,30,26],[35,60,30,26],[66,60,30,26]]);
+  cmds.forEach(function(c,i){add.push({kind:'image',name:'Ilustrasi PNG '+(i+1),imagePrompt:c,cutout:true,keyColor:i%2?'green':'magenta',x:box[i][0],y:box[i][1],w:box[i][2],h:box[i][3],radius:0});});
+ }
+ let at=-1;for(let i=0;i<L.length;i++){if(L[i]&&L[i].kind==='text'&&!L[i]._skip){at=i;break;}}
+ if(at<0)at=L.length;
+ L.splice.apply(L,[at,0].concat(add));
+ log('PNG AI: rancangan AI belum memuat ilustrasi, '+add.length+' ilustrasi dipasang otomatis (posisinya bisa digeser).','wn');
+ return add.length;
+}
 function cutoutPrompt(p,key){return 'Create a single isolated illustration: '+p+'. Subject centered, fully visible, not cropped, clean flat colors, generous empty margin around it. The background MUST be one perfectly flat uniform solid '+(key==='green'?'pure green (#00FF00)':'pure magenta (#FF00FF)')+' color: no gradient, no floor, no cast shadow, no texture, no border, no vignette. No text, letters, numbers, logos or watermarks.';}
 async function coverCrop(src,w,h,maxSide){
  const im=await loadImg(src);const ar=w/h,ir=im.width/im.height;
@@ -27395,7 +27498,7 @@ async function recEnd(){
 async function recAbort(){if(REC.on)await recStop();}
 /* ---------- titik pemulihan: lanjut tanpa mengulang tahap yang sudah jadi ---------- */
 function ckSig(){
- return JSON.stringify([S.mode,S.style,($('adzPrompt').value||'').trim(),footerLine(),S.refs.map(function(r){return r.url.length;}),S.ctxTexts.map(function(c){return c.text.length;}),cfg.useImages,cfg.margin,cfg.smart,cfg.assets,cfg.fx,cfg.tone,logoSig()]);
+ return JSON.stringify([S.mode,S.style,($('adzPrompt').value||'').trim(),footerLine(),S.refs.map(function(r){return r.url.length;}),S.ctxTexts.map(function(c){return c.text.length;}),cfg.useImages,cfg.pngCmd,cfg.pngBeing,cfg.margin,cfg.smart,cfg.assets,cfg.fx,cfg.tone,logoSig()]);
 }
 function updGo(){
  const go=$('adzGo'),fr=$('adzFresh');if(!go||S.busy)return;
@@ -27433,7 +27536,7 @@ async function adzRun(cont,canRetry){
  let newEls=[],undoTarget=null,keptTarget=null,willRetry=false,rv='ok';
  try{
   const d=canvasDims(),m=Math.round(d.W*cfg.margin/100);
-  log('Mulai · '+PROVS[provId()].s+' · '+keysOf(provId()).length+' key'+(cfg.useImages?(' + gambar '+cfg.imageModel):'')+' · kanvas '+d.W+'×'+d.H);
+  log('Mulai · '+PROVS[provId()].s+' · '+keysOf(provId()).length+' key'+(cfg.useImages?(' + PNG AI '+cfg.imageModel):'')+' · kanvas '+d.W+'×'+d.H);
   if(S.carCtx&&S.carInfo)log(S.carInfo,'ok');
   if(verbOn())log('Mode teks utuh aktif: isi dipakai kata per kata, tidak diringkas.','ok');
   await prepLogoPlan(d,m);
@@ -27489,26 +27592,33 @@ async function adzRun(cont,canRetry){
   const nFx=addAtmosphere(L,d,brief);if(nFx)log('Efek atmosfer PNG: '+nFx+' lapis (blur lembut, di belakang teks) dipasang sesuai tema.','ok');
   const nAsset=L.filter(function(l){return l.kind==='asset';}).length;
   step(38,'Rancangan diterima: '+L.length+' layer'+(spec.title?(' · "'+spec.title+'"'):'')+(cfg.assets?(' · '+nAsset+' aset PNG'):''));
-  if(S.mode==='ref'&&brief&&brief.illustration&&brief.illustration.needed&&!cfg.useImages)log('Referensi punya ilustrasi. Aktifkan "Buat ilustrasi dengan model gambar" agar ilustrasi mirip ikut dibuat sebagai PNG.','wn');
+  if(S.mode==='ref'&&brief&&brief.illustration&&brief.illustration.needed&&!cfg.useImages)log('Referensi punya ilustrasi. Aktifkan "PNG AI" agar ilustrasi serupa (versi elegan) ikut dibuat sebagai PNG.','wn');
 
   /* 3) gambar AI (opsional): ilustrasi jadi PNG transparan */
   const wantImg=!!cfg.useImages;let imgDone=0,imgFail=0;
+  if(wantImg)pngEnsure(L,brief,d);
   const jobs=[];
-  if(wantImg&&spec.background&&spec.background.type==='image'&&spec.background.imagePrompt&&!spec._bgSrc)jobs.push({bg:true,prompt:spec.background.imagePrompt,w:d.W,h:d.H});
   if(wantImg)L.forEach(function(l){if(l.kind==='image'&&!l.keepId&&!l._res&&l.imagePrompt&&jobs.length<3)jobs.push({layer:l,prompt:l.imagePrompt,w:clamp(l.w,5,100)/100*d.W,h:clamp(l.h,5,100)/100*d.H});});
-  if(jobs.length)step(42,'3/5 Membuat '+jobs.length+' gambar dengan '+cfg.imageModel+' ...');else step(42,'3/5 Tanpa gambar AI (aset PNG lokal tetap dibuat).');
-  const refForImg=(S.mode==='ref'&&S.refs[0])?S.refs[0].url:null;
+  if(jobs.length)step(42,'3/5 Membuat '+jobs.length+' ilustrasi PNG AI dengan '+cfg.imageModel+' ...');else step(42,wantImg?'3/5 PNG AI: tidak ada ilustrasi baru yang perlu dibuat.':'3/5 Tanpa PNG AI (aset PNG lokal tetap dibuat).');
   for(const job of jobs){
    if(S.ctl.signal.aborted)throw new Error('Dibatalkan');
    try{
-    const cut=!job.bg&&job.layer.cutout!==false&&(job.layer.cutout===true||/\b(icon|object|illustration|sticker|clock|book|lantern|crescent|mosque|hourglass)\b/i.test(job.prompt));
-    const raw=await genImage(cut?cutoutPrompt(job.prompt,job.layer.keyColor):plainPrompt(job.prompt),job.w,job.h,refForImg);
-    if(job.bg){job.src=raw;spec._bgSrc=raw;}
-    else if(cut){const k=await keyOut(raw,1400);if(k)job.layer._res={url:k.url,w:k.w,h:k.h,cut:true};else{log('  latar gambar tidak bisa dipotong, dipakai sebagai gambar persegi','wn');job.layer._res={url:raw,cut:false};}}
-    else job.layer._res={url:raw,cut:false};
-    imgDone++;log('  gambar '+imgDone+' selesai'+(job.bg?' (latar)':(job.layer._res&&job.layer._res.cut?' (PNG transparan)':'')),'ok');
+    const lyr=job.layer,living=pngLiveGuess(lyr);
+    let key=lyr.keyColor==='green'?'green':'magenta';
+    const rf=(lyr.fromRef&&S.refs.length)?S.refs[Math.max(0,Math.min(S.refs.length-1,(parseInt(lyr.refIndex)||1)-1))].url:null;
+    let raw=await genImage(pngPrompt(job.prompt,key,living),job.w,job.h,rf,rf?pngRefNote(job.prompt):'');
+    let k=await keyOut(raw,1400);
+    if(!k){
+     key=key==='green'?'magenta':'green';
+     log('  latar PNG belum bersih, mencoba sekali lagi dengan warna kunci '+key,'wn');
+     raw=await genImage(pngPrompt(job.prompt,key,living),job.w,job.h,rf,rf?pngRefNote(job.prompt):'');
+     k=await keyOut(raw,1400);
+    }
+    if(!k)throw new Error('latar PNG tidak bisa dipotong bersih (ilustrasi tidak dipasang agar tidak tampil sebagai kotak)');
+    lyr._res={url:k.url,w:k.w,h:k.h,cut:true};
+    imgDone++;log('  ilustrasi PNG '+imgDone+' selesai ('+(lyr.name||'Ilustrasi')+')'+(rf?' · meniru referensi':''),'ok');
     setProg(Math.max(S.pct,42+imgDone/jobs.length*18));
-   }catch(e){if(/Dibatalkan/.test(e.message))throw e;imgFail++;log('  gambar dilewati: '+e.message,'wn');}
+   }catch(e){if(/Dibatalkan/.test(e.message))throw e;imgFail++;log('  ilustrasi dilewati: '+e.message,'wn');}
   }
 
   /* 4) susun layer + tata letak */
@@ -28442,6 +28552,125 @@ function buildBackground(B,d,imgSrc){
         setInterval(sync,700);
     }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+/* ===== v2.8.4: tampilan geser bersih + mode geser cepat + petunjuk pemula ===== */
+let _qmOn=false,_qmViewT=0,_qmRepT=0,_qmRepI=0;
+function _qmNudgeView(){
+    selBox.style.setProperty('--nk',1/Math.max(.1,userZoomScale));
+    selBox.classList.add('nudging');
+    clearTimeout(_qmViewT);
+    _qmViewT=setTimeout(_qmViewEnd,2000);
+}
+function _qmViewEnd(){
+    clearTimeout(_qmViewT);
+    if(!selBox.classList.contains('nudging'))return;
+    selBox.classList.remove('nudging');
+    if(typeof fpvRefresh==='function')fpvRefresh();
+}
+function _qmLabel(){
+    const b=document.getElementById('stalkMove');
+    b.textContent=_qmOn?nudgeStep+'px':'✥';
+    b.title=_qmOn?'Ketuk 2x untuk keluar mode geser cepat':'Pindah (ketuk 2x: geser cepat)';
+}
+/* Tempatkan bantalan agar tidak keluar layar (balik ke atas bila bawah sempit) */
+function _qmPlace(){
+    const c=document.getElementById('stalkContainer');
+    c.style.marginLeft='';selBox.classList.remove('qm-up');
+    if(!_qmOn||!selBox.classList.contains('active'))return;
+    const r=selBox.getBoundingClientRect(),z=userZoomScale;
+    const bar=document.querySelector('.carousel-bar'),panel=document.querySelector('.tool-panel.active');
+    let limit=bar?bar.getBoundingClientRect().top:window.innerHeight;
+    if(panel)limit=Math.min(limit,panel.getBoundingClientRect().top);
+    if(r.bottom+128*z>limit && r.top-95*z>50)selBox.classList.add('qm-up');
+    const b=c.getBoundingClientRect();
+    const dx=b.left<4?4-b.left:(b.right>window.innerWidth-4?window.innerWidth-4-b.right:0);
+    if(dx)c.style.marginLeft=(dx/z)+'px';
+}
+function _qmToggle(){
+    _qmOn=!_qmOn;
+    stopDpadHold();_qmViewEnd();
+    selBox.classList.toggle('qm',_qmOn);
+    _qmLabel();_qmPlace();
+    if(_qmOn){try{localStorage.setItem('qmLearned','1');}catch(e){}}
+    showToast(_qmOn?'⚡ Geser cepat AKTIF. Ketuk 2x tombol angka untuk keluar':'Geser cepat nonaktif');
+}
+(function(){
+    const $=id=>document.getElementById(id);
+    const move=$('stalkMove');
+    let down=null,lastTap=0;
+    move.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:Date.now()};});
+    move.addEventListener('pointerup',e=>{
+        if(!down)return;
+        const now=Date.now();
+        const tap=now-down.t<350&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<DRAG_DEAD_ZONE;
+        down=null;
+        if(!tap){lastTap=0;return;}
+        if(now-lastTap<450){lastTap=0;_qmToggle();}else lastTap=now;
+    });
+    const stopRep=()=>{clearTimeout(_qmRepT);clearInterval(_qmRepI);};
+    function hold(id,start,stop){
+        const b=$(id);
+        b.addEventListener('pointerdown',e=>{
+            e.stopPropagation();e.preventDefault();
+            try{b.setPointerCapture(e.pointerId);}catch(_){}
+            start();
+        });
+        ['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,stop));
+        b.addEventListener('contextmenu',e=>e.preventDefault());
+    }
+    [['qmLeft',-1,0],['qmRight',1,0],['qmUp',0,-1],['qmDown',0,1]].forEach(([id,x,y])=>hold(id,()=>{
+        const el=getActiveElement();
+        if(el&&el.locked){showToast('🔒 Elemen terkunci');return;}
+        startDpadHold(x,y);
+    },stopDpadHold));
+    const step=d=>{
+        updateNudgeStep(Math.max(1,Math.min(50,nudgeStep+d)));
+        const s=$('nudgeSlider');if(s)s.value=nudgeStep;
+    };
+    [['qmMinus',-1],['qmPlus',1]].forEach(([id,d])=>hold(id,()=>{
+        stopRep();step(d);
+        _qmRepT=setTimeout(()=>{_qmRepI=setInterval(()=>step(d),90);},350);
+    },stopRep));
+
+    /* Petunjuk pemula: hanya saat elemen terpilih, layar diam 2,5 dtk, dan tombolnya benar-benar terlihat.
+       Tampil 3 dtk, jeda 6 dtk, maks 3x per elemen dan 6x per sesi; berhenti selamanya setelah fitur dipakai. */
+    const tip=document.createElement('div');
+    tip.id='qmTip';tip.textContent='Ketuk 2x untuk geser cepat';
+    document.body.appendChild(tip);
+    let idle=Date.now(),next=0,total=0,per=0,perId=null,hideT=0;
+    const hide=()=>{clearTimeout(hideT);tip.classList.remove('show');move.classList.remove('wiggle');};
+    const touched=e=>{
+        idle=Date.now();hide();
+        if(e.type==='pointerdown'&&!(e.target.closest&&e.target.closest('#stalkContainer,.dpad-btn')))_qmViewEnd();
+    };
+    ['pointerdown','pointerup','keydown','wheel'].forEach(n=>window.addEventListener(n,touched,{capture:true,passive:true}));
+    window.addEventListener('pointerup',e=>{
+        if(_qmOn&&!(e.target.closest&&e.target.closest('#stalkContainer')))setTimeout(_qmPlace,60);
+    });
+    const timer=setInterval(()=>{
+        let learned=false;try{learned=localStorage.getItem('qmLearned')==='1';}catch(e){}
+        if(learned||total>=6){clearInterval(timer);return;}
+        const el=getActiveElement(),now=Date.now();
+        if(!el||el.locked||_qmOn||dragMode||_dpad||isEditingText||appMode==='drawing'||document.hidden||!selBox.classList.contains('active'))return;
+        if(perId!==el.id){perId=el.id;per=0;}
+        if(per>=3||now<next||now-idle<2500)return;
+        const r=move.getBoundingClientRect();
+        const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+        if(!top||!move.contains(top))return;
+        total++;per++;next=now+9000;
+        move.classList.remove('wiggle');void move.offsetWidth;move.classList.add('wiggle');
+        tip.classList.remove('above');tip.classList.add('show');
+        const cx=r.left+r.width/2,half=tip.offsetWidth/2;
+        const x=Math.max(half+6,Math.min(window.innerWidth-half-6,cx));
+        let y=r.bottom+10;
+        const bar=document.querySelector('.carousel-bar');
+        if(y+tip.offsetHeight>(bar?bar.getBoundingClientRect().top:window.innerHeight)){y=r.top-tip.offsetHeight-10;tip.classList.add('above');}
+        tip.style.left=x+'px';tip.style.top=y+'px';
+        tip.style.setProperty('--ax',(cx-x+half)+'px');
+        hideT=setTimeout(hide,3000);
+    },500);
 })();
 </script>
 </body>
