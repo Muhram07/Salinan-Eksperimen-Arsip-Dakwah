@@ -1,13 +1,12 @@
 <!--
-Studio Poster Maker Pro - Update v2.8.8
+Studio Poster Maker Pro - Update v2.9.0
 
-v2.8.8:
-1. GRADIEN TEKS (tool baru "Gradien", ada di kategori Warna): isi huruf kini bisa berupa gradien profesional. Jenis Linear, Radial, Kerucut, dan Cermin; titik warna (2 sampai 8) digeser langsung di bar gradien, ketuk bar untuk menambah titik, ketuk titik untuk mengganti warnanya (kotak warna, kode, pipet); ada Sudut, Skala, Geser X/Y, cakupan Seluruh Teks atau Per Baris, 10 preset, Balik, Reset. Berjalan juga pada teks melengkung, ber-skin/bayangan dalam, dan saat export.
-2. JUDUL GRADIEN HASIL AI DESAINER KINI BISA DIEDIT: tombol "Jadikan Gradien yang Bisa Diedit" mengubah gradien AI (sebelumnya skin yang warnanya tidak bisa diubah) menjadi gradien biasa. Panel Warna Teks memberi tahu bila teks memakai gradien, dan memilih warna solid mematikan gradien tanpa menghapus pengaturannya.
+v2.9.0:
+1. PREVIEW LAYAR PENUH: di layar tegak, poster pas selebar layar (mepet kiri-kanan) seperti di feed.
+2. NAMA DI DAFTAR CENTANG: teks panjang dipotong di tengah, huruf depan dan belakang tetap terlihat.
 
-v2.8.7:
-1. CENTANG ELEMEN DI SEMUA TOOL: Pilih Beberapa, Kelola Grup, Daftar Lapisan, dan Copy Massal kini menandai tiap elemen yang dicentang langsung di kanvas dengan garis berwarna + nomor. Warna dan nomor yang sama muncul di baris daftarnya, jadi walau banyak elemen dicentang tetap jelas "yang ini yang saya centang".
-2. ZOOM TEPAT DI TITIK YANG DITUJU: pinch 2 jari di Preview Layar Penuh kini zoom di titik tengah kedua jari (bukan dari tengah gambar) dan ikut menggeser bila jari digeser; roda mouse zoom di posisi kursor; tombol +/- zoom ke pusat area yang terlihat. Sistem yang sama dipasang di Potong Bebas, Tangkap Ajaib, Layer Mask, Hapus BG, Hapus Objek AI, dan tombol zoom kanvas utama.
+v2.8.9:
+1. MONITOR MINI SINKRON: garis warna + nomor elemen tercentang (Lapisan, Pilih Beberapa, Grup, Copy Massal) kini juga tampil di pratinjau mengambang, sama persis dengan kanvas utama.
 
 -->
 
@@ -1111,6 +1110,10 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 .mk-tag{position:absolute;pointer-events:none;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--mkc,#00e5ff);color:#000;font:800 11px/18px 'Plus Jakarta Sans',sans-serif;text-align:center;transform:scale(calc(1 / var(--mkz,1)));transform-origin:0 0;box-shadow:0 1px 4px rgba(0,0,0,.6);}
 .mk-row{box-shadow:inset 4px 0 0 var(--mkc,#00e5ff);}
 .mk-chip{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;color:#000;font-size:11px;font-weight:800;line-height:1;flex:0 0 auto;}
+/* v2.9.0: nama elemen dipotong di tengah; ruang nama di daftar centang diperlebar sedikit */
+.mid-grow{flex:1 1 0!important;min-width:0;gap:5px!important;}
+.mid-name{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;}
+.layer-list-container .layer-item{padding-left:8px;padding-right:8px;}
 </style>
 </head>
 <body>
@@ -1647,7 +1650,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
         <button class="panel-close" onclick="closePreviewModal()">✕</button>
     </div>
     <div class="fmodal-body" id="previewBody" style="overflow:hidden; touch-action:none; background:#000; position:relative;">
-        <canvas id="previewCanvas" style="transform-origin:center center; transition:transform 0.1s;"></canvas>
+        <canvas id="previewCanvas" style="flex-shrink:0; transform-origin:center center; transition:transform 0.1s;"></canvas>
     </div>
     <div class="fmodal-footer" style="justify-content:center; gap:15px;">
         <button class="btn-nav" onclick="zoomPreview(-0.25)">🔍-</button>
@@ -2474,7 +2477,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.8.8';
+const APP_VERSION = 'v2.9.0';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -10956,8 +10959,8 @@ function _msBoxHtml(){
     for(let i=s.elements.length-1;i>=0;i--){
         const el=s.elements[i];
         if(typeof el.x!=='number'||typeof el.y!=='number')continue;
-        const lab=el.text?String(el.text).replace(/\s+/g,' ').substring(0,18):_elLabel(el);
-        h+='<label class="layer-item ms-item '+(el.id===activeElementId?'active':'')+' '+(el.locked?'locked':'')+'"><span style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" class="ms-cb" value="'+el.id+'" '+(_ms.ids.has(el.id)?'checked':'')+' '+(el.locked?'disabled':'')+' onchange="msCheck(\''+el.id+'\',this.checked)">'+_elThumb(el)+'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_thEsc(lab)+'</span></span>'+(el.locked?'<span class="group-lock-badge">🔒</span>':'')+'</label>';
+        const lab=el.text?String(el.text).replace(/\s+/g,' '):_elLabel(el);
+        h+='<label class="layer-item ms-item '+(el.id===activeElementId?'active':'')+' '+(el.locked?'locked':'')+'"><span class="mid-grow" style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" class="ms-cb" value="'+el.id+'" '+(_ms.ids.has(el.id)?'checked':'')+' '+(el.locked?'disabled':'')+' onchange="msCheck(\''+el.id+'\',this.checked)">'+_elThumb(el)+'<span class="mid-name" dir="auto">'+_thEsc(lab)+'</span></span>'+(el.locked?'<span class="group-lock-badge">🔒</span>':'')+'</label>';
     }
     h+='</div></div>';
     return h;
@@ -11043,7 +11046,7 @@ const typeLabel=_elLabel(el);
 const thumb=_elThumb(el);
 html+=`<label class="group-select-item ${isCurrent?'current-item':''} ${el.locked?'locked-item':''}">
 <input type="checkbox" class="group-checkbox" value="${el.id}" ${isCurrent?'checked':''}>
-<span style="display:inline-flex;align-items:center;gap:8px;">${thumb} <span>${el.text?_thEsc(String(el.text).substring(0,15)):typeLabel}</span> ${groupBadge}</span>
+<span class="mid-grow" style="display:inline-flex;align-items:center;gap:8px;">${thumb} <span class="mid-name" dir="auto">${el.text?_thEsc(String(el.text).replace(/\s+/g,' ')):typeLabel}</span> ${groupBadge}</span>
 ${el.locked?'<span class="group-lock-badge">🔒</span>':''}
 </label>`;
 });
@@ -11167,7 +11170,7 @@ const el=s.elements[i];
 const typeLabel=_elLabel(el);
 const thumb=_elThumb(el);
 html+=`<div class="layer-item ${el.id===activeElementId?'active':''} ${el.locked?'locked':''}" onclick="selectElement('${el.id}');openPanelLayers();">
-<span style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" class="layer-cb" value="${el.id}" ${_layerChecked.has(el.id)?'checked':''} onclick="event.stopPropagation()" onchange="layerToggleCheck('${el.id}',this.checked)"><span style="min-width:0;overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:8px;">${thumb}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;">${el.text?_thEsc(String(el.text).substring(0,18)):typeLabel}</span></span></span>
+<span class="mid-grow" style="display:flex;align-items:center;gap:6px;min-width:0;"><input type="checkbox" class="layer-cb" value="${el.id}" ${_layerChecked.has(el.id)?'checked':''} onclick="event.stopPropagation()" onchange="layerToggleCheck('${el.id}',this.checked)"><span class="mid-grow" style="overflow:hidden;white-space:nowrap;display:flex;align-items:center;gap:8px;">${thumb}<span class="mid-name" dir="auto">${el.text?_thEsc(String(el.text).replace(/\s+/g,' ')):typeLabel}</span></span></span>
 <div class="layer-actions">
 <button class="layer-btn" onclick="event.stopPropagation();moveLayerToExtreme(${i},'top')" title="Paling Depan">⏫</button>
 <button class="layer-btn" onclick="event.stopPropagation();moveLayer(${i},1)">▲</button>
@@ -14946,8 +14949,8 @@ function openMultiCopyModal() {
         + '<div class="ms-list" style="max-height:250px;">';
     for(let i = s.elements.length - 1; i >= 0; i--) {
         const el = s.elements[i];
-        const lab = el.text ? String(el.text).replace(/\s+/g, ' ').substring(0, 18) : _elLabel(el);
-        html += '<label class="layer-item ms-item '+(el.id===activeElementId?'active':'')+'"><span style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" class="multi-copy-cb" value="'+el.id+'" style="accent-color:#D4AF37;" onchange="mcCount()">'+_elThumb(el)+'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+_thEsc(lab)+'</span></span><span>'+(el.groupId?'\ud83d\udd17':'')+(el.locked?'\ud83d\udd12':'')+'</span></label>';
+        const lab = el.text ? String(el.text).replace(/\s+/g, ' ') : _elLabel(el);
+        html += '<label class="layer-item ms-item '+(el.id===activeElementId?'active':'')+'"><span class="mid-grow" style="display:flex;align-items:center;gap:8px;min-width:0;"><input type="checkbox" class="multi-copy-cb" value="'+el.id+'" style="accent-color:#D4AF37;" onchange="mcCount()">'+_elThumb(el)+'<span class="mid-name" dir="auto">'+_thEsc(lab)+'</span></span><span>'+(el.groupId?'\ud83d\udd17':'')+(el.locked?'\ud83d\udd12':'')+'</span></label>';
     }
     html += '</div><button class="btn-download" style="width:100%; padding:8px; margin-top:10px; border-radius:6px; border:none; font-weight:bold;" onclick="executeMultiCopy()">\ud83d\udccb Salin Terpilih</button>';
     openToolPanel('Copy Massal Elemen', html);
@@ -17866,6 +17869,42 @@ function fpvDrawSmart(c, f){
     });
     c.restore();
 }
+/* v2.8.9: penanda elemen tercentang di monitor mini (cermin dari lapisan penanda kanvas utama) */
+function fpvDrawMarks(c, f){
+    const list = window.mkMarks;
+    if(!list || !list.length) return;
+    c.save();
+    list.forEach(m => {
+        c.save();
+        c.translate(m.x * f, m.y * f);
+        if(m.line){
+            c.rotate(m.rot * Math.PI / 180);
+            c.strokeStyle = m.solid; c.lineWidth = 2; c.setLineDash([5, 3]);
+            c.beginPath(); c.moveTo(0, 0); c.lineTo(m.w * f, 0); c.stroke();
+        } else {
+            const w = Math.max(1, m.w * f), h = Math.max(1, m.h * f);
+            c.translate(m.ox * f, m.oy * f); c.rotate(m.rot * Math.PI / 180); c.translate(-m.ox * f, -m.oy * f);
+            c.fillStyle = m.soft; c.fillRect(0, 0, w, h);
+            c.strokeStyle = m.solid; c.lineWidth = 1.5; c.shadowColor = m.glow; c.shadowBlur = 5;
+            c.strokeRect(.75, .75, Math.max(0, w - 1.5), Math.max(0, h - 1.5));
+        }
+        c.restore();
+    });
+    /* nomor digambar terakhir agar tidak tertutup garis elemen lain */
+    c.font = "800 9px 'Plus Jakarta Sans', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+    list.forEach(m => {
+        const t = String(m.num), tw = Math.max(14, c.measureText(t).width + 8), th = 14;
+        let x = m.x * f, y = m.y * f;
+        if(m.line){ const a = m.rot * Math.PI / 180; x += Math.cos(a) * m.w * f / 2; y += Math.sin(a) * m.w * f / 2; }
+        x = Math.max(0, Math.min(FPV.cssW - tw, x)); y = Math.max(0, Math.min(FPV.cssH - th, y));
+        c.fillStyle = m.solid;
+        c.beginPath();
+        if(c.roundRect) c.roundRect(x, y, tw, th, th / 2); else c.rect(x, y, tw, th);
+        c.fill();
+        c.fillStyle = '#000'; c.fillText(t, x + tw / 2, y + th / 2 + .5);
+    });
+    c.restore();
+}
 function fpvDrawSel(c){
     const r = fpvSelRect(); if(!r) return;
     if(selBox.classList.contains('nudging')){ c.save(); c.setLineDash([4, 3]); c.strokeStyle = '#D4AF37'; c.lineWidth = .5; c.strokeRect(r.l + .5, r.t + .5, r.w, r.h); c.restore(); return; }
@@ -17920,6 +17959,7 @@ function fpvDraw(){
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     fpvDrawGuides(c, FPV.cssW, FPV.cssH);
     fpvDrawSmart(c, FPV.cssW / mainCanvas.width);
+    fpvDrawMarks(c, FPV.cssW / mainCanvas.width);
     fpvDrawSel(c);
     c.setTransform(1, 0, 0, 1, 0, 0);
 }
@@ -20145,9 +20185,10 @@ function zoomPreview(delta) {
 function resetPreviewZoom() {
     const pCanvas = document.getElementById('previewCanvas');
     const body = document.getElementById('previewBody');
-    const scaleW = (body.clientWidth - 40) / pCanvas.width;
-    const scaleH = (body.clientHeight - 40) / pCanvas.height;
-    previewZoom = Math.min(scaleW, scaleH);
+    const scaleW = body.clientWidth / pCanvas.width;
+    const scaleH = body.clientHeight / pCanvas.height;
+    /* v2.9.0: layar tegak = selebar layar (seperti feed); layar mendatar = muat utuh */
+    previewZoom = body.clientHeight >= body.clientWidth ? scaleW : Math.min(scaleW, scaleH);
     previewPanX = 0;
     previewPanY = 0;
     updatePreviewTransform();
@@ -29101,8 +29142,17 @@ function _qmToggle(){
         if(n.tag.parentNode) n.tag.parentNode.removeChild(n.tag);
         nodes.delete(id);
     }
+    /* v2.8.9: data penanda (satuan piksel kanvas) dibagikan ke monitor mini; gambar ulang hanya bila berubah */
+    var shareSig='[]';
+    function share(marks){
+        var sig=JSON.stringify(marks);
+        if(sig===shareSig) return;
+        shareSig=sig; window.mkMarks=marks;
+        if(typeof fpvRefresh==='function') fpvRefresh();
+    }
     function refresh(){
         raf=0;
+        var marks=[];
         var pc=document.getElementById('panelContent');
         if(mo) mo.disconnect();
         try{
@@ -29144,6 +29194,7 @@ function _qmToggle(){
                     rot=el.rotation||0; ox=(el.x-b.l)*cs; oy=(el.y-b.t)*cs;
                 }else{ n.box.style.display='none'; n.tag.style.display='none'; return; }
                 n.box.style.display='block'; n.tag.style.display='block';
+                marks.push({x:L/cs,y:T/cs,w:W/cs,h:H/cs,rot:rot,ox:ox/cs,oy:oy/cs,line:isLine,num:num,solid:col.solid,soft:col.soft,glow:col.glow});
                 n.box.classList.toggle('mk-line',isLine);
                 n.box.style.left=L+'px'; n.box.style.top=T+'px';
                 n.box.style.width=Math.max(1,W)+'px'; n.box.style.height=isLine?'0px':Math.max(1,H)+'px';
@@ -29167,7 +29218,7 @@ function _qmToggle(){
                 });
             }
         }catch(err){ try{ console.error('mk',err); }catch(_){} }
-        finally{ observe(); }
+        finally{ share(marks); observe(); }
     }
     function schedule(){ if(!raf) raf=requestAnimationFrame(refresh); }
     function later(){ setTimeout(schedule,0); }
@@ -29745,5 +29796,47 @@ function _qmToggle(){
 })();
 </script>
 
+<script>
+/* v2.9.0: POTONG TENGAH (depan...belakang) sesuai lebar yang tersedia */
+(function(){
+    'use strict';
+    var pc=document.getElementById('panelContent');
+    if(!pc||!window.ResizeObserver) return;
+    var ctx=document.createElement('canvas').getContext('2d');
+    var seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter():null;
+    function chars(t){ return seg?Array.from(seg.segment(t),function(x){return x.segment;}):Array.from(t); }
+    var EDGE=/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+    function fit(n){
+        var w=n.clientWidth; if(!w) return;
+        if(n._full===undefined){ n._full=n.textContent.trim(); n.title=n._full; }
+        var cs=getComputedStyle(n);
+        ctx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+        function ok(t){ return ctx.measureText(t).width<=w-1; }
+        var out=n._full;
+        if(!ok(out)){
+            var core=out.replace(EDGE,'')||out, c=chars(core), found=ok(core)?core:'';
+            function make(h,t,dots){
+                if(found||h+t>=c.length) return;
+                var a=c.slice(0,h).join(''), b=c.slice(-t).join('');
+                var r=(a.replace(EDGE,'')||a)+dots+(b.replace(EDGE,'')||b);
+                if(ok(r)) found=r;
+            }
+            for(var k=Math.min(20,c.length>>1);k>=3&&!found;k--){ make(k+1,k,'...'); make(k,k,'...'); }
+            [2,1].forEach(function(k){ ['...','..','.'].forEach(function(d){ make(k,k,d); }); });
+            out=found||(c[0]+'.'+c[c.length-1]);
+        }
+        if(n.textContent!==out) n.textContent=out;
+    }
+    var ro=new ResizeObserver(function(list){ list.forEach(function(e){ fit(e.target); }); });
+    var seen=[];
+    new MutationObserver(function(){
+        var now=Array.from(pc.querySelectorAll('.mid-name'));
+        if(now.length===seen.length&&now.every(function(n,i){return n===seen[i];})) return;
+        ro.disconnect(); seen=now;
+        now.forEach(function(n){ ro.observe(n); });
+    }).observe(pc,{childList:true,subtree:true});
+    if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
+})();
+</script>
 </body>
 </html>
