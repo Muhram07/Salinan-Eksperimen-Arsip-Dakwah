@@ -1,13 +1,13 @@
 <!--
-Studio Poster Maker Pro - Update v2.8.6
+Studio Poster Maker Pro - Update v2.8.7
+
+v2.8.7:
+1. CENTANG ELEMEN DI SEMUA TOOL: Pilih Beberapa, Kelola Grup, Daftar Lapisan, dan Copy Massal kini menandai tiap elemen yang dicentang langsung di kanvas dengan garis berwarna + nomor. Warna dan nomor yang sama muncul di baris daftarnya, jadi walau banyak elemen dicentang tetap jelas "yang ini yang saya centang".
+2. ZOOM TEPAT DI TITIK YANG DITUJU: pinch 2 jari di Preview Layar Penuh kini zoom di titik tengah kedua jari (bukan dari tengah gambar) dan ikut menggeser bila jari digeser; roda mouse zoom di posisi kursor; tombol +/- zoom ke pusat area yang terlihat. Sistem yang sama dipasang di Potong Bebas, Tangkap Ajaib, Layer Mask, Hapus BG, Hapus Objek AI, dan tombol zoom kanvas utama.
 
 v2.8.6:
 1. PETUNJUK "Ketuk 2x untuk geser cepat": kini baru berhenti total setelah mode geser cepat diaktifkan 7x (hitungan tersimpan di perangkat), bukan setelah sekali pakai.
 2. PENYAMAAN WARNA (pipet, salin & tempel kode, kotak kode): titik ambil pipet kini tepat di crosshair (dulu meleset sekitar 3px layar), tidak lagi mengambil piksel tepi anti-alias yang campur warna, dan parser kode warna dibuat presisi (rgb desimal/persen, hsl, #RGBA, nama warna, kode tanpa #, pembulatan RGB/HEX).
-
-v2.8.5:
-1. PNG AI: ilustrasi gaya kertas berlapis 3D yang halus (bulan sabit, bintang, masjid, ikhwan, akhwat, lentera, mobil, rumah, pohon, awan, matahari, gunung, kitab) digambar langsung di perangkat, tanpa kuota; subjek lain tetap memakai Gemini. Background lapisan biru lembut dibuat sebagai layer terpisah, teks otomatis dijaga di area terang.
-2. POSISI > PILIH BEBERAPA: setelah Invert, semua elemen tercentang kembali bergerak serentak (tombol arah maupun tarik di kanvas).
 
 -->
 
@@ -1104,6 +1104,13 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 #adzGhost .gr.go{animation:adzRip .5s ease-out;}
 @keyframes adzRip{0%{opacity:.95;transform:scale(.4);}100%{opacity:0;transform:scale(3.6);}}
 .adz-range{width:100%;accent-color:#D4AF37;}
+/* v2.8.7: penanda elemen tercentang di kanvas + baris daftar */
+#mkLayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:98;display:none;--mkz:1;}
+.mk-box{position:absolute;box-sizing:border-box;pointer-events:none;border:calc(2px / var(--mkz,1)) solid var(--mkc,#00e5ff);background:var(--mkbg,transparent);box-shadow:0 0 calc(7px / var(--mkz,1)) var(--mkglow,rgba(0,229,255,.7));border-radius:calc(2px / var(--mkz,1));}
+.mk-box.mk-line{border:0;border-top:calc(3px / var(--mkz,1)) dashed var(--mkc,#00e5ff);background:none;box-shadow:none;border-radius:0;}
+.mk-tag{position:absolute;pointer-events:none;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--mkc,#00e5ff);color:#000;font:800 11px/18px 'Plus Jakarta Sans',sans-serif;text-align:center;transform:scale(calc(1 / var(--mkz,1)));transform-origin:0 0;box-shadow:0 1px 4px rgba(0,0,0,.6);}
+.mk-row{box-shadow:inset 4px 0 0 var(--mkc,#00e5ff);}
+.mk-chip{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;color:#000;font-size:11px;font-weight:800;line-height:1;flex:0 0 auto;}
 </style>
 </head>
 <body>
@@ -2466,7 +2473,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.8.6';
+const APP_VERSION = 'v2.8.7';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -4405,7 +4412,7 @@ updateCanvasTransform();
 updateSelectionBox();
 }
 
-function zoomCanvasManual(delta){userZoomScale=Math.max(0.4,Math.min(5.0,userZoomScale+delta));updateCanvasTransform();}
+function zoomCanvasManual(delta){const z1=Math.max(0.4,Math.min(5.0,userZoomScale+delta));if(window.zxZoomBtn&&window.ZX&&zxZoomBtn(ZX.main,z1))return;userZoomScale=z1;updateCanvasTransform();}
 function resetCanvasZoom(){userZoomScale=1.0;viewportPanX=0;viewportPanY=0;updateCanvasTransform();}
 function centerCanvasArtboard(){viewportPanX=0;viewportPanY=0;userZoomScale=1.0;updateCanvasTransform();showToast('🎯 Kanvas dipusatkan');}
 function panCanvas(dx,dy){viewportPanX+=dx;viewportPanY+=dy;updateCanvasTransform();}
@@ -4413,6 +4420,7 @@ function updateCanvasTransform(){
 const lbl=document.getElementById('zoomLevelLabel');
 if(lbl)lbl.innerText=`${Math.round(userZoomScale*100)}%`;
 artboard.style.transform=`translate(${viewportPanX}px,${viewportPanY}px) scale(${userZoomScale})`;
+if(typeof mkSchedule==='function')mkSchedule();   /* v2.8.7: tebal garis penanda mengikuti zoom */
 }
 
 function toggleFullScreen() {
@@ -6871,6 +6879,7 @@ function deselectElement(){activeElementId=null;editingElementId=null;selBox.cla
 function handleViewportClick(e){if(e.target===document.getElementById('workspaceViewport'))deselectElement();}
 
 function updateSelectionBox(){
+if(typeof mkSchedule==='function')mkSchedule();   /* v2.8.7: perbarui penanda elemen tercentang */
 const el=getActiveElement();
 if(!el||isEditingText){selBox.classList.remove('active');return;}
 let boxW=el._renderedW||el.width||200;
@@ -11205,7 +11214,9 @@ clampFreeCropPan();
 if(wrapper)wrapper.style.transform='translate('+freeCropPanX+'px,'+freeCropPanY+'px) scale('+freeCropZoom+')';
 }
 function zoomFreeCrop(delta){
-freeCropZoom=Math.max(0.5,Math.min(4.0,freeCropZoom+delta));
+const z1=Math.max(0.5,Math.min(4.0,freeCropZoom+delta));
+if(window.zxZoomBtn&&window.ZX&&zxZoomBtn(ZX.freeCrop,z1))return;   /* v2.8.7: zoom ke pusat area terlihat */
+freeCropZoom=z1;
 updateFreeCropTransform();
 scheduleFreeCropRender();
 }
@@ -12738,7 +12749,9 @@ renderMagicGrabDisplay();
 /* v1.5.7: zoom Tangkap Ajaib disamakan dengan Hapus BG (langkah 8%, maks 40x, tahan untuk mengulang) */
 const ZOOM_MAX_TOOL = 40;
 function zoomMagicGrab(dir) {
-    magicGrabZoom = Math.max(0.5, Math.min(ZOOM_MAX_TOOL, dir>0 ? magicGrabZoom*WAND_ZOOM_STEP : magicGrabZoom/WAND_ZOOM_STEP));
+    const z1 = Math.max(0.5, Math.min(ZOOM_MAX_TOOL, dir>0 ? magicGrabZoom*WAND_ZOOM_STEP : magicGrabZoom/WAND_ZOOM_STEP));
+    if(window.zxZoomBtn && window.ZX && zxZoomBtn(ZX.grab, z1)) return;   /* v2.8.7: zoom ke pusat area terlihat */
+    magicGrabZoom = z1;
     updateMagicGrabTransform();
 }
 let grabZoomHoldT=0, grabZoomHoldD=0;
@@ -13398,7 +13411,7 @@ function updateLmTransform(immediate){
     if(w) w.style.transform='translate('+lmPanX+'px,'+lmPanY+'px) scale('+lmZoom+')';
     if(immediate) lmUpdateReticle(); else setTimeout(lmUpdateReticle,140);
 }
-function zoomLm(d){ lmZoom=Math.max(0.5,Math.min(4.0,lmZoom+d)); updateLmTransform(); }
+function zoomLm(d){ const z1=Math.max(0.5,Math.min(4.0,lmZoom+d)); if(window.zxZoomBtn&&window.ZX&&zxZoomBtn(ZX.lm,z1)) return; lmZoom=z1; updateLmTransform(); }
 function resetLmZoom(){ lmZoom=1.0; lmPanX=0; lmPanY=0; updateLmTransform(); }
 function startLmPan(dx,dy){
     stopLmPan();
@@ -14562,7 +14575,9 @@ const WAND_ZOOM_STEP=1.08, WAND_ZOOM_HOLD_MS=150;
 let wandZoomHoldT=0, wandZoomHoldD=0;
 function zoomMagicWand(dir){
     const v=wandView;
-    v.zoom=Math.max(0.5,Math.min(ZOOM_MAX_TOOL,dir>0?v.zoom*WAND_ZOOM_STEP:v.zoom/WAND_ZOOM_STEP));
+    const z1=Math.max(0.5,Math.min(ZOOM_MAX_TOOL,dir>0?v.zoom*WAND_ZOOM_STEP:v.zoom/WAND_ZOOM_STEP));
+    if(window.zxZoomBtn&&window.ZX&&zxZoomBtn(ZX.wand,z1)) return;   /* v2.8.7: zoom ke pusat area terlihat */
+    v.zoom=z1;
     wandApplyTransform();
 }
 function wandZoomRelease(){
@@ -20030,7 +20045,9 @@ function closePreviewModal() {
 }
 
 function zoomPreview(delta) {
-    previewZoom = Math.max(0.2, Math.min(5.0, previewZoom + delta));
+    const z1 = Math.max(0.2, Math.min(5.0, previewZoom + delta));
+    if(window.zxZoomBtn && window.ZX && zxZoomBtn(ZX.preview, z1)) return;   /* v2.8.7: zoom ke pusat area terlihat */
+    previewZoom = z1;
     updatePreviewTransform();
 }
 
@@ -20072,30 +20089,7 @@ function setupPreviewDrag() {
     body.onpointerup = () => { isDraggingPreview = false; };
     body.onpointercancel = () => { isDraggingPreview = false; };
     
-    body.addEventListener('touchstart', (e) => {
-        if(e.touches.length === 2) {
-            isDraggingPreview = false;
-            initialPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-            initialPinchZoom = previewZoom;
-        }
-    }, {passive: false});
-    
-    body.addEventListener('touchmove', (e) => {
-        if(e.touches.length === 2) {
-            e.preventDefault();
-            const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-            if(initialPinchDist) {
-                previewZoom = Math.max(0.2, Math.min(5.0, initialPinchZoom * (dist / initialPinchDist)));
-                updatePreviewTransform();
-            }
-        }
-    }, {passive: false});
-    
-    body.addEventListener('touchend', (e) => {
-        if(e.touches.length < 2) {
-            initialPinchDist = null;
-        }
-    });
+    /* v2.8.7: zoom 2 jari / roda mouse ditangani ZX (zoom tepat di titik tengah jari / kursor, bukan dari tengah gambar) */
 }
 
 let _demoBannerClosed = false;
@@ -28956,5 +28950,408 @@ function _qmToggle(){
     },500);
 })();
 </script>
+<script>
+/* ================================================================================================
+   v2.8.7 (1): PENANDA ELEMEN TERCENTANG DI KANVAS
+   Semua tool dengan daftar centang elemen (Pilih Beberapa, Kelola Grup, Daftar Lapisan, Copy Massal)
+   memberi garis berwarna + nomor pada tiap elemen yang dicentang. Warna & nomor yang sama muncul
+   di baris daftar, sehingga mudah mencocokkan "yang saya centang ternyata yang itu".
+   Murni lapisan DOM di atas kanvas (tidak ikut ter-export). Node dipakai ulang (tanpa kebocoran).
+   ================================================================================================ */
+(function(){
+    'use strict';
+    var MK_HUES=[190,330,130,48,20,270,210,0,160,300];
+    var MK_SEL='input.ms-cb:checked,input.group-checkbox:checked,input.layer-cb:checked,input.multi-copy-cb:checked';
+    var MK_ALL='input.ms-cb,input.group-checkbox,input.layer-cb,input.multi-copy-cb';
+    var layer=null, nodes=new Map(), raf=0, mo=null;
+
+    function ensureLayer(){
+        if(layer&&layer.parentNode) return layer;
+        layer=document.createElement('div');
+        layer.id='mkLayer';
+        layer.setAttribute('aria-hidden','true');
+        var ab=document.getElementById('artboard');
+        if(!ab) return null;
+        ab.appendChild(layer);
+        return layer;
+    }
+    function colorOf(idx){
+        var h=MK_HUES[((idx%MK_HUES.length)+MK_HUES.length)%MK_HUES.length];
+        return {solid:'hsl('+h+',100%,56%)',soft:'hsla('+h+',100%,56%,.14)',glow:'hsla('+h+',100%,56%,.75)'};
+    }
+    function collectIds(){
+        var panel=document.getElementById('toolPanel'), pc=document.getElementById('panelContent');
+        if(!panel||!pc||!panel.classList.contains('active')) return null;
+        var list=pc.querySelectorAll(MK_ALL);
+        if(!list.length) return null;
+        var ids=[];
+        pc.querySelectorAll(MK_SEL).forEach(function(cb){ if(ids.indexOf(cb.value)<0) ids.push(cb.value); });
+        return ids;
+    }
+    function clearRows(pc){
+        if(!pc) return;
+        pc.querySelectorAll('.mk-chip').forEach(function(n){ n.remove(); });
+        pc.querySelectorAll('.mk-row').forEach(function(r){ r.classList.remove('mk-row'); r.style.removeProperty('--mkc'); });
+    }
+    function getNode(id){
+        var n=nodes.get(id);
+        if(n) return n;
+        var box=document.createElement('div'); box.className='mk-box';
+        var tag=document.createElement('div'); tag.className='mk-tag';
+        layer.appendChild(box); layer.appendChild(tag);
+        n={box:box,tag:tag};
+        nodes.set(id,n);
+        return n;
+    }
+    function dropNode(id){
+        var n=nodes.get(id); if(!n) return;
+        if(n.box.parentNode) n.box.parentNode.removeChild(n.box);
+        if(n.tag.parentNode) n.tag.parentNode.removeChild(n.tag);
+        nodes.delete(id);
+    }
+    function refresh(){
+        raf=0;
+        var pc=document.getElementById('panelContent');
+        if(mo) mo.disconnect();
+        try{
+            var ids=collectIds();
+            var s=(typeof getCurrentSlide==='function')?getCurrentSlide():null;
+            clearRows(pc);
+            if(!ids||!ids.length||!s||!s.elements){
+                nodes.forEach(function(v,k){ dropNode(k); });
+                if(layer) layer.style.display='none';
+                return;
+            }
+            if(!ensureLayer()) return;
+            layer.style.display='block';
+            var cs=(typeof canvasScale==='number'&&canvasScale>0)?canvasScale:1;
+            var z=(typeof userZoomScale==='number'&&userZoomScale>0)?userZoomScale:1;
+            layer.style.setProperty('--mkz',String(z));
+            var byId=new Map();
+            s.elements.forEach(function(e,i){ byId.set(e.id,{el:e,idx:i}); });
+            var keep=new Set();
+            ids.forEach(function(id){
+                var info=byId.get(id); if(!info) return;
+                var el=info.el, idx=info.idx, col=colorOf(idx), num=idx+1;
+                keep.add(id);
+                var n=getNode(id);
+                n.box.style.setProperty('--mkc',col.solid);
+                n.box.style.setProperty('--mkbg',col.soft);
+                n.box.style.setProperty('--mkglow',col.glow);
+                n.tag.style.setProperty('--mkc',col.solid);
+                n.tag.textContent=String(num);
+                var L,T,W,H,rot=0,ox=0,oy=0,isLine=false;
+                if(el.type==='connector'){
+                    var A=byId.get(el.fromId), B=byId.get(el.toId);
+                    if(!A||!B||typeof A.el.x!=='number'||typeof B.el.x!=='number'){ n.box.style.display='none'; n.tag.style.display='none'; return; }
+                    var ax=A.el.x*cs, ay=A.el.y*cs, bx=B.el.x*cs, by=B.el.y*cs;
+                    L=ax; T=ay; W=Math.hypot(bx-ax,by-ay); H=0; rot=Math.atan2(by-ay,bx-ax)*180/Math.PI; isLine=true;
+                }else if(typeof el.x==='number'&&typeof el.y==='number'&&typeof getElementBounds==='function'){
+                    var b=getElementBounds(el);
+                    L=b.l*cs; T=b.t*cs; W=b.w*cs; H=b.h*cs;
+                    rot=el.rotation||0; ox=(el.x-b.l)*cs; oy=(el.y-b.t)*cs;
+                }else{ n.box.style.display='none'; n.tag.style.display='none'; return; }
+                n.box.style.display='block'; n.tag.style.display='block';
+                n.box.classList.toggle('mk-line',isLine);
+                n.box.style.left=L+'px'; n.box.style.top=T+'px';
+                n.box.style.width=Math.max(1,W)+'px'; n.box.style.height=isLine?'0px':Math.max(1,H)+'px';
+                n.box.style.transformOrigin=isLine?'0 0':(ox+'px '+oy+'px');
+                n.box.style.transform=rot?('rotate('+rot+'deg)'):'';
+                n.tag.style.left=(isLine?(L+Math.cos(rot*Math.PI/180)*W/2):L)+'px';
+                n.tag.style.top=(isLine?(T+Math.sin(rot*Math.PI/180)*W/2):T)+'px';
+            });
+            Array.from(nodes.keys()).forEach(function(id){ if(!keep.has(id)) dropNode(id); });
+            /* tandai baris di daftar: warna + nomor yang sama dengan di kanvas */
+            if(pc){
+                pc.querySelectorAll(MK_SEL).forEach(function(cb){
+                    var info=byId.get(cb.value); if(!info) return;
+                    var col=colorOf(info.idx);
+                    var row=cb.closest('label,.layer-item')||cb.parentNode;
+                    if(row){ row.classList.add('mk-row'); row.style.setProperty('--mkc',col.solid); }
+                    var chip=document.createElement('span');
+                    chip.className='mk-chip'; chip.textContent=String(info.idx+1);
+                    chip.style.background=col.solid;
+                    cb.insertAdjacentElement('afterend',chip);
+                });
+            }
+        }catch(err){ try{ console.error('mk',err); }catch(_){} }
+        finally{ observe(); }
+    }
+    function schedule(){ if(!raf) raf=requestAnimationFrame(refresh); }
+    function later(){ setTimeout(schedule,0); }
+    function observe(){
+        if(!mo) return;
+        var tp=document.getElementById('toolPanel'), pc=document.getElementById('panelContent');
+        if(tp) mo.observe(tp,{attributes:true,attributeFilter:['class']});
+        if(pc) mo.observe(pc,{childList:true,subtree:true});
+    }
+    function init(){
+        var pc=document.getElementById('panelContent'); if(!pc) return;
+        mo=new MutationObserver(schedule);
+        observe();
+        pc.addEventListener('change',later,true);
+        pc.addEventListener('click',later,true);
+    }
+    window.mkSchedule=schedule;
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+
+/* ================================================================================================
+   v2.8.7 (2): ZOOM TEPAT DI TITIK YANG DITUJU (ZX)
+   Pinch 2 jari memakai titik tengah kedua jari sebagai pusat zoom (dan ikut menggeser bila jari
+   digeser), roda mouse zoom di posisi kursor, tombol +/- zoom ke pusat area yang terlihat.
+   Berlaku di: Preview Layar Penuh, Potong Bebas, Tangkap Ajaib, Layer Mask, Hapus BG, Hapus Objek AI,
+   dan kanvas utama (tombol + roda). Preview gambar Alkitab/pustaka sudah memakai sistem ini sejak awal.
+   ================================================================================================ */
+(function(){
+    'use strict';
+    var clamp=function(v,a,b){ return Math.max(a,Math.min(b,v)); };
+    var $=function(id){ return document.getElementById(id); };
+    var IGN='button,input,select,textarea,label,a,[id$="Stalk"],[id$="stalk"],#aiPill,.handled-loupe-stalk,.fmodal-header,.fmodal-footer';
+
+    /* pusat tata letak elemen (sebelum transform) dalam koordinat layar; aman walau transisi CSS sedang berjalan */
+    function layoutCenter(w){
+        var r=w.getBoundingClientRect(), tx=0, ty=0;
+        try{ var m=new DOMMatrix(getComputedStyle(w).transform); tx=m.e; ty=m.f; }catch(e){}
+        return {x:r.left+r.width/2-tx, y:r.top+r.height/2-ty};
+    }
+    function viewCenterOf(body){
+        var r=body.getBoundingClientRect(), cs=getComputedStyle(body);
+        var pt=parseFloat(cs.paddingTop)||0, pb=parseFloat(cs.paddingBottom)||0, pl=parseFloat(cs.paddingLeft)||0, pr=parseFloat(cs.paddingRight)||0;
+        return {x:r.left+pl+(r.width-pl-pr)/2, y:r.top+pt+(r.height-pt-pb)/2};
+    }
+    /* pan baru agar titik layar (px,py) tetap menunjuk bagian gambar yang sama setelah zoom z0 -> z1 */
+    function panFor(z0,z1,panX,panY,C,px,py){
+        var k=z1/z0;
+        return {x:(px-C.x)-k*((px-C.x)-panX), y:(py-C.y)-k*((py-C.y)-panY)};
+    }
+
+    var ZX={
+        preview:{ body:'previewBody', modal:'previewModal', min:0.2, max:5,
+            wrap:function(){ return $('previewCanvas'); },
+            get:function(){ return {z:previewZoom,x:previewPanX,y:previewPanY}; },
+            set:function(z,x,y){ previewZoom=z; previewPanX=x; previewPanY=y; updatePreviewTransform(); },
+            cancel:function(){ isDraggingPreview=false; } },
+        freeCrop:{ body:'freeCropBody', modal:'freeCropModal', min:0.5, max:4,
+            wrap:function(){ return $('freeCropCanvasWrapper'); }, canvas:'freeCropCanvas',
+            get:function(){ return {z:freeCropZoom,x:freeCropPanX,y:freeCropPanY}; },
+            set:function(z,x,y){ freeCropZoom=z; freeCropPanX=x; freeCropPanY=y; updateFreeCropTransform(); scheduleFreeCropRender(); },
+            cancel:function(){
+                if(freeCropGestureSnap){ freeCropPoints=freeCropGestureSnap; freeCropGestureSnap=null; }
+                freeCropCanvasPtr=null; isDrawingFreeCrop=false;
+                endFreeCropPanDrag();
+                scheduleFreeCropRender();
+            } },
+        grab:{ body:'magicGrabBody', modal:'magicGrabModal', min:0.5, max:40,
+            wrap:function(){ return $('magicGrabCanvasWrapper'); }, canvas:'magicGrabCanvas',
+            get:function(){ return {z:magicGrabZoom,x:grabPanX,y:grabPanY}; },
+            set:function(z,x,y,live){ magicGrabZoom=z; grabPanX=x; grabPanY=y; updateMagicGrabTransform(!!live); },
+            done:function(){ updateGrabReticle(); },
+            cancel:function(){
+                var had=isPaintingGrab||!!grabCurStroke;
+                isPaintingGrab=false; grabCurStroke=null;
+                lastGrabX=null; lastGrabY=null; grabMidX=null; grabMidY=null;
+                isPanningGrab=false; grabPanStart=null;
+                try{ endGrabPanDrag(); }catch(e){}
+                if(had&&grabMaskCanvas){ rebuildGrabMask(); scheduleMagicGrabRender(); }
+            } },
+        lm:{ body:'lmBody', modal:'layerMaskModal', min:0.5, max:4,
+            wrap:function(){ return $('lmCanvasWrapper'); }, canvas:'lmCanvas',
+            get:function(){ return {z:lmZoom,x:lmPanX,y:lmPanY}; },
+            set:function(z,x,y,live){ lmZoom=z; lmPanX=x; lmPanY=y; updateLmTransform(!!live); },
+            done:function(){ lmUpdateReticle(); },
+            cancel:function(){
+                var had=lmPainting||!!lmCur;
+                lmPainting=false; lmCur=null; lmLastX=null; lmLastY=null;
+                try{ endLmPanDrag(); }catch(e){}
+                if(had&&lmMask) lmRebuildMask();
+            } },
+        wand:{ body:'magicWandBody', modal:'magicWandModal', min:0.5, max:40,
+            wrap:function(){ return $('magicWandCanvasWrapper'); }, canvas:'magicWandCanvas',
+            /* mode Sentuh-Hapus (manual / seluruh warna) langsung menghapus piksel saat disentuh, jadi pinch tidak dinyalakan di sana */
+            enabled:function(){ return wandMode!=='manual'&&wandMode!=='global'; },
+            get:function(){ return {z:wandView.zoom,x:wandView.panX,y:wandView.panY}; },
+            set:function(z,x,y){ wandView.zoom=z; wandView.panX=x; wandView.panY=y; wandApplyTransform(); },
+            cancel:function(){
+                wandView.panning=false; wandView.panStart=null;
+                if(wandAi&&wandAi.cur){ wandAi.cur=null; try{ wandAiRebuild(); }catch(e){} }
+            } },
+        main:{ body:'workspaceViewport', min:0.4, max:5,
+            wrap:function(){ return $('artboard'); },
+            get:function(){ return {z:userZoomScale,x:viewportPanX,y:viewportPanY}; },
+            set:function(z,x,y){ userZoomScale=z; viewportPanX=x; viewportPanY=y; updateCanvasTransform(); } }
+    };
+    window.ZX=ZX;
+
+    window.zxZoomAt=function(cfg,z1,cx,cy){
+        var w=cfg.wrap(); if(!w) return false;
+        var s=cfg.get();
+        z1=clamp(z1,cfg.min,cfg.max);
+        if(!(z1>0)||z1===s.z) return false;
+        var p=panFor(s.z,z1,s.x,s.y,layoutCenter(w),cx,cy);
+        cfg.set(z1,p.x,p.y);
+        return true;
+    };
+    /* tombol +/-: zoom ke pusat area yang sedang terlihat */
+    window.zxZoomBtn=function(cfg,z1){
+        var b=$(cfg.body); if(!b) return false;
+        var c=viewCenterOf(b);
+        return window.zxZoomAt(cfg,z1,c.x,c.y);
+    };
+
+    function modalActive(cfg){ if(!cfg.modal) return true; var m=$(cfg.modal); return !!(m&&m.classList.contains('active')); }
+
+    function bindWheel(cfg){
+        var body=$(cfg.body); if(!body) return;
+        body.addEventListener('wheel',function(e){
+            if(!modalActive(cfg)) return;
+            if(cfg.enabledWheel&&!cfg.enabledWheel()) return;
+            if(e.target.closest&&e.target.closest('input,select,textarea,.fmodal-header,.fmodal-footer,#toolPanel,.tool-panel,#bottomToolbar')) return;
+            e.preventDefault();
+            var dy=e.deltaMode===1?e.deltaY*16:(e.deltaMode===2?e.deltaY*400:e.deltaY);
+            var s=cfg.get();
+            window.zxZoomAt(cfg,s.z*Math.exp(-dy*0.0018),e.clientX,e.clientY);
+        },{passive:false});
+    }
+
+    function bindPinch(cfg){
+        var body=$(cfg.body); if(!body||body._zxPinch) return;
+        body._zxPinch=1;
+        body.style.touchAction='none';
+        var cv=cfg.canvas?$(cfg.canvas):null; if(cv) cv.style.touchAction='none';
+        var wr0=cfg.wrap(); if(wr0) wr0.style.touchAction='none';
+        var pts=new Map(), g=null, swallow=false;
+        var CAP={capture:true};
+
+        function start(){
+            var a=Array.from(pts.values()), wrap=cfg.wrap(); if(!wrap||a.length<2) return;
+            var s=cfg.get();
+            if(cfg.cancel){ try{ cfg.cancel(); }catch(err){} }
+            swallow=true;
+            var m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+            var C=layoutCenter(wrap);
+            g={ d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, z0:s.z, C:C,
+                ux:((m.x-C.x)-s.x)/s.z, uy:((m.y-C.y)-s.y)/s.z, tr:wrap.style.transition };
+            wrap.style.transition='none';
+        }
+        function endG(){
+            if(!g) return;
+            var wrap=cfg.wrap(); if(wrap) wrap.style.transition=g.tr;
+            g=null;
+            if(cfg.done){ try{ cfg.done(); }catch(err){} }
+        }
+        body.addEventListener('pointerdown',function(e){
+            if(e.pointerType!=='touch') return;
+            if(e.target.closest&&e.target.closest(IGN)) return;
+            if(!modalActive(cfg)) return;
+            if(cfg.enabled&&!cfg.enabled()) return;
+            pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(pts.size===2&&!g) start();
+            if(swallow){ e.stopPropagation(); }
+        },CAP);
+        body.addEventListener('pointermove',function(e){
+            if(!pts.has(e.pointerId)){ if(swallow) e.stopPropagation(); return; }
+            pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(g&&pts.size>=2){
+                var a=Array.from(pts.values());
+                var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
+                var m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};
+                var z1=clamp(g.z0*d/g.d0,cfg.min,cfg.max);
+                cfg.set(z1,(m.x-g.C.x)-g.ux*z1,(m.y-g.C.y)-g.uy*z1,true);
+            }
+            if(swallow) e.stopPropagation();
+        },CAP);
+        var up=function(e){
+            if(!pts.has(e.pointerId)) return;
+            pts.delete(e.pointerId);
+            if(g&&pts.size<2) endG();
+            if(swallow){
+                if(pts.size===0) swallow=false;   /* jari terakhir diangkat: lepas normal agar status alat bersih */
+                else e.stopPropagation();
+            }
+        };
+        body.addEventListener('pointerup',up,CAP);
+        body.addEventListener('pointercancel',up,CAP);
+    }
+
+    /* ---- Hapus Objek AI: kanvas bergambar sendiri (aiV.s / ox / oy) ---- */
+    function bindAi(){
+        var body=$('aiBody'), cv=$('aiCanvas'); if(!body||!cv||body._zxPinch) return;
+        body._zxPinch=1;
+        var modal=$('aiInpaintModal');
+        var act=function(){ return !!(modal&&modal.classList.contains('active')&&typeof aiState!=='undefined'&&aiState&&!aiState.busy); };
+        var toCv=function(x,y){ var r=cv.getBoundingClientRect(); return {x:(x-r.left)*(cv.width/(r.width||1)), y:(y-r.top)*(cv.height/(r.height||1))}; };
+        var pts=new Map(), g=null, swallow=false, CAP={capture:true};
+        function start(){
+            var a=Array.from(pts.values()); if(a.length<2) return;
+            var st=aiState;
+            if(st.painting&&!st.panning&&st.undo&&st.undo.length){ st.mask=st.undo.pop(); try{ aiUpdateOverlay(); }catch(e){} }
+            st.painting=false; st.panning=false;
+            swallow=true;
+            var m=toCv((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);
+            g={ d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1, s0:aiV.s, wx:(m.x-aiV.ox)/aiV.s, wy:(m.y-aiV.oy)/aiV.s };
+        }
+        body.addEventListener('pointerdown',function(e){
+            if(e.pointerType!=='touch') return;
+            if(e.target.closest&&e.target.closest(IGN)) return;
+            if(!act()) return;
+            pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(pts.size===2&&!g) start();
+            if(swallow) e.stopPropagation();
+        },CAP);
+        body.addEventListener('pointermove',function(e){
+            if(!pts.has(e.pointerId)){ if(swallow) e.stopPropagation(); return; }
+            pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+            if(g&&pts.size>=2){
+                var a=Array.from(pts.values());
+                var d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;
+                var m=toCv((a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);
+                var ns=clamp(g.s0*d/g.d0,0.2,14);
+                aiV.s=ns; aiV.ox=m.x-g.wx*ns; aiV.oy=m.y-g.wy*ns;
+                aiRender(); try{ aiUpdateReticle(); }catch(err){}
+            }
+            if(swallow) e.stopPropagation();
+        },CAP);
+        var up=function(e){
+            if(!pts.has(e.pointerId)) return;
+            pts.delete(e.pointerId);
+            if(pts.size<2) g=null;
+            if(swallow){ if(pts.size===0) swallow=false; else e.stopPropagation(); }
+        };
+        body.addEventListener('pointerup',up,CAP);
+        body.addEventListener('pointercancel',up,CAP);
+        body.addEventListener('wheel',function(e){
+            if(!act()) return;
+            if(e.target.closest&&e.target.closest('input,select,textarea')) return;
+            e.preventDefault();
+            var dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+            var m=toCv(e.clientX,e.clientY);
+            var wx=(m.x-aiV.ox)/aiV.s, wy=(m.y-aiV.oy)/aiV.s;
+            var ns=clamp(aiV.s*Math.exp(-dy*0.0018),0.2,14);
+            aiV.s=ns; aiV.ox=m.x-wx*ns; aiV.oy=m.y-wy*ns;
+            aiRender(); try{ aiUpdateReticle(); }catch(err){}
+        },{passive:false});
+    }
+
+    function init(){
+        ['preview','freeCrop','grab','lm','wand'].forEach(function(k){ bindPinch(ZX[k]); bindWheel(ZX[k]); });
+        bindAi();
+        /* kanvas utama: roda mouse zoom di posisi kursor (pinch 2 jari tidak dipasang agar tidak bentrok dengan menggeser elemen) */
+        var vp=$('workspaceViewport');
+        if(vp&&!vp._zxWheel){
+            vp._zxWheel=1;
+            vp.addEventListener('wheel',function(e){
+                if(e.target.closest&&e.target.closest('input,select,textarea,#toolPanel,.tool-panel')) return;
+                if(document.querySelector('.feature-modal.active')) return;
+                e.preventDefault();
+                var dy=e.deltaMode===1?e.deltaY*16:e.deltaY;
+                window.zxZoomAt(ZX.main,userZoomScale*Math.exp(-dy*0.0018),e.clientX,e.clientY);
+            },{passive:false});
+        }
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+
 </body>
 </html>
