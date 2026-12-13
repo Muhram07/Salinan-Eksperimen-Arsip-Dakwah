@@ -1,15 +1,19 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.8.2
+Arsip Dakwah Manhaj Salaf - Update v2.8.3
+
+v2.8.3:
+1. PERSISTEN: suka, komentar, dan chat kini tersimpan di perangkat (tetap tampil setelah refresh) dan selalu diambil ulang dari server tanpa cache lama.
+2. RESPONS CEPAT: tombol Suka langsung merah, komentar dan chat langsung muncul, sinkron ke server di belakang layar (dengan percobaan ulang otomatis). Sesi login dipakai langsung dari perangkat.
+3. SCROLL: halaman belakang dikunci saat jendela komentar/chat terbuka; daftar komentar dan chat bisa di-scroll sendiri, kolom tulis tetap di bawah.
+4. BALASAN: balas komentar dan chat dengan jalur garis bagan dan keterangan "Fulan membalas Fulan".
+5. KIRIM KE TEMAN: teks kini berbentuk "Ketik : judul ,di pencarian dalam situs ini ➡️ link".
+6. PENGUMUMAN GLOBAL: admin (ARS-DWPBMN) bisa menyematkan pengumuman/peringatan di atas Chat Global, dari komentar/chat orang lain atau tulisan manual.
+7. PROFIL: menampilkan ID Komunitas dan ID Perangkat (untuk langganan) beserta penjelasan. Menu Komunitas kini di atas Akses Cepat.
 
 v2.8.2:
 1. CHAT: menu sidebar Chat Global (semua pengguna) dan Chat Pribadi (ketik ID teman, mis. ARS-XXXXXX, atau pilih dari daftar chat). Pesan diperbarui tiap 5 detik hanya saat jendela terbuka dan tab aktif.
-2. Pendaftaran kini meminta kota dan nomor WhatsApp aktif (hanya terlihat admin; tujuannya dijelaskan di formulir: verifikasi dan menghubungi bila ada laporan penyalahgunaan).
+2. Pendaftaran kini meminta kota dan nomor WhatsApp aktif (hanya terlihat admin; tujuannya dijelaskan di formulir).
 3. Tombol X untuk menutup di semua jendela komunitas (komentar, masukan, profil, chat, pendaftaran).
-
-v2.8.1:
-1. KOMUNITAS TANPA PASSWORD: akun dibuat dari sidik browser + perangkat (tanpa Gmail). Pendaftaran berisi nama, tanggal lahir, jenis kelamin, hobi, dan status manhaj; ID publik berbentuk ARS-XXXXXX. Data tersimpan di Cloudflare D1 lewat Worker arsip-users, bukan di repo.
-2. Tombol Suka (ikon hati, dibedakan dari Disimpan/penanda) dan Komentar di tiap kartu poster dan jendela detail; hitungan diambil per kelompok dan di-cache agar hemat permintaan.
-3. Menu sidebar baru: Profil Saya dan Masukan / Saran / Lapor Bug. Chat global dan chat pribadi menyusul di v2.8.2.
 
 -->
 
@@ -1141,6 +1145,57 @@ v2.8.1:
         .kom-m{max-width:86%;margin:5px 0;padding:6px 10px;border-radius:12px;background:#1d1d1d;font-size:13px;line-height:1.4;word-break:break-word}
         .kom-m b{color:#D4AF37}.kom-m small{color:#777;margin-left:6px}.kom-m.me{margin-left:auto;background:rgba(212,175,55,.16)}
         .kom-snd{display:flex;gap:8px;align-items:center}.kom-snd input{flex:1}.kom-snd .kom-go{width:auto;margin:0;padding:10px 16px}
+        /* v2.8.3: jendela komunitas (scroll sendiri), balasan berbagan, pin, profil */
+        .kom-ov{overscroll-behavior:contain}
+        .kom-sh{display:flex;flex-direction:column;overflow:hidden;padding:0;max-height:88vh;max-height:88dvh}
+        .kom-sh.tall{height:88vh;height:88dvh}
+        .kom-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 8px;flex-shrink:0}
+        .kom-hd h3{margin:0;color:#D4AF37;font-size:17px}
+        .kom-hd .kom-x{position:static;float:none;margin:0;flex-shrink:0}
+        .kom-pre{padding:0 16px;flex-shrink:0}.kom-pre:empty{display:none}
+        .kom-bd{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 16px 16px}
+        .kom-ft{flex-shrink:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid #262626;background:#141414}.kom-ft:empty{display:none}
+        .kom-b.on{animation:kpop .3s ease}
+        @keyframes kpop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+        .kom-snd{align-items:flex-end}
+        .kom-sh .kom-snd textarea{flex:1;min-height:42px;height:42px;max-height:96px;resize:none}
+        .kom-rb{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1d1d1d;border-left:3px solid #D4AF37;border-radius:8px;padding:5px 8px;margin-bottom:8px;font-size:12px;color:#bbb}
+        .kom-rb[hidden]{display:none}.kom-rb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .kom-rb button{background:none;border:0;color:#D4AF37;font-size:20px;line-height:1;cursor:pointer}
+        .kom-n{position:relative;padding-top:8px}
+        .kom-nb{background:#1a1a1a;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;word-break:break-word}
+        .kom-n.tmp>.kom-nb{opacity:.65}
+        .kom-nh b{color:#D4AF37}.kom-nh small{color:#777;margin-left:6px}
+        .kom-to{font-size:11px;color:#9a9a9a;margin-top:2px}
+        .kom-nt,.kom-mt{white-space:pre-wrap;margin-top:3px}
+        .kom-na{margin-top:4px}.kom-na span{font-size:11px;color:#777}
+        .kom-na button,.kom-ma button{float:none;background:none;border:0;color:#8a8a8a;font-size:11px;margin-right:12px;padding:2px 0;cursor:pointer}
+        .kom-na button:hover,.kom-ma button:hover{color:#D4AF37}.kom-na button.rd{color:#c66}
+        .kom-ch{margin-left:10px;padding-left:16px}
+        .kom-ch>.kom-n::before{content:'';position:absolute;left:-16px;top:0;height:100%;border-left:2px solid rgba(212,175,55,.45)}
+        .kom-ch>.kom-n::after{content:'';position:absolute;left:-16px;top:22px;width:14px;border-top:2px solid rgba(212,175,55,.45)}
+        .kom-ch>.kom-n:last-child::before{height:23px;width:14px;border-bottom:2px solid rgba(212,175,55,.45);border-radius:0 0 0 9px}
+        .kom-ch>.kom-n:last-child::after{display:none}
+        .kom-ch.flat{margin-left:0;padding-left:0}
+        .kom-ch.flat>.kom-n::before,.kom-ch.flat>.kom-n::after{display:none}
+        .kom-m small{margin-left:6px}
+        .kom-q{border-left:2px solid #D4AF37;margin:4px 0 4px 4px;padding:1px 0 1px 8px;position:relative}
+        .kom-q::before{content:'';position:absolute;left:-2px;top:0;width:8px;border-top:2px solid #D4AF37}
+        .kom-qt{font-size:11px;color:#aaa}.kom-qt b{color:#D4AF37}
+        .kom-qb{font-size:12px;color:#8a8a8a;font-style:italic;word-break:break-word}
+        .kom-ma{margin-top:3px}
+        .kom-pin{border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.1);border-radius:12px;padding:8px 10px;margin:6px 0;max-height:110px;overflow:auto;overscroll-behavior:contain}
+        .kom-pin.w{border-color:rgba(224,98,122,.7);background:rgba(224,98,122,.12)}
+        .kom-pt{font-size:11px;font-weight:bold;color:#D4AF37;letter-spacing:.3px}.kom-pin.w .kom-pt{color:#ff8fa3}
+        .kom-pb{font-size:13px;color:#eee;white-space:pre-wrap;word-break:break-word;margin-top:3px;line-height:1.4}
+        .kom-adm{margin:4px 0 8px}.kom-adm[hidden]{display:none}.kom-adm textarea{margin:6px 0}
+        .kom-adm .kom-go{margin-top:0;padding:9px 12px}.kom-go.off{background:transparent;color:#ff8fa3;border:1px solid rgba(224,98,122,.6)}
+        .kom-id{border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:10px 12px;margin:10px 0;background:#0f0f0f}
+        .kom-id.dev{border-color:rgba(224,98,122,.5)}
+        .kom-il{font-size:11px;color:#9a9a9a}
+        .kom-iv{font-size:18px;font-weight:bold;color:#D4AF37;letter-spacing:1px;word-break:break-all;margin:2px 0 4px}
+        .kom-id.dev .kom-iv{color:#ff8fa3}
+        .kom-go.sm{padding:8px;margin-top:8px;font-size:13px}
     </style>
 </head>
 <body>
@@ -1289,6 +1344,26 @@ v2.8.1:
             </div>
 
             <div class="sidebar-divider"></div>
+            <div class="sidebar-section-label">Komunitas</div>
+            <div class="sidebar-item" onclick="komBukaChat('g')">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg></span>
+                <span>Chat Global</span>
+            </div>
+            <div class="sidebar-item" onclick="komBukaChat('p')">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-send"/></svg></span>
+                <span>Chat Pribadi</span>
+            </div>
+            <div class="sidebar-item" onclick="komBukaProfil()">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
+                <span>Profil Saya</span>
+            </div>
+            <div class="sidebar-item" onclick="komBukaMasukan()">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg></span>
+                <span>Masukan / Lapor Bug</span>
+            </div>
+
+            
+            <div class="sidebar-divider"></div>
             <div class="sidebar-section-label">Akses Cepat</div>
 
             <!-- v2.6.4: riwayat konten terbaru (urut tanggal unggah, pembatas per hari) -->
@@ -1315,25 +1390,6 @@ v2.8.1:
             <div class="sidebar-item" onclick="closeSidebar(); toggleView();">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-vcompact"/></svg></span>
                 <span>Ubah Tampilan Mode</span>
-            </div>
-
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section-label">Komunitas</div>
-            <div class="sidebar-item" onclick="komBukaChat('g')">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg></span>
-                <span>Chat Global</span>
-            </div>
-            <div class="sidebar-item" onclick="komBukaChat('p')">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-send"/></svg></span>
-                <span>Chat Pribadi</span>
-            </div>
-            <div class="sidebar-item" onclick="komBukaProfil()">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
-                <span>Profil Saya</span>
-            </div>
-            <div class="sidebar-item" onclick="komBukaMasukan()">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg></span>
-                <span>Masukan / Lapor Bug</span>
             </div>
 
             <div class="sidebar-divider"></div>
@@ -1371,7 +1427,7 @@ v2.8.1:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.2</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.3</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1613,7 +1669,7 @@ v2.8.1:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.8.2';
+        const APP_VERSION = 'v2.8.3';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -3399,9 +3455,9 @@ v2.8.1:
         }
 
         function sharePoster(judul, url) {
-            const textToCopy = `Cari "${judul}" di situs ini: ${url}`;
-            if (navigator.share) { navigator.share({ title: judul, url: url }); } 
-            else { navigator.clipboard.writeText(textToCopy); alert("Link poster berhasil disalin!"); }
+            const textToCopy = `Ketik : ${judul} ,di pencarian dalam situs ini ➡️ ${url}`;
+            if (navigator.share) { navigator.share({ text: textToCopy }).catch(function () {}); }
+            else { navigator.clipboard.writeText(textToCopy); alert("Pesan berhasil disalin! Tempelkan ke teman Anda."); }
         }
 
         function dmInstagram() { window.open('https://www.instagram.com/tauhidsunnah_id', '_blank'); }
@@ -4625,12 +4681,38 @@ v2.8.1:
         loadPosters();
     </script>
     <script>
-    /* v2.8.1: KOMUNITAS - akun tanpa password (identitas dari sidik browser+perangkat), suka, komentar, masukan */
+    /* v2.8.3: KOMUNITAS - suka/komentar/chat tersimpan di perangkat (tidak hilang saat refresh), respons instan, balasan berbagan, pengumuman admin, ID perangkat */
     (function(){
         const API = 'https://arsip-users.mnursurisma.workers.dev';
+        const ADMIN_IDS = ['ARS-DWPBMN'];          /* admin yang berhak menyematkan pengumuman; admin lain ditambahkan di sini */
+        const PIN_CID = 'pengumuman-global';       /* jalur komentar khusus penyimpan pengumuman */
+        const RX_R = /^\u00abr:(\d+)\u00bb\s?/;
+        const RX_P = /^\u00abpin:([iwx])\u00bb/;
+        const LSK = 'kom_cache_v2';
         let FP = '', TK = '', ME = null;
         try { TK = localStorage.getItem('kom_tk') || ''; } catch (e) {}
+
+        /* ---------- penyimpanan lokal (stale-while-revalidate) ---------- */
+        let C = { me: null, st: {}, lm: {}, cm: {}, ch: {}, th: [], pin: null };
+        try { const o = JSON.parse(localStorage.getItem(LSK) || 'null'); if (o && typeof o === 'object') Object.assign(C, o); } catch (e) {}
+        ['st', 'lm', 'cm', 'ch'].forEach(function(k) { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; });
+        if (!Array.isArray(C.th)) C.th = [];
+        let svT = null;
+        function pangkas(obj, maks) { const k = Object.keys(obj); for (let i = 0; i < k.length - maks; i++) delete obj[k[i]]; }
+        function tulis() {
+            pangkas(C.st, 900); pangkas(C.cm, 30); pangkas(C.ch, 12); pangkas(C.lm, 900);
+            try { localStorage.setItem(LSK, JSON.stringify(C)); }
+            catch (e) { try { C.cm = {}; C.ch = {}; localStorage.setItem(LSK, JSON.stringify(C)); } catch (e2) {} }
+        }
+        function simpan() { clearTimeout(svT); svT = setTimeout(tulis, 400); }
+        window.addEventListener('pagehide', function() { clearTimeout(svT); tulis(); });
+        if (TK && C.me && C.me.uid) ME = C.me;       /* sesi terakhir dipakai langsung, divalidasi di latar belakang */
+
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function myUid() { return ME ? ME.uid : (C.me ? C.me.uid : ''); }
+        function isAdmin() { return ADMIN_IDS.indexOf(myUid()) >= 0; }
+        function tgl(ts) { try { return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+        function urut(rows) { return rows.slice().sort(function(a, b) { return ((a.ts || 0) - (b.ts || 0)) || (Number(a.id) - Number(b.id)); }); }
         async function sha(s) {
             try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
             catch (e) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return ('f' + Math.abs(h).toString(16)).padEnd(24, '0') + s.length; }
@@ -4642,31 +4724,73 @@ v2.8.1:
             const n = navigator, sc = screen;
             FP = await sha([n.userAgent, n.language, n.platform, sc.width, sc.height, sc.colorDepth, window.devicePixelRatio, Intl.DateTimeFormat().resolvedOptions().timeZone, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, gl, cv].join('~'));
         })();
+        function devId() { const h = (FP || '').replace(/[^0-9a-f]/gi, '').toUpperCase().padEnd(12, '0').slice(0, 12); return 'DEV-' + h.replace(/(.{4})(?=.)/g, '$1-'); }
+
         async function api(path, body) {
             await fpReady;
+            const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+            const tm = ctl ? setTimeout(function() { ctl.abort(); }, 15000) : 0;
+            let u = API + path;
+            if (!body || path === '/api/stats') u += (path.indexOf('?') < 0 ? '?' : '&') + '_t=' + Date.now();   /* cegah respons lama dari cache */
             try {
-                const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-fp': FP, 'x-tk': TK }, body: body ? JSON.stringify(body) : undefined });
+                const r = await fetch(u, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-fp': FP, 'x-tk': TK }, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
                 let j = {}; try { j = await r.json(); } catch (e) {}
-                if (r.status === 401) ME = null;
+                if (r.status === 401) { ME = null; C.me = null; }
                 return { s: r.status, j: j };
             } catch (e) { return { s: 0, j: {} }; }
+            finally { clearTimeout(tm); }
         }
         function toast(t) { const d = document.createElement('div'); d.className = 'kom-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2600); }
-        function sheet(html) {
-            const o = document.createElement('div'); o.className = 'kom-ov';
-            o.innerHTML = '<div class="kom-sh"><button type="button" class="kom-x" aria-label="Tutup">&times;</button>' + html + '</div>';
-            o.querySelector('.kom-x').onclick = function() { o.remove(); };
-            o.addEventListener('click', function(e) { if (e.target === o) o.remove(); });
-            document.body.appendChild(o); return o;
+
+        /* ---------- jendela (header + isi yang bisa di-scroll + kolom tulis tetap di bawah) ---------- */
+        let lockN = 0, lockY = 0;
+        function kunci() {
+            if (lockN++ > 0) return;
+            lockY = window.pageYOffset || document.documentElement.scrollTop || 0;
+            const b = document.body; b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0';
+            document.documentElement.style.overflowY = 'scroll';
         }
+        function buka() {
+            if (lockN === 0 || --lockN > 0) return;
+            const b = document.body; b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = '';
+            document.documentElement.style.overflowY = '';
+            try { window.scrollTo({ top: lockY, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, lockY); }
+        }
+        function sheet(html, opt) {
+            opt = opt || {};
+            const o = document.createElement('div'); o.className = 'kom-ov';
+            o.innerHTML = '<div class="kom-sh' + (opt.tall ? ' tall' : '') + '"><div class="kom-hd"><h3>' + (opt.title || '') + '</h3><button type="button" class="kom-x" aria-label="Tutup">&times;</button></div><div class="kom-pre">' + (opt.pre || '') + '</div><div class="kom-bd">' + html + '</div><div class="kom-ft">' + (opt.ft || '') + '</div></div>';
+            o.tutup = function() { if (!o.parentNode) return; o.remove(); buka(); };
+            o.querySelector('.kom-x').onclick = o.tutup;
+            o.addEventListener('click', function(e) { if (e.target === o) o.tutup(); });
+            kunci(); document.body.appendChild(o); return o;
+        }
+        function salin(t, btn) {
+            const ok = function() { if (btn) { const a = btn.textContent; btn.textContent = 'Tersalin'; setTimeout(function() { btn.textContent = a; }, 1500); } };
+            if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function() { fb(); }); } else fb();
+            function fb() { try { const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); document.execCommand('copy'); x.remove(); ok(); } catch (e) { toast('Gagal menyalin'); } }
+        }
+
+        /* ---------- akun ---------- */
         async function perluLogin() {
             if (ME) return true;
-            if (TK) { const r = await api('/api/me'); if (r.j.me) { ME = r.j.me; return true; } }
+            if (TK) { const r = await api('/api/me'); if (r.j.me) { ME = r.j.me; C.me = ME; simpan(); return true; } }
             bukaDaftar(); return false;
         }
-        function simpanAkun(j) { TK = j.tk; try { localStorage.setItem('kom_tk', TK); } catch (e) {} ME = { uid: j.uid, nama: j.nama }; }
+        function simpanAkun(j) {
+            TK = j.tk; try { localStorage.setItem('kom_tk', TK); } catch (e) {}
+            if (C.me && C.me.uid !== j.uid) { C.lm = {}; C.st = {}; }
+            ME = { uid: j.uid, nama: j.nama }; C.me = ME; simpan();
+        }
+        (async function initMe() {
+            if (!TK) return;
+            const r = await api('/api/me');
+            if (r.j && r.j.me) { ME = r.j.me; C.me = ME; simpan(); }
+            else if (r.s === 401) { ME = null; C.me = null; simpan(); }
+            lanjutkanSuka();
+        })();
         function bukaDaftar() {
-            const o = sheet('<h3>Buat ID Komunitas</h3><p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
+            const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
                 '<label>Nama tampilan</label><input id="kmN" maxlength="30">' +
                 '<label>Tanggal lahir</label><input id="kmT" type="date">' +
                 '<label>Jenis kelamin</label><select id="kmG"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
@@ -4675,7 +4799,7 @@ v2.8.1:
                 '<label>Nomor WhatsApp aktif</label><input id="kmW" type="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx"><p class="s" style="margin:4px 0 0">Hanya dilihat admin, tidak tampil ke pengguna lain. Dipakai untuk verifikasi akun dan untuk menghubungi Anda bila ada laporan penyalahgunaan seperti spam, ancaman, atau niat buruk.</p>' +
                 '<label>Bermanhaj salaf?</label><select id="kmM"><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
                 '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini, termasuk nomor WhatsApp, disimpan dan dipakai untuk verifikasi serta menghubungi saya bila ada laporan penyalahgunaan.</span></label>' +
-                '<button class="kom-go" id="kmS">Daftar</button><button class="kom-ln" id="kmR">Sudah punya ID? Pulihkan</button>');
+                '<button class="kom-go" id="kmS">Daftar</button><button class="kom-ln" id="kmR">Sudah punya ID? Pulihkan</button>', { title: 'Buat ID Komunitas' });
             o.querySelector('#kmS').onclick = async function() {
                 const v = id => o.querySelector(id).value;
                 if (!o.querySelector('#kmC').checked) return toast('Centang persetujuan dulu');
@@ -4684,20 +4808,34 @@ v2.8.1:
                 if (!/^(\+?62|0)\d{8,13}$/.test(v('#kmW').replace(/[\s-]/g, ''))) return toast('Nomor WhatsApp belum benar (contoh 08123456789)');
                 const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW') });
                 if (!r.j.tk) return toast('Gagal mendaftar, periksa data dan sambungan');
-                simpanAkun(r.j); o.remove(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.');
+                simpanAkun(r.j); o.tutup(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.');
             };
             o.querySelector('#kmR').onclick = function() {
-                o.remove();
-                const p = sheet('<h3>Pulihkan ID</h3><p class="s">Masukkan ID dan tanggal lahir yang Anda daftarkan. Perangkat ini harus sama dengan saat mendaftar.</p><label>ID (contoh ARS-7K3Q9X)</label><input id="kpU"><label>Tanggal lahir</label><input id="kpT" type="date"><button class="kom-go" id="kpS">Pulihkan</button>');
+                o.tutup();
+                const p = sheet('<p class="s">Masukkan ID dan tanggal lahir yang Anda daftarkan. Perangkat ini harus sama dengan saat mendaftar.</p><label>ID (contoh ARS-7K3Q9X)</label><input id="kpU"><label>Tanggal lahir</label><input id="kpT" type="date"><button class="kom-go" id="kpS">Pulihkan</button>', { title: 'Pulihkan ID' });
                 p.querySelector('#kpS').onclick = async function() {
                     const r = await api('/api/recover', { uid: p.querySelector('#kpU').value, tgl: p.querySelector('#kpT').value });
                     if (!r.j.tk) return toast('Data tidak cocok dengan perangkat ini');
-                    simpanAkun(r.j); p.remove(); toast('ID dipulihkan: ' + r.j.uid);
+                    simpanAkun(r.j); p.tutup(); toast('ID dipulihkan: ' + r.j.uid);
                 };
             };
         }
-        /* --- statistik suka/komentar (dikelompokkan, di-cache, ringan) --- */
-        const STAT = {}; let tunda = null; const antri = new Set();
+
+        /* ---------- suka: tampil instan, sinkron di belakang layar, tersimpan lokal ---------- */
+        const STAT = {}; let tunda = null; const antri = new Set(); const gagal = {}; const busy = {};
+        function aman(n) { n = +n; return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+        function gabung(id, srv) {
+            let l = aman(srv.l), c = aman(srv.c), m = srv.m ? 1 : 0;
+            const k = C.st[id], now = Date.now(); let lm = C.lm[id];
+            if (lm && !lm.p && now - lm.ts > 21600000) { delete C.lm[id]; lm = null; }
+            if (l === 0 && c === 0 && m === 0 && k && (k.l > 0 || k.c > 0)) {          /* server membalas kosong padahal pernah ada data: pakai salinan perangkat */
+                l = k.l; c = k.c; m = lm ? lm.m : (k.m ? 1 : 0);
+            } else if (lm && lm.m !== m) {                                               /* aksi saya lebih baru daripada data server */
+                l = Math.max(0, l + lm.m - m); m = lm.m;
+                if (lm.p) setTimeout(function() { sinkron(id); }, 60);
+            }
+            STAT[id] = { l: l, c: c, m: m }; C.st[id] = { l: l, c: c, m: m };
+        }
         function gambarBaris(id) {
             const s = STAT[id] || { l: 0, c: 0, m: 0 };
             document.querySelectorAll('.kom-row').forEach(function(r) {
@@ -4709,96 +4847,300 @@ v2.8.1:
         function jadwalStat() {
             clearTimeout(tunda);
             tunda = setTimeout(async function() {
-                const ids = Array.from(antri); antri.clear();
-                for (let i = 0; i < ids.length; i += 100) {
-                    const r = await api('/api/stats', { ids: ids.slice(i, i + 100) });
-                    Object.keys(r.j || {}).forEach(function(k) { if (r.j[k] && typeof r.j[k].l === 'number') { STAT[k] = r.j[k]; gambarBaris(k); } });
-                }
-            }, 500);
+                const ids = Array.from(antri); antri.clear(); const bag = [];
+                for (let i = 0; i < ids.length; i += 100) bag.push(ids.slice(i, i + 100));
+                await Promise.all(bag.map(async function(part) {
+                    const r = await api('/api/stats', { ids: part }); const j = r.j || {};
+                    if (r.s !== 200) { part.forEach(function(id) { gagal[id] = (gagal[id] || 0) + 1; if (gagal[id] < 4) antri.add(id); }); return; }
+                    part.forEach(function(id) { if (j[id] && typeof j[id].l === 'number') gabung(id, j[id]); gambarBaris(id); });
+                }));
+                simpan(); if (antri.size) { clearTimeout(tunda); tunda = setTimeout(jadwalStat, 3500); }
+            }, 120);
+        }
+        function setLokal(id, m) {
+            const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 });
+            if ((s.m ? 1 : 0) === m) return;
+            s.m = m; s.l = Math.max(0, s.l + (m ? 1 : -1));
+            C.st[id] = { l: s.l, c: s.c, m: m }; C.lm[id] = { m: m, ts: Date.now(), p: true };
+            gambarBaris(id); simpan();
         }
         async function suka(id) {
-            if (!(await perluLogin())) return;
-            const r = await api('/api/like', { cid: id });
-            if (r.j.m == null) return toast('Gagal menyimpan suka');
-            const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 });
-            s.l += r.j.m ? 1 : -1; if (s.l < 0) s.l = 0; s.m = r.j.m; gambarBaris(id);
+            if (!ME && !(await perluLogin())) return;
+            const cur = (STAT[id] && STAT[id].m) ? 1 : 0;
+            setLokal(id, cur ? 0 : 1);          /* langsung merah / tidak merah, tanpa menunggu server */
+            sinkron(id);
+        }
+        async function sinkron(id) {
+            if (busy[id]) return; busy[id] = 1; let ulang = false;
+            try {
+                for (let i = 0; i < 4; i++) {
+                    const r = await api('/api/like', { cid: id });
+                    if (r.s === 401) { const s = STAT[id]; if (s) { s.m = s.m ? 0 : 1; s.l = Math.max(0, s.l + (s.m ? 1 : -1)); C.st[id] = { l: s.l, c: s.c, m: s.m }; } delete C.lm[id]; gambarBaris(id); simpan(); bukaDaftar(); return; }
+                    if (r.j.m == null) { ulang = true; toast('Koneksi lambat. Suka disimpan di perangkat dan dicoba lagi.'); break; }
+                    const want = (STAT[id] && STAT[id].m) ? 1 : 0;
+                    if (r.j.m === want) { if (C.lm[id]) C.lm[id].p = false; simpan(); break; }
+                }
+            } finally { busy[id] = 0; }
+            if (ulang) setTimeout(function() { sinkron(id); }, 20000);
+        }
+        function lanjutkanSuka() { if (!TK) return; Object.keys(C.lm).forEach(function(id) { if (C.lm[id] && C.lm[id].p) sinkron(id); }); }
+        window.addEventListener('online', lanjutkanSuka);
+
+        /* ---------- komentar berbagan (balasan memakai penanda di awal teks) ---------- */
+        function urai(c) {
+            const t = String(c.txt == null ? '' : c.txt), m = RX_R.exec(t);
+            return { id: c.id, uid: c.uid, nama: c.nama || c.uid, ts: c.ts || 0, p: m ? +m[1] : 0, txt: m ? t.slice(m[0].length) : t, tmp: String(c.id).charAt(0) === 't', ok: !!c.ok, k: [] };
+        }
+        function bangun(rows) {
+            const ns = urut(rows).map(urai), map = {}, roots = [];
+            ns.forEach(function(n, i) { n.i = i; map[n.id] = n; });
+            ns.forEach(function(n) { const pr = n.p && map[n.p]; if (pr && pr.i < n.i) pr.k.push(n); else roots.push(n); });
+            return { roots: roots, idx: map };
+        }
+        function htmlNode(n, d, par) {
+            const own = n.uid === myUid();
+            let h = '<div class="kom-n' + (n.tmp ? ' tmp' : '') + '" data-id="' + esc(n.id) + '"><div class="kom-nb"><div class="kom-nh"><b>' + esc(n.nama) + '</b><small>' + esc(n.uid) + ' \u00b7 ' + tgl(n.ts) + '</small></div>' +
+                (par ? '<div class="kom-to">\u21b3 ' + esc(n.nama) + ' membalas ' + esc(par.nama) + '</div>' : '') +
+                '<div class="kom-nt">' + esc(n.txt) + '</div><div class="kom-na">' +
+                (n.tmp ? (n.ok ? '' : '<span>mengirim...</span>') : '<button type="button" data-a="r">Balas</button>') +
+                (own && !n.tmp ? '<button type="button" data-a="d" class="rd">Hapus</button>' : '') +
+                (isAdmin() && !n.tmp ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+            if (n.k.length) h += '<div class="kom-ch' + (d >= 3 ? ' flat' : '') + '">' + n.k.map(function(x) { return htmlNode(x, d + 1, n); }).join('') + '</div>';
+            return h + '</div>';
         }
         async function komentar(id) {
-            const o = sheet('<h3>Komentar</h3><div id="kcL"><p class="s">Memuat...</p></div><label>Tulis komentar</label><textarea id="kcT" maxlength="500"></textarea><button class="kom-go" id="kcS">Kirim</button>');
-            async function muat() {
-                const r = await api('/api/comments?cid=' + encodeURIComponent(id)); const L = o.querySelector('#kcL');
-                const rows = r.j.rows || [];
-                L.innerHTML = rows.length ? rows.map(function(c) {
-                    return '<div class="kom-cm">' + (r.j.me && r.j.me === c.uid ? '<button data-d="' + c.id + '">hapus</button>' : '') + '<b>' + esc(c.nama || c.uid) + '</b><small>' + esc(c.uid) + ' \u00b7 ' + new Date(c.ts).toLocaleDateString('id-ID') + '</small><br>' + esc(c.txt) + '</div>';
-                }).join('') : '<p class="s">Belum ada komentar. Jadilah yang pertama.</p>';
-                L.querySelectorAll('button[data-d]').forEach(function(b) { b.onclick = async function() { await api('/api/comment/del', { id: +b.dataset.d }); muat(); const s = STAT[id]; if (s && s.c > 0) { s.c--; gambarBaris(id); } }; });
+            const st = { srv: C.cm[id] || null, pend: [], reply: null };
+            const o = sheet('<div id="kcL"></div>', { title: 'Komentar', tall: true, ft: '<div class="kom-rb" id="kcR" hidden></div><div class="kom-snd"><textarea id="kcT" maxlength="480" placeholder="Tulis komentar..." rows="1"></textarea><button type="button" class="kom-go" id="kcS">Kirim</button></div>' });
+            const L = o.querySelector('#kcL'), B = o.querySelector('.kom-bd'), T = o.querySelector('#kcT'), R = o.querySelector('#kcR'), S = o.querySelector('#kcS');
+            let idx = {}, net = '';
+            function semua() {
+                const s = (st.srv || []).slice();
+                st.pend.forEach(function(p) { if (!s.some(function(x) { return x.uid === p.uid && x.txt === p.txt && Math.abs((x.ts || 0) - p.ts) < 600000; })) s.push(p); });
+                return s;
             }
-            muat();
-            o.querySelector('#kcS').onclick = async function() {
-                if (!(await perluLogin())) { o.remove(); return; }
-                const t = o.querySelector('#kcT'); if (!t.value.trim()) return;
-                const r = await api('/api/comment', { cid: id, txt: t.value });
-                if (r.s === 429) return toast('Tunggu beberapa detik sebelum komentar lagi');
-                if (!r.j.ok) return toast('Gagal mengirim komentar');
-                t.value = ''; const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 }); s.c++; gambarBaris(id); muat();
+            function gambar(bawah) {
+                if (st.srv === null && !st.pend.length) { L.innerHTML = '<p class="s">Memuat...</p>'; return; }
+                const t = bangun(semua()); idx = t.idx;
+                L.innerHTML = (net ? '<p class="s">' + esc(net) + '</p>' : '') + (t.roots.length ? t.roots.map(function(n) { return htmlNode(n, 0, null); }).join('') : '<p class="s">Belum ada komentar. Jadilah yang pertama.</p>');
+                if (bawah) B.scrollTop = B.scrollHeight;
+            }
+            function setReply(n) {
+                st.reply = n;
+                if (n) { R.hidden = false; R.innerHTML = '<span>Membalas <b>' + esc(n.nama) + '</b></span><button type="button" aria-label="Batal">&times;</button>'; R.querySelector('button').onclick = function() { setReply(null); }; T.maxLength = 465; T.focus(); }
+                else { R.hidden = true; R.innerHTML = ''; T.maxLength = 480; }
+            }
+            async function muat() {
+                const r = await api('/api/comments?cid=' + encodeURIComponent(id));
+                if (r.s === 200 && Array.isArray(r.j.rows)) {
+                    st.srv = r.j.rows; net = '';
+                    delete C.cm[id]; C.cm[id] = urut(st.srv).slice(-80);
+                    const s = STAT[id]; if (s && st.srv.length > s.c) { s.c = st.srv.length; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id); }
+                    simpan();
+                } else if (st.srv === null) { st.srv = []; net = 'Gagal memuat komentar. Periksa sambungan.'; }
+                else net = 'Tanpa sambungan: menampilkan salinan tersimpan.';
+                if (o.parentNode) gambar();
+            }
+            gambar(); muat();
+            L.onclick = async function(e) {
+                const b = e.target.closest('button[data-a]'); if (!b) return;
+                const nd = b.closest('.kom-n'); const n = nd && idx[nd.dataset.id]; if (!n) return;
+                if (b.dataset.a === 'r') setReply({ id: n.id, nama: n.nama });
+                else if (b.dataset.a === 'p') dialogPin(n.uid === myUid() ? n.txt : '\u201c' + n.txt + '\u201d \u2014 ' + n.nama);
+                else if (b.dataset.a === 'd') {
+                    if (!confirm('Hapus komentar ini?')) return;
+                    st.srv = (st.srv || []).filter(function(x) { return String(x.id) !== String(n.id); });
+                    C.cm[id] = urut(st.srv).slice(-80); const s = STAT[id]; if (s && s.c > 0) { s.c--; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id); } simpan(); gambar();
+                    const r = await api('/api/comment/del', { id: +n.id }); if (r.s !== 200 && !r.j.ok) { toast('Gagal menghapus'); muat(); }
+                }
+            };
+            S.onclick = async function() {
+                const t = T.value.trim(); if (!t) return;
+                if (!ME && !(await perluLogin())) { o.tutup(); return; }
+                const rp = st.reply, txt = (rp ? '\u00abr:' + rp.id + '\u00bb' : '') + t;
+                const tmp = { id: 't' + Date.now(), uid: myUid(), nama: ME ? ME.nama : '', txt: txt, ts: Date.now(), ok: false };
+                st.pend.push(tmp); T.value = ''; setReply(null);
+                const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 }); s.c++; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id);
+                gambar(true);
+                const r = await api('/api/comment', { cid: id, txt: txt });
+                if (r.s === 401) { st.pend = st.pend.filter(function(x) { return x !== tmp; }); s.c = Math.max(0, s.c - 1); gambarBaris(id); gambar(); o.tutup(); bukaDaftar(); return; }
+                if (r.s === 429 || !r.j.ok) {
+                    st.pend = st.pend.filter(function(x) { return x !== tmp; }); s.c = Math.max(0, s.c - 1); C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id);
+                    T.value = t; if (rp) setReply(rp); gambar();
+                    return toast(r.s === 429 ? 'Tunggu beberapa detik sebelum komentar lagi' : 'Gagal mengirim komentar');
+                }
+                tmp.ok = true; simpan(); await muat();
             };
         }
+
+        /* ---------- pengumuman / pin global (hanya admin) ---------- */
+        const pinCb = [];
+        async function ambilPin() {
+            const r = await api('/api/comments?cid=' + encodeURIComponent(PIN_CID));
+            if (r.s !== 200 || !Array.isArray(r.j.rows)) return false;
+            let best = null;
+            r.j.rows.forEach(function(c) {
+                if (ADMIN_IDS.indexOf(c.uid) < 0) return;                  /* uid berasal dari server, tidak bisa dipalsukan */
+                if (!RX_P.test(String(c.txt || ''))) return;
+                if (!best || Number(c.id) > Number(best.id)) best = c;
+            });
+            if (!best) C.pin = null;
+            else { const m = RX_P.exec(best.txt); C.pin = m[1] === 'x' ? null : { ty: m[1], txt: String(best.txt).slice(m[0].length), nama: best.nama || best.uid, ts: best.ts, id: best.id }; }
+            simpan(); pinCb.forEach(function(f) { try { f(); } catch (e) {} }); return true;
+        }
+        async function setPin(ty, txt) {
+            if (!isAdmin()) return toast('Hanya admin yang bisa menyematkan');
+            const r = await api('/api/comment', { cid: PIN_CID, txt: '\u00abpin:' + ty + '\u00bb' + txt });
+            if (r.s === 429) { toast('Tunggu beberapa detik, lalu coba lagi'); return false; }
+            if (!r.j.ok) { toast('Gagal menyimpan pengumuman'); return false; }
+            C.pin = ty === 'x' ? null : { ty: ty, txt: txt, nama: ME ? ME.nama : '', ts: Date.now() };
+            pinCb.forEach(function(f) { try { f(); } catch (e) {} });
+            toast(ty === 'x' ? 'Pengumuman dicabut' : 'Pengumuman disematkan'); ambilPin(); return true;
+        }
+        function dialogPin(isi) {
+            if (!isAdmin()) return;
+            const o = sheet('<p class="s">Teks akan tampil di bagian atas Chat Global untuk semua pengguna. Anda boleh mengubahnya dulu.</p><label>Jenis</label><select id="dpT"><option value="i">Pengumuman</option><option value="w">Peringatan</option></select><label>Isi</label><textarea id="dpX" maxlength="440"></textarea><button type="button" class="kom-go" id="dpS">Sematkan ke Chat Global</button>', { title: 'Sematkan' });
+            o.querySelector('#dpX').value = String(isi).slice(0, 440);
+            o.querySelector('#dpS').onclick = async function() {
+                const v = o.querySelector('#dpX').value.trim(); if (!v) return toast('Isi masih kosong');
+                if (await setPin(o.querySelector('#dpT').value, v)) o.tutup();
+            };
+        }
+
+        /* ---------- masukan ---------- */
         function bukaMasukan() {
-            const o = sheet('<h3>Masukan / Saran / Lapor Bug</h3><p class="s">Pesan Anda dibaca admin.</p><label>Jenis</label><select id="kfJ"><option value="masukan">Masukan</option><option value="saran">Saran</option><option value="bug">Lapor bug</option></select><label>Pesan</label><textarea id="kfT" maxlength="1000"></textarea><button class="kom-go" id="kfS">Kirim</button>');
+            const o = sheet('<p class="s">Pesan Anda dibaca admin.</p><label>Jenis</label><select id="kfJ"><option value="masukan">Masukan</option><option value="saran">Saran</option><option value="bug">Lapor bug</option></select><label>Pesan</label><textarea id="kfT" maxlength="1000"></textarea><button class="kom-go" id="kfS">Kirim</button>', { title: 'Masukan / Saran / Lapor Bug' });
             o.querySelector('#kfS').onclick = async function() {
-                if (!(await perluLogin())) { o.remove(); return; }
+                if (!ME && !(await perluLogin())) { o.tutup(); return; }
                 const t = o.querySelector('#kfT').value; if (t.trim().length < 5) return toast('Tulis minimal 5 huruf');
                 const r = await api('/api/feedback', { jenis: o.querySelector('#kfJ').value, txt: t, info: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + ' | ' + navigator.userAgent.slice(0, 120) });
-                if (!r.j.ok) return toast('Gagal mengirim'); o.remove(); toast('Terima kasih, masukan terkirim');
+                if (!r.j.ok) return toast('Gagal mengirim'); o.tutup(); toast('Terima kasih, masukan terkirim');
             };
         }
+
+        /* ---------- profil: ID Komunitas + ID Perangkat ---------- */
         async function bukaProfil() {
-            if (!(await perluLogin())) return;
-            sheet('<h3>Profil Saya</h3><p class="s">ID ini dipakai teman untuk menemukan Anda.</p><div class="kom-cm"><b>' + esc(ME.nama) + '</b><br>ID: <span id="kpI">' + esc(ME.uid) + '</span></div><button class="kom-go" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(ME.uid) + '\');this.textContent=\'ID disalin\'">Salin ID</button>');
+            await fpReady;
+            if (!ME && TK) { const r = await api('/api/me'); if (r.j.me) { ME = r.j.me; C.me = ME; simpan(); } }
+            const dev = devId();
+            const kartuDev = '<div class="kom-id dev"><div class="kom-il">ID Perangkat (untuk langganan)</div><div class="kom-iv">' + esc(dev) + '</div><p class="s">Kode unik perangkat ini. Dipakai admin untuk mengaktifkan langganan Anda, jadi saat membeli langganan kirimkan kode ini ke admin. Jangan dibagikan ke sembarang orang. Kode ini berbeda dengan ID Komunitas di atas.</p><button type="button" class="kom-go sm" data-c="' + esc(dev) + '">Salin ID Perangkat</button></div>';
+            let html;
+            if (ME) {
+                html = '<div class="kom-cm" style="border:0;padding-top:0"><b>' + esc(ME.nama) + '</b>' + (isAdmin() ? ' <small style="color:#D4AF37">Admin</small>' : '') + '</div>' +
+                    '<div class="kom-id"><div class="kom-il">ID Komunitas</div><div class="kom-iv">' + esc(ME.uid) + '</div><p class="s">Identitas publik Anda di komentar dan chat. Boleh dibagikan ke teman agar mereka bisa mengobrol pribadi dengan Anda.</p><button type="button" class="kom-go sm" data-c="' + esc(ME.uid) + '">Salin ID Komunitas</button></div>' + kartuDev;
+            } else {
+                html = '<p class="s">Anda belum memiliki ID Komunitas. Buat dulu agar bisa suka, komentar, dan chat.</p><button type="button" class="kom-go sm" id="kpD">Buat ID Komunitas</button>' + kartuDev;
+            }
+            const o = sheet(html, { title: 'Profil Saya' });
+            o.querySelectorAll('[data-c]').forEach(function(b) { b.onclick = function() { salin(b.dataset.c, b); }; });
+            const d = o.querySelector('#kpD'); if (d) d.onclick = function() { o.tutup(); bukaDaftar(); };
         }
+
+        /* ---------- chat ---------- */
         async function bukaChat(tab) {
-            if (!(await perluLogin())) return;
-            const o = sheet('<h3>Chat</h3><div class="kom-tabs"><button type="button" data-t="g">Global</button><button type="button" data-t="p">Pribadi</button></div><div id="chB"></div>');
-            const B = o.querySelector('#chB'); let room = '', last = 0, tm = null;
+            if (!ME && !(await perluLogin())) return;
+            const o = sheet('', { title: 'Chat', tall: true, pre: '<div class="kom-tabs"><button type="button" data-t="g">Global</button><button type="button" data-t="p">Pribadi</button></div><div id="chPin"></div>' });
+            const PRE = o.querySelector('.kom-pre'), B = o.querySelector('.kom-bd'), F = o.querySelector('.kom-ft'), PN = PRE.querySelector('#chPin');
+            let room = '', last = 0, tm = null, flight = false, again = false, nPoll = 0, R = [], byId = {}, seen = {}, reply = null, T = null;
             const hidup = function() { return document.body.contains(o); };
-            function pesan(c) { const me = c.uid === ME.uid; return '<div class="kom-m' + (me ? ' me' : '') + '"><b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b>' + (me ? '' : '<small>' + esc(c.uid) + '</small>') + '<br>' + esc(c.txt) + '</div>'; }
-            async function poll() {
-                clearTimeout(tm); if (!hidup() || !room) return;
-                if (document.visibilityState === 'visible') {
-                    const r = await api('/api/chat?room=' + encodeURIComponent(room) + '&after=' + last);
-                    const L = B.querySelector('#chL'), rows = r.j.rows || [];
-                    if (L && r.s === 200 && rows.length) { const bawah = !last || L.scrollHeight - L.scrollTop - L.clientHeight < 60; L.insertAdjacentHTML('beforeend', rows.map(pesan).join('')); last = rows[rows.length - 1].id; if (bawah) L.scrollTop = L.scrollHeight; }
+            function snip(c) { const t = String(c.txt || '').replace(RX_R, ''); return t.length > 70 ? t.slice(0, 70) + '...' : t; }
+            function pesan(c) {
+                const me = c.uid === myUid(), m = RX_R.exec(String(c.txt || '')), tx = m ? String(c.txt).slice(m[0].length) : String(c.txt || '');
+                let q = '';
+                if (m) { const p = byId[m[1]]; q = '<div class="kom-q"><div class="kom-qt">\u21b3 <b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b> membalas <b>' + esc(p ? (p.uid === myUid() ? 'Anda' : (p.nama || p.uid)) : 'pesan sebelumnya') + '</b></div>' + (p ? '<div class="kom-qb">' + esc(snip(p)) + '</div>' : '') + '</div>'; }
+                return '<div class="kom-m' + (me ? ' me' : '') + '" data-id="' + esc(c.id) + '"><b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b>' + (me ? '' : '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small>' + q + '<div class="kom-mt">' + esc(tx) + '</div><div class="kom-ma"><button type="button" data-a="r">Balas</button>' + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+            }
+            function gambarPin() {
+                if (room !== 'g') { PN.innerHTML = ''; return; }
+                let h = '';
+                if (C.pin) h += '<div class="kom-pin ' + C.pin.ty + '"><div class="kom-pt">' + (C.pin.ty === 'w' ? '\u26a0\ufe0f PERINGATAN' : '\ud83d\udce2 PENGUMUMAN') + '</div><div class="kom-pb">' + esc(C.pin.txt) + '</div></div>';
+                if (isAdmin()) h += '<button type="button" class="kom-ln" id="chAd" style="margin:2px 0 6px">Kelola pengumuman</button><div class="kom-adm" id="chAf" hidden><select id="adT"><option value="i">Pengumuman</option><option value="w">Peringatan</option></select><textarea id="adX" maxlength="440" placeholder="Tulis pengumuman untuk semua pengguna..."></textarea><div class="kom-snd"><button type="button" class="kom-go" id="adS">Sematkan</button><button type="button" class="kom-go off" id="adC">Cabut pin</button></div></div>';
+                PN.innerHTML = h;
+                const ad = PN.querySelector('#chAd');
+                if (ad) {
+                    const f = PN.querySelector('#chAf'); ad.onclick = function() { f.hidden = !f.hidden; };
+                    PN.querySelector('#adS').onclick = async function() { const v = PN.querySelector('#adX').value.trim(); if (!v) return toast('Isi pengumuman dulu'); if (await setPin(PN.querySelector('#adT').value, v)) PN.querySelector('#adX').value = ''; };
+                    PN.querySelector('#adC').onclick = function() { if (confirm('Cabut pengumuman yang sedang tampil?')) setPin('x', '-'); };
                 }
+            }
+            pinCb.push(function() { if (hidup() && room === 'g') { const open = PN.querySelector('#chAf') && !PN.querySelector('#chAf').hidden; gambarPin(); if (open && PN.querySelector('#chAf')) PN.querySelector('#chAf').hidden = false; } });
+            function setReply(c) {
+                reply = c ? { id: c.id, nama: c.uid === myUid() ? 'Anda' : (c.nama || c.uid) } : null;
+                const r = F.querySelector('#chR'); if (!r) return;
+                if (reply) { r.hidden = false; r.innerHTML = '<span>Membalas <b>' + esc(reply.nama) + '</b>: ' + esc(snip(c)) + '</span><button type="button" aria-label="Batal">&times;</button>'; r.querySelector('button').onclick = function() { setReply(null); }; T.maxLength = 285; T.focus(); }
+                else { r.hidden = true; r.innerHTML = ''; if (T) T.maxLength = 300; }
+            }
+            async function poll(awal) {
+                clearTimeout(tm); if (!hidup() || !room) return;
+                if (flight) { again = true; return; }
+                const rm = room;
+                if (document.visibilityState === 'visible') {
+                    flight = true;
+                    let r; try { r = await api('/api/chat?room=' + encodeURIComponent(rm) + '&after=' + last); } finally { flight = false; }
+                    if (rm !== room || !hidup()) return;
+                    const L = B.querySelector('#chL'), rows = (r.j && r.j.rows) || [];
+                    if (L && r.s === 200 && rows.length) {
+                        const baru = []; rows.forEach(function(c) { if (seen[c.id]) return; seen[c.id] = 1; byId[c.id] = c; baru.push(c); R.push(c); if (Number(c.id) > last) last = Number(c.id); });
+                        if (baru.length) {
+                            const bawah = awal || B.scrollHeight - B.scrollTop - B.clientHeight < 90;
+                            if (baru.some(function(c) { return c.uid === myUid(); })) L.querySelectorAll('[data-p]').forEach(function(x) { x.remove(); });
+                            L.insertAdjacentHTML('beforeend', baru.map(pesan).join('')); if (bawah) B.scrollTop = B.scrollHeight;
+                            delete C.ch[rm]; C.ch[rm] = R.slice(-80); simpan();
+                        }
+                        if (rows.length >= 20) { tm = setTimeout(poll, 300); return; }
+                    } else if (L && r.s === 200 && awal && !R.length) { L.innerHTML = '<p class="s">Belum ada pesan. Mulailah percakapan.</p>'; }
+                    if (rm === 'g' && (++nPoll % 6 === 1)) ambilPin();
+                }
+                if (again) { again = false; tm = setTimeout(poll, 150); return; }
                 tm = setTimeout(poll, 5000);
             }
             function tab_(t) { o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.classList.toggle('on', b.dataset.t === t); }); }
-            function ruang(r, judul) {
-                room = r; last = 0;
-                B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk">&larr; Daftar chat</button> ' + esc(judul) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') +
-                    '<div id="chL" class="kom-chl"></div><div class="kom-snd"><input id="chT" maxlength="300" placeholder="Tulis pesan"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
-                const t = B.querySelector('#chT');
+            function ruang(rm, judul) {
+                room = rm; last = 0; R = []; byId = {}; seen = {}; reply = null; nPoll = 0; clearTimeout(tm);
+                const cache = (C.ch[rm] || []).filter(function(c) { return c && c.id != null; });
+                cache.forEach(function(c) { seen[c.id] = 1; byId[c.id] = c; R.push(c); if (Number(c.id) > last) last = Number(c.id); });
+                B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk" style="margin:0 6px 0 0">&larr; Daftar chat</button> ' + esc(judul) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') + '<div id="chL">' + cache.map(pesan).join('') + '</div>';
+                F.innerHTML = '<div class="kom-rb" id="chR" hidden></div><div class="kom-snd"><input id="chT" maxlength="300" placeholder="Tulis pesan"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
+                T = F.querySelector('#chT'); gambarPin();
+                B.scrollTop = B.scrollHeight;
                 async function kirim() {
-                    const v = t.value.trim(); if (!v) return;
-                    const x = await api('/api/chat', { room: room, txt: v });
-                    if (x.s === 429) return toast('Pelan-pelan, tunggu sebentar');
-                    if (!x.j.ok) return toast('Pesan gagal terkirim'); t.value = ''; poll();
+                    const v = T.value.trim(); if (!v) return;
+                    const rp = reply, txt = (rp ? '\u00abr:' + rp.id + '\u00bb' : '') + v;
+                    T.value = ''; setReply(null);
+                    const L = B.querySelector('#chL');
+                    L.insertAdjacentHTML('beforeend', '<div class="kom-m me" data-p="1"><b>Anda</b><small>mengirim...</small><div class="kom-mt">' + esc(v) + '</div></div>'); B.scrollTop = B.scrollHeight;
+                    const el = L.lastElementChild;
+                    const x = await api('/api/chat', { room: rm, txt: txt });
+                    if (x.s === 429 || !x.j.ok) { if (el) el.remove(); T.value = v; return toast(x.s === 429 ? 'Pelan-pelan, tunggu sebentar' : 'Pesan gagal terkirim'); }
+                    poll();
                 }
-                B.querySelector('#chS').onclick = kirim; t.onkeydown = function(e) { if (e.key === 'Enter') kirim(); };
+                F.querySelector('#chS').onclick = kirim; T.onkeydown = function(e) { if (e.key === 'Enter') kirim(); };
                 if (judul) B.querySelector('#chBk').onclick = daftar;
-                poll();
+                B.querySelector('#chL').onclick = function(e) {
+                    const b = e.target.closest('button[data-a]'); if (!b) return;
+                    const nd = b.closest('.kom-m'); const c = nd && byId[nd.dataset.id]; if (!c) return;
+                    if (b.dataset.a === 'r') setReply(c);
+                    else if (b.dataset.a === 'p') { const tx = String(c.txt || '').replace(RX_R, ''); dialogPin(c.uid === myUid() ? tx : '\u201c' + tx + '\u201d \u2014 ' + (c.nama || c.uid)); }
+                };
+                if (rm === 'g') { gambarPin(); ambilPin(); }
+                poll(true);
             }
             async function daftar() {
-                room = ''; clearTimeout(tm);
+                room = ''; clearTimeout(tm); F.innerHTML = ''; PN.innerHTML = '';
+                function isi(rows, D) {
+                    D.innerHTML = rows.length ? rows.map(function(c) { return '<div class="kom-cm" data-u="' + esc(c.uid) + '" style="cursor:pointer"><b>' + esc(c.nama) + '</b><small>' + esc(c.uid) + '</small><br>' + esc(String(c.last || '').replace(RX_R, '')) + '</div>'; }).join('') : '<p class="s">Belum ada chat pribadi. Masukkan ID teman di atas.</p>';
+                    D.querySelectorAll('[data-u]').forEach(function(e) { e.onclick = function() { ruang(e.dataset.u, e.querySelector('b').textContent); }; });
+                }
                 B.innerHTML = '<label>Chat ke ID teman</label><div class="kom-snd"><input id="chI" maxlength="12" placeholder="ARS-XXXXXX"><button type="button" class="kom-go" id="chG">Mulai</button></div><div id="chD"><p class="s">Memuat...</p></div>';
-                B.querySelector('#chG').onclick = async function() {
+                async function mulai() {
                     const id = B.querySelector('#chI').value.trim().toUpperCase(); if (!id) return;
                     const r = await api('/api/chat?room=' + encodeURIComponent(id) + '&after=0');
                     if (r.s !== 200) return toast('ID tidak ditemukan'); ruang(id, id);
-                };
-                const r = await api('/api/threads'), D = B.querySelector('#chD'); if (!D) return;
-                const rows = r.j.rows || [];
-                D.innerHTML = rows.length ? rows.map(function(c) { return '<div class="kom-cm" data-u="' + esc(c.uid) + '" style="cursor:pointer"><b>' + esc(c.nama) + '</b><small>' + esc(c.uid) + '</small><br>' + esc(c.last) + '</div>'; }).join('') : '<p class="s">Belum ada chat pribadi. Masukkan ID teman di atas.</p>';
-                D.querySelectorAll('[data-u]').forEach(function(e) { e.onclick = function() { ruang(e.dataset.u, e.querySelector('b').textContent); }; });
+                }
+                B.querySelector('#chG').onclick = mulai; B.querySelector('#chI').onkeydown = function(e) { if (e.key === 'Enter') mulai(); };
+                if (C.th.length) isi(C.th, B.querySelector('#chD'));
+                const r = await api('/api/threads'), D = B.querySelector('#chD'); if (!D || room) return;
+                if (r.s === 200 && Array.isArray(r.j.rows)) { C.th = r.j.rows; simpan(); isi(C.th, D); }
+                else if (!C.th.length) D.innerHTML = '<p class="s">Belum ada chat pribadi. Masukkan ID teman di atas.</p>';
             }
             o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.onclick = function() { tab_(b.dataset.t); if (b.dataset.t === 'g') ruang('g', ''); else daftar(); }; });
             if (tab === 'p') { tab_('p'); daftar(); } else { tab_('g'); ruang('g', ''); }
@@ -4806,13 +5148,16 @@ v2.8.1:
         window.komBukaChat = function(t) { closeSidebar(); bukaChat(t); };
         window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
         window.komBukaProfil = function() { closeSidebar(); bukaProfil(); };
-        /* --- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) --- */
+
+        /* ---------- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) ---------- */
         function baris(id) {
             const d = document.createElement('div'); d.className = 'kom-row'; d.dataset.id = id;
             d.innerHTML = '<button type="button" class="kom-b kom-like">' + IC('heart') + ' Suka <i>0</i></button><button type="button" class="kom-b kom-cm-b">' + IC('chat') + ' Komentar <i>0</i></button>';
             d.querySelector('.kom-like').onclick = function(e) { e.stopPropagation(); suka(id); };
             d.querySelector('.kom-cm-b').onclick = function(e) { e.stopPropagation(); komentar(id); };
-            if (STAT[id]) setTimeout(function() { gambarBaris(id); }, 0); else { antri.add(id); jadwalStat(); }
+            if (!STAT[id] && C.st[id]) { const k = C.st[id], lm = C.lm[id]; STAT[id] = { l: k.l, c: k.c, m: lm ? lm.m : (k.m ? 1 : 0) }; }
+            if (STAT[id]) setTimeout(function() { gambarBaris(id); }, 0);
+            antri.add(id); jadwalStat();
             return d;
         }
         function pasang() {
@@ -4829,7 +5174,11 @@ v2.8.1:
             }
         }
         let obsT = null;
-        new MutationObserver(function() { clearTimeout(obsT); obsT = setTimeout(pasang, 150); }).observe(document.body, { childList: true, subtree: true });
+        const mo = new MutationObserver(function() { if (obsT) return; obsT = setTimeout(function() { obsT = null; pasang(); }, 120); });
+        let diamati = 0;
+        ['post-list', 'modalBody'].forEach(function(i) { const e = document.getElementById(i); if (e) { mo.observe(e, { childList: true, subtree: true }); diamati++; } });
+        if (!diamati) mo.observe(document.body, { childList: true, subtree: true });
+        pasang();
     })();
     </script>
 </body>
