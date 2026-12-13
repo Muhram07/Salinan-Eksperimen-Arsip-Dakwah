@@ -1,5 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.8.4
+Arsip Dakwah Manhaj Salaf - Update v2.8.5
+
+v2.8.5:
+1. KETUK NAMA: di komentar/chat mana pun, ketuk nama pengguna untuk Chat pribadi, Tambah teman / Terima / Batalkan / Unfriend (dengan status pertemanan), Batasi, Blokir, dan Laporkan (nama + ID otomatis, kolom alasan, langsung terkirim ke laporan admin). Ketuk lencana OWNER/ADMIN untuk membaca penjelasannya.
+2. PENGUMUMAN: bisa lebih dari satu, dicabut dengan centang satu per satu (atau pilih semua), dan bisa diedit (owner/admin).
+3. EDIT BERJEJAK: pengguna bisa mengedit komentar dan chat sendiri; muncul status "diedit". Versi asli tetap tersimpan di database; owner/admin ketuk "diedit" untuk melihat teks asli, ketuk lagi kembali normal (bisa diulang).
+4. ANTREAN KIRIM: chat dan komentar yang gagal terkirim tersimpan di perangkat, dikirim ulang otomatis saat sambungan normal tanpa data ganda; bila lama gagal muncul notifikasi dengan tombol Coba lagi / Hapus.
+5. GRUP: centang daftar chat untuk membuat grup; undangan harus disetujui; bisa menolak, keluar, mengeluarkan anggota, membubarkan grup; pengaturan siapa boleh mengundang (semua / teman / tidak ada).
+6. ADMIN: ID Perangkat dikirim otomatis ke server (halaman /admin Worker v1.2.0: cari, salin ID/WA/ID Perangkat, banned/buka banned, status langganan beserta hari beli/sisa/berjalan).
+7. RINGAN: render chat dibatasi (maks 240 pesan di layar), pembaruan disatukan per frame, polling berhenti saat tab tidak terlihat.
+CATATAN: unggah Worker v1.2.0 (worker-arsip-users.js) lebih dulu sebelum memakai file ini.
 
 v2.8.4:
 1. SIDEBAR: kartu jumlah anggota komunitas (pengguna yang sudah mengisi data diri) dengan penjelasan.
@@ -9,11 +19,6 @@ v2.8.4:
 5. CHAT PRIBADI: daftar banyak teman rapi (avatar, nama, lencana, pesan terakhir), pencarian, dan sematan chat favorit untuk semua pengguna.
 6. DISIMPAN: tiap poster menampilkan total berapa pengguna yang menyimpannya, seperti Suka dan Komentar.
 7. KETIKAN AMAN: kolom ketik chat, komentar, dan pengumuman tidak lagi hilang/keyboard turun sendiri; jendela hanya tertutup lewat tombol X; draft tersimpan otomatis.
-
-v2.8.3:
-1. PERSISTEN: suka, komentar, dan chat tersimpan di perangkat dan selalu diambil ulang dari server tanpa cache lama.
-2. RESPONS CEPAT: Suka langsung merah, komentar dan chat langsung muncul, sinkron di belakang layar dengan percobaan ulang.
-3. SCROLL: halaman belakang terkunci saat jendela komunitas terbuka; balasan berbagan; pengumuman global oleh admin; kirim ke teman berformat "Ketik : judul ...".
 
 -->
 
@@ -1232,6 +1237,31 @@ v2.8.3:
         .kom-pn.on{border-color:#D4AF37;background:rgba(212,175,55,.18)}.kom-pn.on svg{stroke:#D4AF37;fill:rgba(212,175,55,.45)}
         .kom-sh .kom-q2{margin:8px 0 2px}
         @media (prefers-reduced-motion:reduce){.kom-bg,.kom-bg::after,.kom-on{animation:none!important}}
+        /* v2.8.5: ketuk nama/lencana, pertemanan, laporan, edit berjejak, antrean kirim, grup, pengumuman banyak */
+        .kom-nl{cursor:pointer}.kom-nl:hover{text-decoration:underline}
+        .kom-bg[data-bg]{cursor:pointer}
+        .kom-ub{display:flex;align-items:center;gap:12px;margin:2px 0 8px}
+        .kom-ust{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+        .kom-pill{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid rgba(212,175,55,.45);color:#D4AF37;background:rgba(212,175,55,.08)}
+        .kom-pill.bad{border-color:rgba(224,98,122,.6);color:#ff8fa3;background:rgba(224,98,122,.1)}
+        .kom-acts{display:flex;flex-direction:column;gap:8px}
+        .kom-acts button{width:100%;text-align:left;background:#1a1a1a;color:#eee;border:1px solid #2e2e2e;border-radius:12px;padding:11px 12px;font-size:14px;cursor:pointer}
+        .kom-acts button:hover{background:#202020}.kom-acts button.dg{color:#ff8fa3;border-color:rgba(224,98,122,.35)}.kom-acts button:disabled{opacity:.5}
+        .kom-note{font-size:11px;color:#8a8a8a;margin-top:10px;line-height:1.5}
+        .kom-ed{font-size:11px;color:#8a8a8a;font-style:italic;margin-right:12px}
+        .kom-ed.adm{background:none;border:0;color:#D4AF37;text-decoration:underline dotted;cursor:pointer;padding:2px 0;font-style:italic}
+        .kom-ot{font-size:11px;color:#ff8fa3;margin-top:3px}
+        .kom-nt.orig,.kom-mt.orig{color:#ffb3c0}
+        .kom-ps{font-size:11px;color:#777;margin-right:10px}.kom-ps.bad{color:#ff8fa3}
+        .kom-pd{opacity:.85}.kom-pd.bad{border:1px dashed rgba(224,98,122,.6)}
+        .kom-pk{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #262626}
+        .kom-ckl{display:flex;align-items:center;gap:8px;flex:1;min-width:0;margin:0!important;font-size:12px!important;color:#ddd!important;word-break:break-word}
+        .kom-sh .kom-ckl input{width:18px;height:18px;padding:0;flex-shrink:0;accent-color:#D4AF37}
+        .kom-pk button{background:none;border:1px solid rgba(212,175,55,.5);color:#D4AF37;border-radius:14px;padding:3px 10px;font-size:11px;cursor:pointer;flex-shrink:0}
+        .kom-ck{flex-shrink:0;width:22px;height:22px;border-radius:6px;border:2px solid #555}.kom-ck.on{background:#D4AF37;border-color:#D4AF37;box-shadow:inset 0 0 0 3px #141414}
+        .kom-mini{flex-shrink:0;background:#D4AF37;color:#111;border:0;border-radius:14px;padding:6px 12px;font-size:12px;font-weight:bold;cursor:pointer;margin-left:4px}.kom-mini.bad{background:transparent;color:#ff8fa3;border:1px solid rgba(224,98,122,.6)}
+        .kom-mini:disabled{opacity:.5}
+        #chPb{max-height:34vh;overflow:auto;overscroll-behavior:contain}
     </style>
 </head>
 <body>
@@ -1467,7 +1497,7 @@ v2.8.3:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.4</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.5</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1709,7 +1739,7 @@ v2.8.3:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.8.4';
+        const APP_VERSION = 'v2.8.5';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -4721,7 +4751,7 @@ v2.8.3:
         loadPosters();
     </script>
     <script>
-    /* v2.8.3: KOMUNITAS - suka/komentar/chat tersimpan di perangkat (tidak hilang saat refresh), respons instan, balasan berbagan, pengumuman admin, ID perangkat */
+    /* v2.8.5: KOMUNITAS - suka/komentar/chat tersimpan di perangkat (tidak hilang saat refresh), respons instan, balasan berbagan, pengumuman admin, ID perangkat */
     (function(){
         const API = 'https://arsip-users.mnursurisma.workers.dev';
         const OWNER_ID = 'ARS-DWPBMN';             /* OWNER utama (pemilik) */
@@ -4741,6 +4771,7 @@ v2.8.3:
         ['st', 'lm', 'cm', 'ch', 'dr', 'fr'].forEach(function(k) { if (!C[k] || typeof C[k] !== 'object') C[k] = {}; });
         if (!Array.isArray(C.th)) C.th = [];
         if (!Array.isArray(C.pc)) C.pc = [];
+        ['ob', 'pins', 'bl', 'rq'].forEach(function(k) { if (!Array.isArray(C[k])) C[k] = []; });
         let svT = null;
         function pangkas(obj, maks) { const k = Object.keys(obj); for (let i = 0; i < k.length - maks; i++) delete obj[k[i]]; }
         function tulis() {
@@ -4758,11 +4789,11 @@ v2.8.3:
         const SVG_CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 19h18l1.4-11-5.4 4.2L12 4 7 12.2 1.6 8z"/></svg>';
         const SVG_SHIELD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z"/></svg>';
         function badge(uid) {
-            if (uid === OWNER_ID) return '<span class="kom-bg own">' + SVG_CROWN + 'OWNER</span>';
-            const n = ADMIN_LIST.indexOf(uid); if (n >= 0) return '<span class="kom-bg adm">' + SVG_SHIELD + 'ADMIN ' + (n + 1) + '</span>';
+            if (uid === OWNER_ID) return '<span class="kom-bg own" data-bg="own" role="button">' + SVG_CROWN + 'OWNER</span>';
+            const n = ADMIN_LIST.indexOf(uid); if (n >= 0) return '<span class="kom-bg adm" data-bg="adm" data-n="' + (n + 1) + '" role="button">' + SVG_SHIELD + 'ADMIN ' + (n + 1) + '</span>';
             return '';
         }
-        function nm(uid, nama) { return '<b' + (uid === OWNER_ID ? ' class="kom-on"' : '') + '>' + esc(nama || uid) + '</b>' + badge(uid); }
+        function nm(uid, nama, plain) { const k = (plain ? '' : 'kom-nl ') + (uid === OWNER_ID ? 'kom-on' : ''); return '<b' + (k ? ' class="' + k.trim() + '"' : '') + (plain ? '' : ' data-u="' + esc(uid) + '" data-nm="' + esc(nama || uid) + '"') + '>' + esc(nama || uid) + '</b>' + badge(uid); }
         function setDraft(key, v) { if (v) C.dr[key] = v; else delete C.dr[key]; simpan(); }
         function draft(key, el) { if (C.dr[key]) el.value = C.dr[key]; el.addEventListener('input', function() { setDraft(key, el.value); }); }
         function tambahTeman(uid, nama) { const f = C.fr[uid] || (C.fr[uid] = {}); if (nama && nama !== uid) f.nama = nama; else if (!f.nama) f.nama = uid; f.ts = Date.now(); simpan(); }
@@ -4849,15 +4880,15 @@ v2.8.3:
         }
         function simpanAkun(j) {
             TK = j.tk; try { localStorage.setItem('kom_tk', TK); } catch (e) {}
-            if (C.me && C.me.uid !== j.uid) { C.lm = {}; C.st = {}; }
+            if (C.me && C.me.uid !== j.uid) { C.lm = {}; C.st = {}; C.ob = []; C.bl = []; C.rq = []; }
             ME = { uid: j.uid, nama: j.nama }; C.me = ME; simpan();
         }
         (async function initMe() {
             if (!TK) return;
-            const r = await api('/api/me');
+            const r = await api('/api/me?dv=' + encodeURIComponent(devId()));      /* v2.8.5: ID Perangkat ikut dikirim agar tampil otomatis di halaman admin */
             if (r.j && r.j.me) { ME = r.j.me; C.me = ME; simpan(); }
             else if (r.s === 401) { ME = null; C.me = null; simpan(); }
-            lanjutkanSuka();
+            lanjutkanSuka(); relMuat();
         })();
         function bukaDaftar() {
             const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
@@ -4876,7 +4907,7 @@ v2.8.3:
                 if (v('#kmN').trim().length < 2 || !v('#kmT')) return toast('Nama dan tanggal lahir wajib diisi');
                 if (v('#kmK').trim().length < 2) return toast('Isi kota atau kabupaten');
                 if (!/^(\+?62|0)\d{8,13}$/.test(v('#kmW').replace(/[\s-]/g, ''))) return toast('Nomor WhatsApp belum benar (contoh 08123456789)');
-                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW') });
+                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), dev: devId() });
                 if (!r.j.tk) return toast('Gagal mendaftar, periksa data dan sambungan');
                 simpanAkun(r.j); o.tutup(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.'); segarkanSemua();
             };
@@ -4973,7 +5004,7 @@ v2.8.3:
         /* ---------- komentar berbagan (balasan memakai penanda di awal teks) ---------- */
         function urai(c) {
             const t = String(c.txt == null ? '' : c.txt), m = RX_R.exec(t);
-            return { id: c.id, uid: c.uid, nama: c.nama || c.uid, ts: c.ts || 0, p: m ? +m[1] : 0, txt: m ? t.slice(m[0].length) : t, tmp: String(c.id).charAt(0) === 't', ok: !!c.ok, k: [] };
+            return { id: c.id, uid: c.uid, nama: c.nama || c.uid, ts: c.ts || 0, p: m ? +m[1] : 0, txt: m ? t.slice(m[0].length) : t, tmp: String(c.id).charAt(0) === 't', ok: !!c.ok, ed: +c.ed || 0, o: c.ob || null, k: [] };
         }
         function bangun(rows) {
             const ns = urut(rows).map(urai), map = {}, roots = [];
@@ -4982,36 +5013,48 @@ v2.8.3:
             return { roots: roots, idx: map };
         }
         function htmlNode(n, d, par) {
-            const own = n.uid === myUid();
+            const own = n.uid === myUid(), og = ORIG['c' + n.id], showO = !!(og && og.show && og.rows && og.rows.length), tx = showO ? stripR(og.rows[0].txt) : n.txt;
+            let st = '';
+            if (n.tmp) { const bad = n.o && obMasalah(n.o); st = '<span class="kom-ps' + (bad ? ' bad' : '') + '">' + esc(n.o ? obTeks(n.o) : 'mengirim...') + '</span>' + (bad ? '<button type="button" data-a="rt">Coba lagi</button><button type="button" data-a="rx" class="rd">Hapus</button>' : ''); }
+            const ed = n.ed ? (isAdmin() ? '<button type="button" data-a="o" class="kom-ed adm">diedit</button>' : '<span class="kom-ed">diedit</span>') : '';
             let h = '<div class="kom-n' + (n.tmp ? ' tmp' : '') + '" data-id="' + esc(n.id) + '"><div class="kom-nb' + (n.uid === OWNER_ID ? ' own' : '') + '"><div class="kom-nh">' + nm(n.uid, n.nama) + '<small>' + esc(n.uid) + ' \u00b7 ' + tgl(n.ts) + '</small></div>' +
                 (par ? '<div class="kom-to">\u21b3 ' + esc(n.nama) + ' membalas ' + esc(par.nama) + '</div>' : '') +
-                '<div class="kom-nt">' + esc(n.txt) + '</div><div class="kom-na">' +
-                (n.tmp ? (n.ok ? '' : '<span>mengirim...</span>') : '<button type="button" data-a="r">Balas</button>') +
+                '<div class="kom-nt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-na">' + st +
+                (n.tmp ? '' : '<button type="button" data-a="r">Balas</button>') +
+                (own && !n.tmp ? '<button type="button" data-a="e">Edit</button>' : '') + ed +
                 (own && !n.tmp ? '<button type="button" data-a="d" class="rd">Hapus</button>' : '') +
                 (isAdmin() && !n.tmp ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
             if (n.k.length) h += '<div class="kom-ch' + (d >= 3 ? ' flat' : '') + '">' + n.k.map(function(x) { return htmlNode(x, d + 1, n); }).join('') + '</div>';
             return h + '</div>';
         }
         async function komentar(id) {
-            const st = { srv: C.cm[id] || null, pend: [], reply: null };
+            const st = { srv: C.cm[id] || null, reply: null, edit: null, sv: '' };
             const o = sheet('<div id="kcL"></div>', { title: 'Komentar', tall: true, ft: '<div class="kom-rb" id="kcR" hidden></div><div class="kom-snd"><textarea id="kcT" maxlength="480" placeholder="Tulis komentar..." rows="1"></textarea><button type="button" class="kom-go" id="kcS">Kirim</button></div>' });
             const L = o.querySelector('#kcL'), B = o.querySelector('.kom-bd'), T = o.querySelector('#kcT'), R = o.querySelector('#kcR'), S = o.querySelector('#kcS');
             let idx = {}, net = '';
             function semua() {
-                const s = (st.srv || []).slice();
-                st.pend.forEach(function(p) { if (!s.some(function(x) { return x.uid === p.uid && x.txt === p.txt && Math.abs((x.ts || 0) - p.ts) < 600000; })) s.push(p); });
+                const s = (st.srv || []).filter(function(x) { return !isBl(x.uid); });
+                obFor('c', id).forEach(function(p) {
+                    if (s.some(function(x) { return x.cm && x.cm === p.id; })) return;
+                    s.push({ id: 't' + p.id, uid: myUid(), nama: ME ? ME.nama : '', txt: p.x, ts: p.ts, ok: p.st === 's', ob: p });
+                });
                 return s;
             }
             function gambar(bawah) {
-                if (st.srv === null && !st.pend.length) { L.innerHTML = '<p class="s">Memuat...</p>'; return; }
+                if (st.srv === null && !obFor('c', id).length) { L.innerHTML = '<p class="s">Memuat...</p>'; return; }
                 const t = bangun(semua()); idx = t.idx;
                 L.innerHTML = (net ? '<p class="s">' + esc(net) + '</p>' : '') + (t.roots.length ? t.roots.map(function(n) { return htmlNode(n, 0, null); }).join('') : '<p class="s">Belum ada komentar. Jadilah yang pertama.</p>');
                 if (bawah) B.scrollTop = B.scrollHeight;
             }
+            function setEdit(n) {
+                if (n) { if (!st.edit) st.sv = T.value; st.edit = n; st.reply = null; S.textContent = 'Simpan'; R.hidden = false; R.innerHTML = '<span>Mengedit komentar Anda</span><button type="button" aria-label="Batal">&times;</button>'; R.querySelector('button').onclick = function() { setEdit(null); }; T.maxLength = n.p ? 465 : 480; T.value = n.txt; T.focus(); }
+                else if (st.edit) { st.edit = null; S.textContent = 'Kirim'; R.hidden = true; R.innerHTML = ''; T.maxLength = 480; T.value = st.sv || ''; setDraft('c:' + id, T.value); st.sv = ''; }
+            }
             function setReply(n) {
+                if (n && st.edit) setEdit(null);
                 st.reply = n;
                 if (n) { R.hidden = false; R.innerHTML = '<span>Membalas <b>' + esc(n.nama) + '</b></span><button type="button" aria-label="Batal">&times;</button>'; R.querySelector('button').onclick = function() { setReply(null); }; T.maxLength = 465; T.focus(); }
-                else { R.hidden = true; R.innerHTML = ''; T.maxLength = 480; }
+                else if (!st.edit) { R.hidden = true; R.innerHTML = ''; T.maxLength = 480; }
             }
             async function muat() {
                 const r = await api('/api/comments?cid=' + encodeURIComponent(id));
@@ -5025,13 +5068,20 @@ v2.8.3:
                 if (o.parentNode) gambar();
             }
             draft('c:' + id, T); S.addEventListener('mousedown', function(e) { e.preventDefault(); });
+            const ol = function(done) { if (!o.parentNode) { const i = obL.indexOf(ol); if (i >= 0) obL.splice(i, 1); return; } gambar(); if (done) muat(); };
+            obL.push(ol);
             gambar(); muat();
             L.onclick = async function(e) {
                 const b = e.target.closest('button[data-a]'); if (!b) return;
                 const nd = b.closest('.kom-n'); const n = nd && idx[nd.dataset.id]; if (!n) return;
-                if (b.dataset.a === 'r') setReply({ id: n.id, nama: n.nama });
-                else if (b.dataset.a === 'p') dialogPin(n.uid === myUid() ? n.txt : '\u201c' + n.txt + '\u201d \u2014 ' + n.nama);
-                else if (b.dataset.a === 'd') {
+                const a = b.dataset.a;
+                if (a === 'r') setReply({ id: n.id, nama: n.nama });
+                else if (a === 'e') setEdit({ id: n.id, txt: n.txt, p: n.p });
+                else if (a === 'o') { await ambilAsli('c', n.id); if (o.parentNode) gambar(); }
+                else if (a === 'rt') { if (n.o) obRetry(n.o.id); }
+                else if (a === 'rx') { if (n.o) { obHapus(n.o.id); const s = STAT[id]; if (s && s.c > 0) { s.c--; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id); } simpan(); gambar(); } }
+                else if (a === 'p') dialogPin(n.uid === myUid() ? n.txt : '\u201c' + n.txt + '\u201d \u2014 ' + n.nama);
+                else if (a === 'd') {
                     if (!confirm('Hapus komentar ini?')) return;
                     st.srv = (st.srv || []).filter(function(x) { return String(x.id) !== String(n.id); });
                     C.cm[id] = urut(st.srv).slice(-80); const s = STAT[id]; if (s && s.c > 0) { s.c--; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id); } simpan(); gambar();
@@ -5041,45 +5091,118 @@ v2.8.3:
             S.onclick = async function() {
                 const t = T.value.trim(); if (!t) return; T.focus();
                 if (!ME && !(await perluLogin())) { o.tutup(); return; }
+                if (st.edit) {
+                    const ed = st.edit, pre = ed.p ? '\u00abr:' + ed.p + '\u00bb' : '';
+                    S.disabled = true; const r = await api('/api/comment/edit', { id: +ed.id, txt: pre + t }); S.disabled = false;
+                    if (!r.j.ok) return toast(r.s === 0 ? 'Tidak ada sambungan. Coba lagi.' : 'Gagal menyimpan perubahan');
+                    const row = (st.srv || []).find(function(x) { return String(x.id) === String(ed.id); });
+                    if (row) { row.txt = pre + t; row.ed = (+row.ed || 0) + 1; C.cm[id] = urut(st.srv).slice(-80); simpan(); }
+                    delete ORIG['c' + ed.id]; setEdit(null); gambar(); return;
+                }
                 const rp = st.reply, txt = (rp ? '\u00abr:' + rp.id + '\u00bb' : '') + t;
-                const tmp = { id: 't' + Date.now(), uid: myUid(), nama: ME ? ME.nama : '', txt: txt, ts: Date.now(), ok: false };
-                st.pend.push(tmp); T.value = ''; setDraft('c:' + id, ''); setReply(null);
+                obAdd('c', id, txt); T.value = ''; setDraft('c:' + id, ''); setReply(null);
                 const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 }); s.c++; C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id);
                 gambar(true);
-                const r = await api('/api/comment', { cid: id, txt: txt });
-                if (r.s === 401) { st.pend = st.pend.filter(function(x) { return x !== tmp; }); s.c = Math.max(0, s.c - 1); gambarBaris(id); gambar(); o.tutup(); bukaDaftar(); return; }
-                if (r.s === 429 || !r.j.ok) {
-                    st.pend = st.pend.filter(function(x) { return x !== tmp; }); s.c = Math.max(0, s.c - 1); C.st[id] = { l: s.l, c: s.c, m: s.m }; gambarBaris(id);
-                    if (!T.value) { T.value = t; setDraft('c:' + id, t); } if (rp) setReply(rp); gambar();
-                    return toast(r.s === 429 ? 'Tunggu beberapa detik sebelum komentar lagi' : 'Gagal mengirim komentar');
-                }
-                tmp.ok = true; simpan(); await muat();
             };
         }
 
-        /* ---------- pengumuman / pin global (hanya admin) ---------- */
+        /* ---------- v2.8.5: antrean kirim (chat/komentar menunggu sampai terkirim, kunci cm mencegah data ganda di database) ---------- */
+        const obL = []; let obBusy = false, obT = null, obRaf = 0, obDoneFlag = false;
+        function stripR(t) { return String(t == null ? '' : t).replace(RX_R, ''); }
+        function obFor(k, t) { return C.ob.filter(function(x) { return x.k === k && x.t === t; }); }
+        function obNotify(done) {
+            if (done) obDoneFlag = true;
+            if (obRaf) return;
+            obRaf = requestAnimationFrame(function() { obRaf = 0; const d = obDoneFlag; obDoneFlag = false; obL.slice().forEach(function(f) { try { f(d); } catch (e) {} }); });
+        }
+        function obAdd(k, t, x) {
+            const o = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), k: k, t: t, x: x, ts: Date.now(), n: 0, st: 'w', nx: 0 };
+            C.ob.push(o); if (C.ob.length > 60) C.ob.shift();
+            simpan(); obNotify(); obPump(); return o;
+        }
+        function obMasalah(o) { return o.st === 'f' || (o.st === 'w' && Date.now() - o.ts > 90000); }
+        function obTeks(o) {
+            if (o.st === 's') return 'terkirim';
+            if (o.st === 'f') return o.e === 'blocked' ? 'tidak bisa dikirim (diblokir)' : o.e === 'banned' ? 'akun dibatasi admin' : o.e === 'login' ? 'sesi berakhir, masuk ulang' : 'gagal terkirim';
+            if (o.n === 0 && Date.now() - o.ts < 8000) return 'mengirim...';
+            return Date.now() - o.ts > 90000 ? 'belum terkirim, masih mencoba...' : 'menunggu sambungan...';
+        }
+        function obRetry(id) { const o = C.ob.find(function(x) { return x.id === id; }); if (!o) return; o.st = 'w'; o.nx = 0; o.n = 0; o.warn = 0; o.e = ''; o.ts = Date.now(); simpan(); obNotify(); obPump(); }
+        function obHapus(id) { C.ob = C.ob.filter(function(x) { return x.id !== id; }); simpan(); obNotify(); }
+        async function obPump() {
+            clearTimeout(obT);
+            if (obBusy) return; obBusy = true;
+            try {
+                C.ob = C.ob.filter(function(x) { return x.st !== 's' || Date.now() - (x.t2 || 0) < 10000; });
+                for (;;) {
+                    const o = C.ob.find(function(x) { return x.st === 'w' && x.nx <= Date.now(); });
+                    if (!o) break;
+                    if (!TK) { o.st = 'f'; o.e = 'login'; continue; }
+                    const r = await api(o.k === 'c' ? '/api/comment' : '/api/chat', o.k === 'c' ? { cid: o.t, txt: o.x, cm: o.id } : { room: o.t, txt: o.x, cm: o.id });
+                    if (r.j && r.j.ok) { o.st = 's'; o.t2 = Date.now(); simpan(); obNotify(true); continue; }
+                    if (r.s === 429) o.nx = Date.now() + 2600;
+                    else if (r.s === 0 || r.s >= 500) { o.n++; o.nx = Date.now() + Math.min(30000, 1500 * Math.pow(2, Math.min(o.n, 5))); }
+                    else { o.st = 'f'; o.e = r.s === 401 ? 'login' : ((r.j && r.j.e) || 'x'); toast(o.e === 'blocked' ? 'Tidak bisa mengirim: pengguna ini memblokir Anda' : o.e === 'banned' ? 'Akun Anda dibatasi admin' : o.e === 'login' ? 'Sesi berakhir. Pulihkan ID Anda, lalu ketuk Coba lagi' : 'Pesan gagal terkirim. Ketuk "Coba lagi"'); }
+                    if (o.st === 'w' && !o.warn && Date.now() - o.ts > 90000) { o.warn = 1; toast('Pesan belum terkirim. Periksa sambungan, kami terus mencoba otomatis.'); }
+                    simpan(); obNotify();
+                    if (o.st === 'w') break;
+                }
+            } finally { obBusy = false; }
+            const w = C.ob.filter(function(x) { return x.st === 'w'; });
+            if (w.length) { const d = Math.max(700, Math.min.apply(null, w.map(function(x) { return x.nx; })) - Date.now()); obT = setTimeout(obPump, d); }
+        }
+        function obBangun() { C.ob.forEach(function(o) { if (o.st === 'w') o.nx = 0; }); obPump(); }
+        window.addEventListener('online', obBangun);
+        document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible' && C.ob.some(function(o) { return o.st === 'w'; })) obBangun(); });
+        setTimeout(function() { if (C.ob.some(function(o) { return o.st === 'w'; })) obBangun(); }, 2500);
+
+        /* ---------- v2.8.5: teks asli sebelum diedit (khusus owner/admin; ketuk "diedit" untuk bolak-balik) ---------- */
+        const ORIG = {};
+        async function ambilAsli(k, id) {
+            const key = k + id; let g = ORIG[key];
+            if (g && g.rows) { g.show = !g.show; return g; }
+            const r = await api('/api/orig?k=' + k + '&id=' + encodeURIComponent(id));
+            if (r.s !== 200 || !Array.isArray(r.j.rows) || !r.j.rows.length) { toast('Teks asli tidak tersedia'); return null; }
+            g = ORIG[key] = { rows: r.j.rows, show: true }; return g;
+        }
+
+        /* ---------- v2.8.5: pengumuman / peringatan global (banyak, dicabut dengan centang, bisa diedit; hanya admin) ---------- */
         const pinCb = [];
+        const RX_P2 = /^\u00abpin:([iwx])(\+?)\u00bb/;
         async function ambilPin() {
             const r = await api('/api/comments?cid=' + encodeURIComponent(PIN_CID));
             if (r.s !== 200 || !Array.isArray(r.j.rows)) return false;
-            let best = null;
-            r.j.rows.forEach(function(c) {
-                if (ADMIN_IDS.indexOf(c.uid) < 0) return;                  /* uid berasal dari server, tidak bisa dipalsukan */
-                if (!RX_P.test(String(c.txt || ''))) return;
-                if (!best || Number(c.id) > Number(best.id)) best = c;
+            const rows = r.j.rows.filter(function(c) { return ADMIN_IDS.indexOf(c.uid) >= 0 && RX_P2.test(String(c.txt || '')); }).sort(function(a, b) { return Number(a.id) - Number(b.id); });
+            let lg = null; const nw = [], lgIds = [];
+            rows.forEach(function(c) {
+                const m = RX_P2.exec(String(c.txt)), body = String(c.txt).slice(m[0].length), it = { id: c.id, ty: m[1], txt: body, nama: c.nama || c.uid, ts: c.ts, uid: c.uid, ed: +c.ed || 0 };
+                if (m[2]) { nw.push(it); return; }
+                lgIds.push(c.id);
+                lg = m[1] === 'x' ? null : it;                      /* format lama: yang terbaru menggantikan sebelumnya, 'x' mencabut */
             });
-            if (!best) C.pin = null;
-            else { const m = RX_P.exec(best.txt); C.pin = m[1] === 'x' ? null : { ty: m[1], txt: String(best.txt).slice(m[0].length), nama: best.nama || best.uid, ts: best.ts, id: best.id, uid: best.uid }; }
+            if (lg) lg.ids = lgIds;
+            C.pins = (lg ? [lg] : []).concat(nw).sort(function(a, b) { return Number(b.id) - Number(a.id); }).slice(0, 8);
             simpan(); pinCb.forEach(function(f) { try { f(); } catch (e) {} }); return true;
         }
         async function setPin(ty, txt) {
             if (!isAdmin()) return toast('Hanya admin yang bisa menyematkan');
-            const r = await api('/api/comment', { cid: PIN_CID, txt: '\u00abpin:' + ty + '\u00bb' + txt });
+            const r = await api('/api/comment', { cid: PIN_CID, txt: '\u00abpin:' + ty + '+\u00bb' + txt });
             if (r.s === 429) { toast('Tunggu beberapa detik, lalu coba lagi'); return false; }
             if (!r.j.ok) { toast('Gagal menyimpan pengumuman'); return false; }
-            C.pin = ty === 'x' ? null : { ty: ty, txt: txt, nama: ME ? ME.nama : '', uid: myUid(), ts: Date.now() };
-            pinCb.forEach(function(f) { try { f(); } catch (e) {} });
-            toast(ty === 'x' ? 'Pengumuman dicabut' : 'Pengumuman disematkan'); ambilPin(); return true;
+            toast('Pengumuman disematkan'); await ambilPin(); return true;
+        }
+        async function cabutPin(items) {
+            if (!isAdmin() || !items.length) return false;
+            let ids = []; items.forEach(function(p) { ids = ids.concat(p.ids || [p.id]); });
+            const r = await api('/api/pin/del', { ids: ids });
+            if (!r.j.ok) { toast('Gagal mencabut pengumuman'); return false; }
+            toast(items.length + ' pengumuman dicabut'); await ambilPin(); return true;
+        }
+        async function editPin(it, ty, txt) {
+            const r = await api('/api/comment/edit', { id: +it.id, txt: '\u00abpin:' + ty + '+\u00bb' + txt });
+            if (!r.j.ok) { toast('Gagal menyimpan perubahan'); return false; }
+            if (it.ids) { const oth = it.ids.filter(function(x) { return String(x) !== String(it.id); }); if (oth.length) await api('/api/pin/del', { ids: oth }); }
+            toast('Pengumuman diperbarui'); await ambilPin(); return true;
         }
         function dialogPin(isi) {
             if (!isAdmin()) return;
@@ -5090,6 +5213,103 @@ v2.8.3:
                 if (await setPin(o.querySelector('#dpT').value, v)) o.tutup();
             };
         }
+        function dialogEditPin(it) {
+            if (!isAdmin()) return;
+            const o = sheet('<label>Jenis</label><select id="epT"><option value="i">Pengumuman</option><option value="w">Peringatan</option></select><label>Isi</label><textarea id="epX" maxlength="440"></textarea><button type="button" class="kom-go" id="epS">Simpan perubahan</button>', { title: 'Edit Pengumuman' });
+            o.querySelector('#epT').value = it.ty; o.querySelector('#epX').value = it.txt;
+            o.querySelector('#epS').onclick = async function() {
+                const v = o.querySelector('#epX').value.trim(); if (!v) return toast('Isi masih kosong');
+                this.disabled = true; const ok = await editPin(it, o.querySelector('#epT').value, v); this.disabled = false; if (ok) o.tutup();
+            };
+        }
+
+        /* ---------- v2.8.5: ketuk nama / lencana -> profil singkat, pertemanan, blokir, laporan ---------- */
+        function isBl(uid) { return C.bl.indexOf(uid) >= 0; }
+        async function relMuat() {
+            if (!TK) return;
+            const r = await api('/api/relations');
+            if (r.s === 200 && r.j) { C.bl = Array.isArray(r.j.bl) ? r.j.bl : []; C.rq = Array.isArray(r.j.inc) ? r.j.inc : []; simpan(); }
+        }
+        function tutupSemua() { document.querySelectorAll('.kom-ov').forEach(function(x) { if (x.tutup) x.tutup(); }); }
+        function bukaBadge(kind, n) {
+            const own = kind === 'own';
+            sheet('<div style="margin:2px 0 10px">' + (own ? '<span class="kom-bg own">' + SVG_CROWN + 'OWNER</span>' : '<span class="kom-bg adm">' + SVG_SHIELD + 'ADMIN ' + esc(n || '') + '</span>') + '</div>' +
+                (own ?
+                    '<p class="s" style="font-size:13px;color:#ddd"><b>OWNER</b> adalah <b>pemilik, pembuat, dan pembangun (builder)</b> situs Arsip Dakwah Manhaj Salaf ini, sekaligus orang yang <b>bertanggung jawab penuh</b> atas seluruh isi, sistem, data, dan keamanan komunitas.</p>' +
+                    '<p class="s" style="font-size:13px;color:#ddd">Owner memegang wewenang tertinggi: menyematkan dan mencabut pengumuman serta peringatan, mengatur dan menjaga ketertiban komentar dan chat, menindaklanjuti laporan, memblokir (banned) akun yang membuat masalah, serta mengurus langganan Maker Pro.</p>' +
+                    '<p class="s">Hanya satu akun yang memiliki lencana OWNER. Waspadai akun yang mengaku sebagai owner tetapi tidak memiliki lencana ini.</p>' :
+                    '<p class="s" style="font-size:13px;color:#ddd"><b>ADMIN</b> adalah pengurus komunitas yang <b>ditunjuk dan dipercaya oleh owner</b> untuk membantu menjaga ketertiban dan kenyamanan bersama.</p>' +
+                    '<p class="s" style="font-size:13px;color:#ddd">Tugas admin: menyematkan pengumuman dan peringatan, membantu menjaga adab di komentar dan chat, menerima serta menindaklanjuti laporan pengguna, dan membantu pengguna yang mengalami kendala. Admin bekerja di bawah arahan owner.</p>' +
+                    '<p class="s">Angka pada lencana (ADMIN 1, 2, 3, ...) hanya menunjukkan urutan penunjukan, bukan tingkatan jabatan.</p>'),
+                { title: own ? 'Tentang OWNER' : 'Tentang ADMIN', luar: true });
+        }
+        function bukaLapor(uid, nama, ctx) {
+            const o = sheet('<p class="s">Laporan dikirim langsung ke admin. Nama dan ID Komunitas terlapor terisi otomatis.</p><label>Nama terlapor</label><input readonly value="' + esc(nama) + '"><label>ID Komunitas terlapor</label><input readonly value="' + esc(uid) + '">' + (ctx ? '<label>Pesan yang dilaporkan</label><input readonly value="' + esc(ctx) + '">' : '') + '<label>Alasan melapor</label><textarea id="rpX" maxlength="500" placeholder="Jelaskan alasan Anda melapor (minimal 8 huruf)..."></textarea><button type="button" class="kom-go" id="rpS">Kirim Laporan</button>', { title: 'Laporkan Pengguna' });
+            o.querySelector('#rpS').onclick = async function() {
+                const w = o.querySelector('#rpX').value.trim(); if (w.length < 8) return toast('Tulis alasan melapor (minimal 8 huruf)');
+                this.disabled = true; const r = await api('/api/report', { uid: uid, why: w, ctx: ctx || '' }); this.disabled = false;
+                if (r.s === 429) return toast('Tunggu sebentar sebelum melapor lagi');
+                if (!r.j.ok) return toast('Laporan gagal terkirim. Coba lagi.');
+                o.tutup(); toast('Laporan terkirim ke admin. Terima kasih.');
+            };
+        }
+        async function bukaUser(uid, nama, ctx) {
+            if (!uid) return;
+            if (uid === myUid()) return bukaProfil();
+            if (!ME && !(await perluLogin())) return;
+            nama = nama || uid;
+            const ini = (String(nama).replace(/^ARS-/i, '').charAt(0) || '?').toUpperCase();
+            const o = sheet('<div class="kom-ub"><div class="kom-av">' + esc(ini) + '</div><div><div class="kom-tn">' + nm(uid, nama, true) + '</div><div class="kom-tu">' + esc(uid) + '</div></div></div><div class="kom-ust" id="uST"><span class="kom-pill">Memuat status...</span></div><div class="kom-acts" id="uAC"></div><p class="kom-note">Batasi: chat pribadi dari dia tidak muncul di daftar chat Anda. Blokir: dia tidak bisa mengirim chat pribadi dan komentar/chatnya disembunyikan dari tampilan Anda.</p>', { title: 'Profil Pengguna', luar: true });
+            const ST = o.querySelector('#uST'), AC = o.querySelector('#uAC'); let rel = null;
+            function gambar() {
+                if (!rel) return;
+                const pl = [[rel.st === 'friend' ? 'Berteman' : rel.st === 'out' ? 'Permintaan pertemanan terkirim' : rel.st === 'in' ? 'Meminta berteman dengan Anda' : 'Belum berteman', rel.st === 'friend' ? '' : 'x']];
+                if (rel.bl) pl.push(['Diblokir oleh Anda', 'bad']); if (rel.rs) pl.push(['Dibatasi', 'bad']); if (rel.banned) pl.push(['Akun dibanned', 'bad']);
+                ST.innerHTML = pl.map(function(x) { return '<span class="kom-pill' + (x[1] === 'bad' ? ' bad' : '') + '">' + esc(x[0]) + '</span>'; }).join('');
+                const A = [['chat', 'Chat pribadi']];
+                if (!rel.bl) {
+                    if (rel.st === 'friend') A.push(['rm', 'Unfriend (hapus dari teman)', 'dg']);
+                    else if (rel.st === 'out') A.push(['cc', 'Batalkan permintaan pertemanan']);
+                    else if (rel.st === 'in') { A.push(['ac', 'Terima pertemanan']); A.push(['dc', 'Tolak permintaan']); }
+                    else A.push(['ad', 'Tambah teman']);
+                }
+                A.push([rel.rs ? 'ur' : 'rs', rel.rs ? 'Lepas batasan' : 'Batasi']);
+                A.push([rel.bl ? 'ub' : 'bl', rel.bl ? 'Buka blokir' : 'Blokir', rel.bl ? '' : 'dg']);
+                A.push(['rp', 'Laporkan', 'dg']);
+                if (isAdmin() && uid !== OWNER_ID) A.push([rel.banned ? 'ubn' : 'bn', rel.banned ? 'Buka banned pengguna (admin)' : 'Banned pengguna (admin)', 'dg']);
+                AC.innerHTML = A.map(function(a) { return '<button type="button" data-k="' + a[0] + '"' + (a[2] ? ' class="' + a[2] + '"' : '') + '>' + esc(a[1]) + '</button>'; }).join('');
+            }
+            async function muat() {
+                const r = await api('/api/rel?uid=' + encodeURIComponent(uid));
+                if (!o.parentNode) return;
+                if (r.s === 200 && r.j && r.j.st) rel = r.j;
+                else if (!rel) { ST.innerHTML = '<span class="kom-pill bad">Gagal memuat status. Periksa sambungan.</span>'; rel = { st: 'none', bl: isBl(uid) ? 1 : 0, rs: 0, banned: 0 }; }
+                gambar();
+            }
+            const MAP = { ad: ['add', 'Permintaan pertemanan terkirim'], cc: ['cancel', 'Permintaan dibatalkan'], ac: ['accept', 'Sekarang berteman'], dc: ['decline', 'Permintaan ditolak'], rm: ['remove', 'Dihapus dari teman'], bl: ['block', 'Pengguna diblokir'], ub: ['unblock', 'Blokir dibuka'], rs: ['restrict', 'Pengguna dibatasi'], ur: ['unrestrict', 'Batasan dilepas'] };
+            AC.onclick = async function(e) {
+                const b = e.target.closest('button[data-k]'); if (!b || b.disabled) return; const k = b.dataset.k;
+                if (k === 'chat') { tutupSemua(); bukaChat('p', { uid: uid, nama: nama }); return; }
+                if (k === 'rp') { o.tutup(); bukaLapor(uid, nama, ctx); return; }
+                if (k === 'bl' && !confirm('Blokir ' + nama + '?')) return;
+                if (k === 'rm' && !confirm('Hapus ' + nama + ' dari daftar teman?')) return;
+                if (k === 'bn' && !confirm('Banned ' + nama + ' (' + uid + ')? Akunnya tidak bisa dipakai lagi sampai dibuka.')) return;
+                b.disabled = true;
+                const r = (k === 'bn' || k === 'ubn') ? await api('/api/ban', { uid: uid, v: k === 'bn' ? 1 : 0 }) : await api('/api/friend', { act: MAP[k][0], uid: uid });
+                b.disabled = false;
+                if (!r.j.ok) return toast(r.j.e === 'blocked' ? 'Tidak bisa: salah satu pihak memblokir' : 'Gagal, periksa sambungan lalu coba lagi');
+                toast(k === 'bn' ? 'Pengguna dibanned' : k === 'ubn' ? 'Banned dibuka' : MAP[k][1]);
+                await muat(); relMuat();
+            };
+            muat();
+        }
+        document.addEventListener('click', function(e) {
+            const t = e.target.closest ? e.target.closest('.kom-ov .kom-nl, .kom-ov .kom-bg') : null; if (!t || t.closest('.kom-th')) return;
+            e.preventDefault();
+            if (t.classList.contains('kom-bg')) { bukaBadge(t.dataset.bg, t.dataset.n); return; }
+            let ctx = ''; const bx = t.closest('.kom-nb,.kom-m'), tx = bx && bx.querySelector('.kom-nt,.kom-mt'); if (tx) ctx = tx.textContent.slice(0, 200);
+            bukaUser(t.dataset.u, t.dataset.nm, ctx);
+        });
 
         /* ---------- masukan ---------- */
         function bukaMasukan() {
@@ -5121,44 +5341,81 @@ v2.8.3:
         }
 
         /* ---------- chat ---------- */
-        async function bukaChat(tab) {
+        async function bukaChat(tab, target) {
             if (!ME && !(await perluLogin())) return;
-            const o = sheet('', { title: 'Chat', tall: true, pre: '<div class="kom-tabs"><button type="button" data-t="g">Global</button><button type="button" data-t="p">Pribadi</button></div><div id="chPin"><div id="chPb"></div><div id="chAdm"></div></div>' });
+            const o = sheet('', { title: 'Chat', tall: true, pre: '<div class="kom-tabs"><button type="button" data-t="g">Global</button><button type="button" data-t="p">Pribadi</button><button type="button" data-t="r">Grup</button></div><div id="chPin"><div id="chPb"></div><div id="chAdm"></div></div>' });
             const PRE = o.querySelector('.kom-pre'), B = o.querySelector('.kom-bd'), F = o.querySelector('.kom-ft'), PN = PRE.querySelector('#chPin'), PB = PRE.querySelector('#chPb'), PA = PRE.querySelector('#chAdm');
-            let room = '', last = 0, tm = null, flight = false, again = false, nPoll = 0, R = [], byId = {}, seen = {}, reply = null, T = null, pinSig = null;
+            let room = '', last = 0, tm = null, flight = false, again = false, nPoll = 0, R = [], byId = {}, seen = {}, reply = null, editing = null, svDraft = '', T = null, pinSig = null, ET = -1, pilihPin = {}, adminSiap = false;
             const hidup = function() { return document.body.contains(o); };
             function snip(c) { const t = String(c.txt || '').replace(RX_R, ''); return t.length > 70 ? t.slice(0, 70) + '...' : t; }
             function namaSaya(uid) { return '<b' + (uid === OWNER_ID ? ' class="kom-on"' : '') + '>Anda</b>' + badge(uid); }
             function pesan(c) {
-                const me = c.uid === myUid(), m = RX_R.exec(String(c.txt || '')), tx = m ? String(c.txt).slice(m[0].length) : String(c.txt || '');
+                const me = c.uid === myUid(), m = RX_R.exec(String(c.txt || '')), tx0 = m ? String(c.txt).slice(m[0].length) : String(c.txt || ''), og = ORIG['m' + c.id], showO = !!(og && og.show && og.rows && og.rows.length), tx = showO ? stripR(og.rows[0].txt) : tx0;
                 let q = '';
                 if (m) { const p = byId[m[1]]; q = '<div class="kom-q"><div class="kom-qt">\u21b3 <b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b> membalas <b>' + esc(p ? (p.uid === myUid() ? 'Anda' : (p.nama || p.uid)) : 'pesan sebelumnya') + '</b></div>' + (p ? '<div class="kom-qb">' + esc(snip(p)) + '</div>' : '') + '</div>'; }
-                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small></div>' + q + '<div class="kom-mt">' + esc(tx) + '</div><div class="kom-ma"><button type="button" data-a="r">Balas</button>' + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+                const ed = (+c.ed || 0) ? (isAdmin() ? '<button type="button" data-a="o" class="kom-ed adm">diedit</button>' : '<span class="kom-ed">diedit</span>') : '';
+                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small></div>' + q + '<div class="kom-mt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-ma"><button type="button" data-a="r">Balas</button>' + (me ? '<button type="button" data-a="e">Edit</button>' : '') + ed + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+            }
+            function pesanOb(x) {
+                const m = RX_R.exec(x.x), tx = m ? x.x.slice(m[0].length) : x.x, bad = obMasalah(x);
+                return '<div class="kom-m me kom-pd' + (bad ? ' bad' : '') + '"><div class="kom-mh">' + namaSaya(myUid()) + '<small>' + esc(obTeks(x)) + '</small></div><div class="kom-mt">' + esc(tx) + '</div>' + (bad ? '<div class="kom-ma"><button type="button" data-a="rt" data-o="' + esc(x.id) + '">Coba lagi</button><button type="button" data-a="rx" data-o="' + esc(x.id) + '" class="rd">Hapus</button></div>' : '') + '</div>';
+            }
+            function rerender(c) { const el = B.querySelector('#chL [data-id="' + c.id + '"]'); if (el) el.outerHTML = pesan(c); }
+            function gambarOb() {
+                const O = B.querySelector('#chO'); if (!O || !room) return;
+                const bawah = B.scrollHeight - B.scrollTop - B.clientHeight < 120;
+                const its = obFor('m', room).filter(function(x) { return !(x.st === 's' && R.some(function(r) { return r.cm === x.id; })); });
+                O.innerHTML = its.map(pesanOb).join('');
+                if (bawah && its.length) B.scrollTop = B.scrollHeight;
             }
             /* banner pengumuman: hanya digambar ulang bila isinya berubah, supaya kolom ketik tidak pernah terganggu */
             function gambarPin(paksa) {
                 PN.style.display = room === 'g' ? '' : 'none';
-                const p = C.pin, sig = p ? p.ty + '|' + p.txt + '|' + (p.uid || '') : '';
+                const ps = C.pins || [], sig = ps.map(function(p) { return p.id + p.ty + p.txt; }).join('~');
                 if (!paksa && sig === pinSig) return; pinSig = sig;
-                PB.innerHTML = p ? '<div class="kom-pin ' + (p.ty === 'w' ? 'w' : 'i') + '"><div class="kom-pt">' + (p.ty === 'w' ? '\u26a0\ufe0f PERINGATAN' : '\ud83d\udce2 PENGUMUMAN') + (p.uid ? badge(p.uid) : '') + '</div><div class="kom-pb">' + esc(p.txt) + '</div></div>' : '';
+                PB.innerHTML = ps.map(function(p) { return '<div class="kom-pin ' + (p.ty === 'w' ? 'w' : 'i') + '"><div class="kom-pt">' + (p.ty === 'w' ? '\u26a0\ufe0f PERINGATAN' : '\ud83d\udce2 PENGUMUMAN') + (p.uid ? badge(p.uid) : '') + '</div><div class="kom-pb">' + esc(p.txt) + '</div></div>'; }).join('');
+                if (adminSiap) gambarKelola();
             }
+            function gambarKelola() {
+                const L = PA.querySelector('#adL'); if (!L) return;
+                const ps = C.pins || [];
+                Object.keys(pilihPin).forEach(function(k) { if (!ps.some(function(p) { return String(p.id) === k; })) delete pilihPin[k]; });
+                L.innerHTML = ps.length ? ps.map(function(p) { return '<div class="kom-pk" data-id="' + esc(p.id) + '"><label class="kom-ckl"><input type="checkbox"' + (pilihPin[p.id] ? ' checked' : '') + '><span>' + (p.ty === 'w' ? 'Peringatan' : 'Pengumuman') + ': ' + esc(p.txt.length > 70 ? p.txt.slice(0, 70) + '...' : p.txt) + '</span></label><button type="button" data-e="1">Edit</button></div>'; }).join('') : '<p class="s">Tidak ada pengumuman yang sedang tampil.</p>';
+                hitungPilih();
+            }
+            function hitungPilih() { const b = PA.querySelector('#adC'); if (b) b.textContent = 'Cabut terpilih (' + Object.keys(pilihPin).length + ')'; }
             function bangunAdmin() {
                 if (!isAdmin()) return;
-                PA.innerHTML = '<button type="button" class="kom-ln" id="chAd" style="margin:2px 0 6px">Kelola pengumuman</button><div class="kom-adm" id="chAf" hidden><select id="adT"><option value="i">Pengumuman</option><option value="w">Peringatan</option></select><textarea id="adX" maxlength="440" placeholder="Tulis pengumuman untuk semua pengguna..."></textarea><div class="kom-snd"><button type="button" class="kom-go" id="adS">Sematkan</button><button type="button" class="kom-go off" id="adC">Cabut pin</button></div></div>';
+                PA.innerHTML = '<button type="button" class="kom-ln" id="chAd" style="margin:2px 0 6px">Kelola pengumuman</button><div class="kom-adm" id="chAf" hidden><select id="adT"><option value="i">Pengumuman</option><option value="w">Peringatan</option></select><textarea id="adX" maxlength="440" placeholder="Tulis pengumuman untuk semua pengguna..."></textarea><div class="kom-snd"><button type="button" class="kom-go" id="adS">Sematkan baru</button></div><div class="kom-sec">Sedang tampil (centang untuk dicabut)</div><div id="adL"></div><div class="kom-snd" style="margin-top:6px"><button type="button" class="kom-go off" id="adA">Pilih semua</button><button type="button" class="kom-go off" id="adC">Cabut terpilih (0)</button></div></div>';
+                adminSiap = true;
                 const f = PA.querySelector('#chAf'), X = PA.querySelector('#adX');
                 draft('adm', X);
                 if (X.value) f.hidden = false;
-                PA.querySelector('#chAd').onclick = function() { f.hidden = !f.hidden; if (!f.hidden) X.focus(); };
+                PA.querySelector('#chAd').onclick = function() { f.hidden = !f.hidden; if (!f.hidden) { gambarKelola(); X.focus(); } };
                 PA.querySelectorAll('button').forEach(function(b) { b.addEventListener('mousedown', function(e) { e.preventDefault(); }); });
                 PA.querySelector('#adS').onclick = async function() { const v = X.value.trim(); if (!v) return toast('Isi pengumuman dulu'); if (await setPin(PA.querySelector('#adT').value, v)) { X.value = ''; setDraft('adm', ''); } };
-                PA.querySelector('#adC').onclick = function() { if (confirm('Cabut pengumuman yang sedang tampil?')) setPin('x', '-'); };
+                PA.querySelector('#adL').onchange = function(e) { const row = e.target.closest('.kom-pk'); if (!row || e.target.type !== 'checkbox') return; if (e.target.checked) pilihPin[row.dataset.id] = 1; else delete pilihPin[row.dataset.id]; hitungPilih(); };
+                PA.querySelector('#adL').onclick = function(e) { const b = e.target.closest('button[data-e]'); if (!b) return; const row = b.closest('.kom-pk'), it = (C.pins || []).filter(function(p) { return String(p.id) === row.dataset.id; })[0]; if (it) dialogEditPin(it); };
+                PA.querySelector('#adA').onclick = function() { const ps = C.pins || []; const semua = ps.length && Object.keys(pilihPin).length === ps.length; pilihPin = {}; if (!semua) ps.forEach(function(p) { pilihPin[p.id] = 1; }); gambarKelola(); };
+                PA.querySelector('#adC').onclick = async function() {
+                    const its = (C.pins || []).filter(function(p) { return pilihPin[p.id]; });
+                    if (!its.length) return toast('Centang dulu pengumuman yang ingin dicabut');
+                    if (!confirm('Cabut ' + its.length + ' pengumuman yang dicentang?')) return;
+                    if (await cabutPin(its)) pilihPin = {};
+                };
             }
             pinCb.push(function() { if (hidup() && room === 'g') gambarPin(); });
             function setReply(c) {
+                if (c && editing) setEdit(null);
                 reply = c ? { id: c.id, nama: c.uid === myUid() ? 'Anda' : (c.nama || c.uid) } : null;
                 const r = F.querySelector('#chR'); if (!r) return;
                 if (reply) { r.hidden = false; r.innerHTML = '<span>Membalas <b>' + esc(reply.nama) + '</b>: ' + esc(snip(c)) + '</span><button type="button" aria-label="Batal">&times;</button>'; r.querySelector('button').onclick = function() { setReply(null); }; T.maxLength = 285; T.focus(); }
-                else { r.hidden = true; r.innerHTML = ''; if (T) T.maxLength = 300; }
+                else if (!editing) { r.hidden = true; r.innerHTML = ''; if (T) T.maxLength = 300; }
+            }
+            function setEdit(c) {
+                const S = F.querySelector('#chS'), r = F.querySelector('#chR'); if (!r || !S) return;
+                if (c) { if (!editing) svDraft = T.value; editing = c; reply = null; const m = RX_R.exec(String(c.txt || '')); r.hidden = false; r.innerHTML = '<span>Mengedit pesan Anda</span><button type="button" aria-label="Batal">&times;</button>'; r.querySelector('button').onclick = function() { setEdit(null); }; S.textContent = 'Simpan'; T.maxLength = m ? 285 : 300; T.value = m ? String(c.txt).slice(m[0].length) : String(c.txt || ''); T.focus(); }
+                else if (editing) { editing = null; r.hidden = true; r.innerHTML = ''; S.textContent = 'Kirim'; T.maxLength = 300; T.value = svDraft || ''; setDraft('ch:' + room, T.value); svDraft = ''; }
             }
             async function poll(awal) {
                 clearTimeout(tm); if (!hidup() || !room) return;
@@ -5166,85 +5423,133 @@ v2.8.3:
                 const rm = room;
                 if (document.visibilityState === 'visible') {
                     flight = true;
-                    let r; try { r = await api('/api/chat?room=' + encodeURIComponent(rm) + '&after=' + last); } finally { flight = false; }
+                    let r; try { r = await api('/api/chat?room=' + encodeURIComponent(rm) + '&after=' + (awal ? 0 : last) + '&eb=' + ET); } finally { flight = false; }
                     if (rm !== room || !hidup()) return;
                     const L = B.querySelector('#chL'), rows = (r.j && r.j.rows) || [];
-                    if (L && r.s === 200 && rows.length) {
-                        const baru = []; rows.forEach(function(c) { if (seen[c.id]) return; seen[c.id] = 1; byId[c.id] = c; baru.push(c); R.push(c); if (Number(c.id) > last) last = Number(c.id); });
+                    if (L && r.s === 200) {
+                        const baru = [], chg = [];
+                        rows.forEach(function(c) {
+                            if (Number(c.id) > last) last = Number(c.id);
+                            const old = byId[c.id];
+                            if (seen[c.id]) { if (old && (old.txt !== c.txt || (+old.ed || 0) !== (+c.ed || 0))) { old.txt = c.txt; old.ed = c.ed; delete ORIG['m' + old.id]; chg.push(old); } return; }
+                            seen[c.id] = 1; byId[c.id] = c;
+                            if (isBl(c.uid)) return;                       /* pengguna yang Anda blokir tidak ditampilkan */
+                            baru.push(c); R.push(c);
+                        });
+                        if (Array.isArray(r.j.ed)) r.j.ed.forEach(function(x) { const old = byId[x.id]; if (old && (old.txt !== x.txt || (+old.ed || 0) !== (+x.ed || 0))) { old.txt = x.txt; old.ed = x.ed; delete ORIG['m' + old.id]; chg.push(old); } });
+                        if (typeof r.j.et === 'number') ET = r.j.et;
+                        chg.forEach(rerender);
                         if (baru.length) {
                             const bawah = awal || B.scrollHeight - B.scrollTop - B.clientHeight < 90;
-                            if (baru.some(function(c) { return c.uid === myUid(); })) L.querySelectorAll('[data-p]').forEach(function(x) { x.remove(); });
-                            L.insertAdjacentHTML('beforeend', baru.map(pesan).join('')); if (bawah) B.scrollTop = B.scrollHeight;
+                            const emp = L.querySelector(':scope > p.s'); if (emp) emp.remove();
+                            L.insertAdjacentHTML('beforeend', baru.map(pesan).join(''));
+                            while (L.childElementCount > 240) L.firstElementChild.remove();
+                            gambarOb(); if (bawah) B.scrollTop = B.scrollHeight;
                             delete C.ch[rm]; C.ch[rm] = R.slice(-80); simpan();
-                        }
+                        } else if (chg.length) { C.ch[rm] = R.slice(-80); simpan(); }
+                        else if (awal && !R.length) { L.innerHTML = '<p class="s">Belum ada pesan. Mulailah percakapan.</p>'; }
                         if (rows.length >= 20) { tm = setTimeout(poll, 300); return; }
-                    } else if (L && r.s === 200 && awal && !R.length) { L.innerHTML = '<p class="s">Belum ada pesan. Mulailah percakapan.</p>'; }
+                    }
                     if (rm === 'g' && (++nPoll % 6 === 1)) ambilPin();
                 }
                 if (again) { again = false; tm = setTimeout(poll, 150); return; }
                 tm = setTimeout(poll, 5000);
             }
             function tab_(t) { o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.classList.toggle('on', b.dataset.t === t); }); }
-            function ruang(rm, judul) {
-                room = rm; last = 0; R = []; byId = {}; seen = {}; reply = null; nPoll = 0; clearTimeout(tm);
-                if (judul) tambahTeman(rm, judul);
-                const cache = (C.ch[rm] || []).filter(function(c) { return c && c.id != null; });
+            const ol = function(done) { if (!hidup()) { const i = obL.indexOf(ol); if (i >= 0) obL.splice(i, 1); return; } if (room) { gambarOb(); if (done) poll(); } };
+            obL.push(ol);
+            function ruang(rm, judul, isG) {
+                room = rm; last = 0; R = []; byId = {}; seen = {}; reply = null; editing = null; svDraft = ''; nPoll = 0; ET = -1; clearTimeout(tm);
+                if (judul && !isG) tambahTeman(rm, judul);
+                const cache = (C.ch[rm] || []).filter(function(c) { return c && c.id != null && !isBl(c.uid); });
                 cache.forEach(function(c) { seen[c.id] = 1; byId[c.id] = c; R.push(c); if (Number(c.id) > last) last = Number(c.id); });
-                B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk" style="margin:0 6px 0 0">&larr; Daftar chat</button> ' + nm(rm, judul) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') + '<div id="chL">' + cache.map(pesan).join('') + '</div>';
+                B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk" style="margin:0 6px 0 0">&larr; ' + (isG ? 'Daftar grup' : 'Daftar chat') + '</button> ' + (isG ? '<b style="color:#D4AF37">' + esc(judul) + '</b> <button type="button" class="kom-ln" id="chMb" style="margin:0 0 0 6px">Anggota</button>' : nm(rm, judul)) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') + '<div id="chL">' + cache.map(pesan).join('') + '</div><div id="chO"></div>';
                 F.innerHTML = '<div class="kom-rb" id="chR" hidden></div><div class="kom-snd"><input id="chT" maxlength="300" placeholder="Tulis pesan" autocomplete="off" enterkeyhint="send"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
                 T = F.querySelector('#chT'); draft('ch:' + rm, T);
-                gambarPin(true);
+                gambarPin(true); gambarOb();
                 B.scrollTop = B.scrollHeight;
                 async function kirim() {
                     const v = T.value.trim(); if (!v) return;
+                    if (editing) {
+                        const c = editing, m = RX_R.exec(String(c.txt || '')), pre = m ? m[0] : '';
+                        const x = await api('/api/chat/edit', { id: +c.id, txt: pre + v });
+                        if (!x.j.ok) return toast(x.s === 0 ? 'Tidak ada sambungan. Coba lagi.' : 'Gagal menyimpan perubahan');
+                        c.txt = pre + v; c.ed = (+c.ed || 0) + 1; delete ORIG['m' + c.id]; setEdit(null); rerender(c); C.ch[room] = R.slice(-80); simpan(); return;
+                    }
                     const rp = reply, txt = (rp ? '\u00abr:' + rp.id + '\u00bb' : '') + v;
                     T.value = ''; setDraft('ch:' + rm, ''); setReply(null); T.focus();     /* keyboard tetap terbuka */
-                    const L = B.querySelector('#chL');
-                    L.insertAdjacentHTML('beforeend', '<div class="kom-m me" data-p="1"><div class="kom-mh"><b>Anda</b><small>mengirim...</small></div><div class="kom-mt">' + esc(v) + '</div></div>'); B.scrollTop = B.scrollHeight;
-                    const el = L.lastElementChild;
-                    const x = await api('/api/chat', { room: rm, txt: txt });
-                    if (x.s === 429 || !x.j.ok) { if (el) el.remove(); if (!T.value) { T.value = v; setDraft('ch:' + rm, v); } return toast(x.s === 429 ? 'Pelan-pelan, tunggu sebentar' : 'Pesan gagal terkirim'); }
-                    poll();
+                    obAdd('m', rm, txt); gambarOb();
+                    B.scrollTop = B.scrollHeight;
                 }
                 const S = F.querySelector('#chS'); S.addEventListener('mousedown', function(e) { e.preventDefault(); });
                 S.onclick = kirim; T.onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); kirim(); } };
-                if (judul) B.querySelector('#chBk').onclick = daftar;
-                B.querySelector('#chL').onclick = function(e) {
+                if (judul) B.querySelector('#chBk').onclick = isG ? daftarGrup : function() { daftar(); };
+                if (isG) B.querySelector('#chMb').onclick = function() { bukaAnggota(rm, judul); };
+                B.querySelector('#chL').onclick = async function(e) {
                     const b = e.target.closest('button[data-a]'); if (!b) return;
                     const nd = b.closest('.kom-m'); const c = nd && byId[nd.dataset.id]; if (!c) return;
-                    if (b.dataset.a === 'r') setReply(c);
-                    else if (b.dataset.a === 'p') { const tx = String(c.txt || '').replace(RX_R, ''); dialogPin(c.uid === myUid() ? tx : '\u201c' + tx + '\u201d \u2014 ' + (c.nama || c.uid)); }
+                    const a = b.dataset.a;
+                    if (a === 'r') setReply(c);
+                    else if (a === 'e') setEdit(c);
+                    else if (a === 'o') { await ambilAsli('m', c.id); if (hidup()) rerender(c); }
+                    else if (a === 'p') { const tx = String(c.txt || '').replace(RX_R, ''); dialogPin(c.uid === myUid() ? tx : '\u201c' + tx + '\u201d \u2014 ' + (c.nama || c.uid)); }
+                };
+                B.querySelector('#chO').onclick = function(e) {
+                    const b = e.target.closest('button[data-o]'); if (!b) return;
+                    if (b.dataset.a === 'rt') obRetry(b.dataset.o); else if (b.dataset.a === 'rx') obHapus(b.dataset.o);
                 };
                 if (rm === 'g') ambilPin();
                 poll(true);
             }
-            /* ---------- daftar chat pribadi: banyak teman, rapi, bisa disematkan ---------- */
-            async function daftar() {
-                room = ''; clearTimeout(tm); F.innerHTML = ''; gambarPin(true);
-                let filter = '';
+            /* ---------- daftar chat pribadi: banyak teman, rapi, bisa disematkan, bisa dicentang untuk membuat grup ---------- */
+            async function daftar(sel) {
+                room = ''; clearTimeout(tm); gambarPin(true); tab_('p');
+                let filter = '', pilih = !!sel; const dp = {};
                 function kumpul() {
                     const map = {};
                     (C.th || []).forEach(function(c) { if (c && c.uid) map[c.uid] = { uid: c.uid, nama: c.nama || c.uid, last: c.last || '', ts: c.ts || 0 }; });
                     Object.keys(C.fr).forEach(function(u) { if (!map[u]) map[u] = { uid: u, nama: C.fr[u].nama || u, last: '', ts: C.fr[u].ts || 0 }; });
-                    const a = Object.keys(map).map(function(u) { return map[u]; });
+                    const a = Object.keys(map).map(function(u) { return map[u]; }).filter(function(c) { return !isBl(c.uid); });
                     a.sort(function(x, y) { return (y.ts || 0) - (x.ts || 0); });
                     return a;
                 }
                 function barisTeman(c) {
                     const pinned = C.pc.indexOf(c.uid) >= 0, ini = (String(c.nama || c.uid).replace(/^ARS-/i, '').charAt(0) || '?').toUpperCase();
-                    const lst = String(c.last || '').replace(RX_R, ''); 
-                    return '<div class="kom-th' + (c.uid === OWNER_ID ? ' own' : '') + '" data-u="' + esc(c.uid) + '" data-n="' + esc(c.nama) + '"><div class="kom-av">' + esc(ini) + '</div><div class="kom-tb"><div class="kom-tn">' + nm(c.uid, c.nama) + '</div><div class="kom-tu">' + esc(c.uid) + (lst ? ' \u00b7 ' + esc(lst.length > 40 ? lst.slice(0, 40) + '...' : lst) : '') + '</div></div><button type="button" class="kom-pn' + (pinned ? ' on' : '') + '" data-p="' + esc(c.uid) + '" aria-label="' + (pinned ? 'Lepas sematan chat' : 'Sematkan chat') + '"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg></button></div>';
+                    const lst = String(c.last || '').replace(RX_R, '');
+                    return '<div class="kom-th' + (c.uid === OWNER_ID ? ' own' : '') + '" data-u="' + esc(c.uid) + '" data-n="' + esc(c.nama) + '">' + (pilih ? '<span class="kom-ck' + (dp[c.uid] ? ' on' : '') + '"></span>' : '') + '<div class="kom-av">' + esc(ini) + '</div><div class="kom-tb"><div class="kom-tn">' + nm(c.uid, c.nama, true) + '</div><div class="kom-tu">' + esc(c.uid) + (lst ? ' \u00b7 ' + esc(lst.length > 40 ? lst.slice(0, 40) + '...' : lst) : '') + '</div></div>' + (pilih ? '' : '<button type="button" class="kom-pn' + (pinned ? ' on' : '') + '" data-p="' + esc(c.uid) + '" aria-label="' + (pinned ? 'Lepas sematan chat' : 'Sematkan chat') + '"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg></button>') + '</div>';
+                }
+                function dipilih() { return Object.keys(dp).filter(function(u) { return dp[u]; }); }
+                function ftr() {
+                    F.innerHTML = pilih ? '<div class="kom-snd"><input id="gN" maxlength="30" placeholder="Nama grup" autocomplete="off"><button type="button" class="kom-go" id="gC">Buat grup (0)</button></div><p class="s" style="margin:6px 0 0">Centang teman di daftar. Mereka harus menyetujui undangan dulu sebelum masuk grup.</p>' : '';
+                    if (pilih) F.querySelector('#gC').onclick = buatGrup;
+                }
+                async function buatGrup() {
+                    const nama = F.querySelector('#gN').value.trim(), us = dipilih();
+                    if (nama.length < 2) return toast('Isi nama grup (minimal 2 huruf)');
+                    if (!us.length) return toast('Centang minimal 1 teman');
+                    const b = F.querySelector('#gC'); b.disabled = true;
+                    const r = await api('/api/group', { act: 'create', nama: nama, uids: us }); b.disabled = false;
+                    if (!r.j.ok) return toast(r.j.e === 'limit' ? 'Batas jumlah grup tercapai' : 'Gagal membuat grup. Coba lagi.');
+                    const sk = r.j.skip || [];
+                    toast('Grup dibuat. Undangan terkirim: ' + (r.j.sent || 0) + (sk.length ? '. Tidak bisa diundang: ' + sk.map(function(s) { return (s.nama || s.uid) + ' (' + s.why + ')'; }).join(', ') : ''));
+                    daftarGrup();
+                }
+                function gambarReq() {
+                    const Rq = B.querySelector('#chRq'); if (!Rq) return;
+                    const rq = (C.rq || []).filter(function(x) { return x && x.uid && !isBl(x.uid); });
+                    Rq.innerHTML = rq.length ? '<div class="kom-sec">Permintaan pertemanan (' + rq.length + ')</div>' + rq.map(function(x) { return '<div class="kom-th" data-q="' + esc(x.uid) + '"><div class="kom-av">' + esc((String(x.nama || x.uid).charAt(0) || '?').toUpperCase()) + '</div><div class="kom-tb"><div class="kom-tn">' + nm(x.uid, x.nama || x.uid) + '</div><div class="kom-tu">' + esc(x.uid) + '</div></div><button type="button" class="kom-mini" data-fq="accept" data-u="' + esc(x.uid) + '">Terima</button><button type="button" class="kom-mini bad" data-fq="decline" data-u="' + esc(x.uid) + '">Tolak</button></div>'; }).join('') : '';
                 }
                 function gambarDaftar() {
                     const D = B.querySelector('#chD'); if (!D) return;
                     const semuaT = kumpul(), Q = B.querySelector('#chQ'); if (Q) Q.hidden = semuaT.length < 6 && !filter;
                     let a = semuaT; if (filter) { const q = filter.toLowerCase(); a = a.filter(function(c) { return (c.nama + ' ' + c.uid).toLowerCase().indexOf(q) >= 0; }); }
-                    if (!a.length) { D.innerHTML = '<p class="s">' + (filter ? 'Tidak ada teman yang cocok.' : 'Belum ada chat pribadi. Masukkan ID teman di atas.') + '</p>'; return; }
+                    if (!a.length) { D.innerHTML = '<p class="s">' + (filter ? 'Tidak ada teman yang cocok.' : 'Belum ada chat pribadi. Masukkan ID teman di atas, atau ketuk nama seseorang di komentar/chat.') + '</p>'; return; }
                     const pn = C.pc.map(function(u) { return a.filter(function(c) { return c.uid === u; })[0]; }).filter(Boolean);
                     const ot = a.filter(function(c) { return C.pc.indexOf(c.uid) < 0; });
                     D.innerHTML = (pn.length ? '<div class="kom-sec">Disematkan</div>' + pn.map(barisTeman).join('') : '') + (ot.length ? '<div class="kom-sec">' + (pn.length ? 'Semua chat' : 'Daftar chat') + ' (' + ot.length + ')</div>' + ot.map(barisTeman).join('') : '');
                 }
-                B.innerHTML = '<label>Chat ke ID teman</label><div class="kom-snd"><input id="chI" maxlength="12" placeholder="ARS-XXXXXX" autocomplete="off"><button type="button" class="kom-go" id="chG">Mulai</button></div><input id="chQ" class="kom-q2" placeholder="Cari teman..." hidden><div id="chD"><p class="s">Memuat...</p></div>';
+                B.innerHTML = '<label>Chat ke ID teman</label><div class="kom-snd"><input id="chI" maxlength="12" placeholder="ARS-XXXXXX" autocomplete="off"><button type="button" class="kom-go" id="chG">Mulai</button></div><div class="kom-snd" style="margin:8px 0 0"><button type="button" class="kom-go off" id="chSel" style="margin:0;flex:1">' + (pilih ? 'Batal pilih' : 'Centang untuk buat grup') + '</button></div><input id="chQ" class="kom-q2" placeholder="Cari teman..." hidden><div id="chRq"></div><div id="chD"><p class="s">Memuat...</p></div>';
+                ftr();
                 async function mulai() {
                     const id = B.querySelector('#chI').value.trim().toUpperCase(); if (!id) return;
                     const r = await api('/api/chat?room=' + encodeURIComponent(id) + '&after=0');
@@ -5253,24 +5558,87 @@ v2.8.3:
                     ruang(id, f ? f.nama : id);
                 }
                 B.querySelector('#chG').onclick = mulai; B.querySelector('#chI').onkeydown = function(e) { if (e.key === 'Enter') mulai(); };
+                B.querySelector('#chSel').onclick = function() { daftar(!pilih); };
                 B.querySelector('#chQ').oninput = function() { filter = this.value.trim(); gambarDaftar(); };
+                B.querySelector('#chRq').onclick = async function(e) {
+                    const b = e.target.closest('button[data-fq]'); if (!b) return; b.disabled = true;
+                    const r = await api('/api/friend', { act: b.dataset.fq, uid: b.dataset.u });
+                    if (!r.j.ok) { b.disabled = false; return toast('Gagal, coba lagi'); }
+                    C.rq = (C.rq || []).filter(function(x) { return x.uid !== b.dataset.u; }); simpan(); gambarReq(); relMuat().then(gambarReq);
+                    toast(b.dataset.fq === 'accept' ? 'Sekarang berteman' : 'Permintaan ditolak');
+                };
                 B.querySelector('#chD').onclick = function(e) {
                     const pb = e.target.closest('button[data-p]');
                     if (pb) { e.stopPropagation(); const u = pb.dataset.p, i = C.pc.indexOf(u); if (i >= 0) C.pc.splice(i, 1); else { C.pc.push(u); if (C.pc.length > 50) C.pc.shift(); } simpan(); gambarDaftar(); return; }
-                    const row = e.target.closest('.kom-th'); if (row) ruang(row.dataset.u, row.dataset.n);
+                    const row = e.target.closest('.kom-th'); if (!row) return;
+                    if (pilih) { const u = row.dataset.u; dp[u] = !dp[u]; const ck = row.querySelector('.kom-ck'); if (ck) ck.classList.toggle('on', !!dp[u]); const gc = F.querySelector('#gC'); if (gc) gc.textContent = 'Buat grup (' + dipilih().length + ')'; return; }
+                    ruang(row.dataset.u, row.dataset.n);
                 };
-                gambarDaftar();
-                const r = await api('/api/threads'); if (room || !hidup()) return;
+                gambarReq(); gambarDaftar();
+                relMuat().then(function() { if (!room && hidup() && B.querySelector('#chRq')) { gambarReq(); gambarDaftar(); } });
+                const r = await api('/api/threads'); if (room || !hidup() || !B.querySelector('#chD')) return;
                 if (r.s === 200 && Array.isArray(r.j.rows)) {
                     C.th = r.j.rows;
                     C.th.forEach(function(c) { if (c && c.uid && C.fr[c.uid] && c.nama) C.fr[c.uid].nama = c.nama; });
                     simpan();
                 }
-                if (B.querySelector('#chD')) gambarDaftar();
+                gambarDaftar();
             }
-            o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.onclick = function() { tab_(b.dataset.t); if (b.dataset.t === 'g') ruang('g', ''); else daftar(); }; });
+            /* ---------- grup: daftar, undangan (harus disetujui), anggota, pengaturan siapa boleh mengundang ---------- */
+            async function daftarGrup() {
+                room = ''; clearTimeout(tm); gambarPin(true); tab_('r'); F.innerHTML = '';
+                B.innerHTML = '<div class="kom-snd" style="margin:4px 0 8px"><button type="button" class="kom-go" id="gB" style="margin:0;flex:1">Buat grup</button><button type="button" class="kom-go off" id="gS" style="margin:0;flex:1">Undangan grup</button></div><div id="gD"><p class="s">Memuat...</p></div>';
+                let g = null;
+                function gambarG() {
+                    const D = B.querySelector('#gD'); if (!D || !g) return;
+                    const iv = g.inv || [], gr = g.gr || []; let h = '';
+                    if (iv.length) h += '<div class="kom-sec">Undangan grup (' + iv.length + ')</div>' + iv.map(function(x) { return '<div class="kom-th"><div class="kom-av">G</div><div class="kom-tb"><div class="kom-tn"><b>' + esc(x.nama) + '</b></div><div class="kom-tu">Diundang oleh ' + esc(x.ownerNama || x.owner) + '</div></div><button type="button" class="kom-mini" data-gk="accept" data-g="' + esc(x.gid) + '">Terima</button><button type="button" class="kom-mini bad" data-gk="decline" data-g="' + esc(x.gid) + '">Tolak</button></div>'; }).join('');
+                    h += gr.length ? '<div class="kom-sec">Grup saya (' + gr.length + ')</div>' + gr.map(function(x) { return '<div class="kom-th" data-g="' + esc(x.gid) + '" data-n="' + esc(x.nama) + '"><div class="kom-av">G</div><div class="kom-tb"><div class="kom-tn"><b>' + esc(x.nama) + '</b></div><div class="kom-tu">' + (x.n || 1) + ' anggota' + (x.last ? ' \u00b7 ' + esc(stripR(x.last).slice(0, 40)) : '') + '</div></div></div>'; }).join('') : (iv.length ? '' : '<p class="s">Belum ada grup. Ketuk "Buat grup", centang teman di daftar chat pribadi, lalu beri nama grup. Atau tunggu undangan dari teman.</p>');
+                    D.innerHTML = h;
+                }
+                async function muat() {
+                    const r = await api('/api/groups'); if (room || !hidup() || !B.querySelector('#gD')) return;
+                    if (r.s === 200 && r.j) { g = r.j; gambarG(); } else if (!g) B.querySelector('#gD').innerHTML = '<p class="s">Gagal memuat grup. Periksa sambungan.</p>';
+                }
+                function pengaturan() {
+                    const p = sheet('<p class="s">Atur siapa yang boleh mengundang Anda ke grup. Siapa pun yang mengundang, Anda tetap harus menyetujui dulu sebelum masuk grup.</p><label>Siapa boleh mengundang saya?</label><select id="gsI"><option value="1">Semua orang</option><option value="2">Hanya teman</option><option value="0">Tidak seorang pun</option></select><button type="button" class="kom-go" id="gsS">Simpan</button>', { title: 'Undangan Grup', luar: true });
+                    p.querySelector('#gsI').value = String(g && g.set ? g.set.inv : 1);
+                    p.querySelector('#gsS').onclick = async function() { const v = +p.querySelector('#gsI').value; const r = await api('/api/settings', { inv: v }); if (!r.j.ok) return toast('Gagal menyimpan'); if (g) g.set = { inv: v }; p.tutup(); toast('Pengaturan disimpan'); };
+                }
+                B.querySelector('#gB').onclick = function() { daftar(true); };
+                B.querySelector('#gS').onclick = pengaturan;
+                B.querySelector('#gD').onclick = async function(e) {
+                    const b = e.target.closest('button[data-gk]');
+                    if (b) { b.disabled = true; const r = await api('/api/group', { act: b.dataset.gk, gid: b.dataset.g }); if (!r.j.ok) { b.disabled = false; return toast('Gagal, coba lagi'); } toast(b.dataset.gk === 'accept' ? 'Anda bergabung ke grup' : 'Undangan ditolak'); muat(); return; }
+                    const row = e.target.closest('.kom-th[data-g]'); if (row) ruang(row.dataset.g, row.dataset.n, true);
+                };
+                muat();
+            }
+            async function bukaAnggota(gid, nama) {
+                const p = sheet('<p class="s">Memuat...</p>', { title: 'Anggota Grup', luar: true });
+                const r = await api('/api/group?gid=' + encodeURIComponent(gid)); if (!p.parentNode) return;
+                const bd = p.querySelector('.kom-bd');
+                if (r.s !== 200 || !Array.isArray(r.j.rows)) { bd.innerHTML = '<p class="s">Gagal memuat anggota. Periksa sambungan.</p>'; return; }
+                const pemilik = r.j.owner === myUid();
+                bd.innerHTML = '<p class="s"><b style="color:#D4AF37">' + esc(r.j.nama || nama) + '</b></p>' + r.j.rows.map(function(x) { return '<div class="kom-cm">' + nm(x.uid, x.nama) + '<small>' + esc(x.uid) + (x.uid === r.j.owner ? ' \u00b7 pembuat grup' : '') + (x.st === 'inv' ? ' \u00b7 menunggu persetujuan' : '') + '</small>' + (pemilik && x.uid !== myUid() ? '<button type="button" data-k="kick" data-u="' + esc(x.uid) + '">Keluarkan</button>' : '') + '</div>'; }).join('') +
+                    (pemilik ? '<label>Undang anggota baru (ID Komunitas)</label><div class="kom-snd"><input id="gaI" maxlength="12" placeholder="ARS-XXXXXX" autocomplete="off"><button type="button" class="kom-go" id="gaB">Undang</button></div><button type="button" class="kom-go off" id="gaD">Bubarkan grup</button>' : '<button type="button" class="kom-go off" id="gaL">Keluar dari grup</button>');
+                async function aksi(act, extra, okTeks, tutup) {
+                    const r2 = await api('/api/group', Object.assign({ act: act, gid: gid }, extra || {}));
+                    if (!r2.j.ok) { toast(r2.j.e === 'owner' ? 'Pembuat grup tidak bisa keluar, bubarkan grup saja' : 'Gagal, coba lagi'); return null; }
+                    toast(okTeks); if (tutup) { p.tutup(); if (hidup()) daftarGrup(); } return r2.j;
+                }
+                bd.onclick = async function(e) {
+                    const b = e.target.closest('button'); if (!b) return;
+                    if (b.dataset.k === 'kick') { if (!confirm('Keluarkan anggota ini dari grup?')) return; if (await aksi('kick', { uid: b.dataset.u }, 'Anggota dikeluarkan')) { p.tutup(); bukaAnggota(gid, nama); } }
+                    else if (b.id === 'gaB') { const v = bd.querySelector('#gaI').value.trim(); if (!v) return; const j = await aksi('invite', { uids: [v] }, 'Undangan diproses'); if (j && j.skip && j.skip.length) toast('Tidak bisa diundang: ' + j.skip[0].why); else if (j) { p.tutup(); bukaAnggota(gid, nama); } }
+                    else if (b.id === 'gaD') { if (confirm('Bubarkan grup ini? Seluruh obrolan grup akan dihapus untuk semua anggota.')) aksi('disband', null, 'Grup dibubarkan', true); }
+                    else if (b.id === 'gaL') { if (confirm('Keluar dari grup ini?')) aksi('leave', null, 'Anda keluar dari grup', true); }
+                };
+            }
+            o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.onclick = function() { if (b.dataset.t === 'g') { tab_('g'); ruang('g', ''); } else if (b.dataset.t === 'p') daftar(); else daftarGrup(); }; });
             bangunAdmin();
-            if (tab === 'p') { tab_('p'); daftar(); } else { tab_('g'); ruang('g', ''); }
+            if (target && target.uid) { tab_('p'); ruang(target.uid, target.nama || target.uid); }
+            else if (tab === 'p') daftar(); else if (tab === 'r') daftarGrup(); else { tab_('g'); ruang('g', ''); }
         }
         window.komBukaChat = function(t) { closeSidebar(); bukaChat(t); };
         window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
