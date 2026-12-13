@@ -1,14 +1,14 @@
 <!--
-Studio Poster Maker Pro - Update v2.8.4
+Studio Poster Maker Pro - Update v2.8.6
 
-v2.8.4:
-1. TOMBOL ARAH: saat menekan atas/bawah/kiri/kanan, kotak sudut dan garis tebal sisi disembunyikan, tersisa garis putus-putus yang lebih tipis; normal lagi 2 detik setelah dilepas.
-2. MODE GESER CEPAT: ketuk 2x tombol Posisi di elemen untuk memunculkan tombol arah dan -px / +px; ketuk 2x lagi untuk keluar. Petunjuk pemula muncul hanya saat diam dan berhenti setelah fitur pernah dipakai.
+v2.8.6:
+1. PETUNJUK "Ketuk 2x untuk geser cepat": kini baru berhenti total setelah mode geser cepat diaktifkan 7x (hitungan tersimpan di perangkat), bukan setelah sekali pakai.
+2. PENYAMAAN WARNA (pipet, salin & tempel kode, kotak kode): titik ambil pipet kini tepat di crosshair (dulu meleset sekitar 3px layar), tidak lagi mengambil piksel tepi anti-alias yang campur warna, dan parser kode warna dibuat presisi (rgb desimal/persen, hsl, #RGBA, nama warna, kode tanpa #, pembulatan RGB/HEX).
 
-v2.8.3:
-1. AI DESAINER: OPSI "GAMBAR AI" DIBUAT ULANG MENJADI "PNG AI". AI menambahkan ilustrasi grafis berupa PNG transparan yang langsung menempel di kanvas pada posisi dan ukuran yang pas. Jika gambar referensi punya ilustrasi (misalnya ikhwan, mobil, bangunan), AI menggambar ulang subjek yang sama, dengan pose, arah, posisi, dan ukuran yang sama, tetapi versi elegan berwarna lembut. Makhluk hidup selalu faceless dan neckless (tanpa wajah dan tanpa leher; pilihan gaya: kepala polos atau tanpa kepala), benda mati dibuat sebagai grafis elegan berwarna soft. Jika referensi tidak punya ilustrasi, AI menentukan sendiri ilustrasi dan letaknya, atau mengikuti kolom "Perintah PNG AI" (opsional, contoh: mobil, ikhwan keluar, akhwat). Latar kunci warna dipotong otomatis dan dicoba ulang sekali dengan warna kunci lain bila belum bersih.
-2. DUPLIKAT: hasil duplikat kini hanya turun ke bawah (posisi horizontal tetap), jadi tetap lurus vertikal dengan aslinya.
-3. Fitur lain tidak diubah.
+v2.8.5:
+1. PNG AI: ilustrasi gaya kertas berlapis 3D yang halus (bulan sabit, bintang, masjid, ikhwan, akhwat, lentera, mobil, rumah, pohon, awan, matahari, gunung, kitab) digambar langsung di perangkat, tanpa kuota; subjek lain tetap memakai Gemini. Background lapisan biru lembut dibuat sebagai layer terpisah, teks otomatis dijaga di area terang.
+2. POSISI > PILIH BEBERAPA: setelah Invert, semua elemen tercentang kembali bergerak serentak (tombol arah maupun tarik di kanvas).
+
 -->
 
 
@@ -2466,7 +2466,7 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.8.4';
+const APP_VERSION = 'v2.8.6';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -4183,7 +4183,7 @@ function parseColorToRGBA(color, alphaOverride) {
     let r=0, g=0, b=0, a=1;
     if (color.startsWith('#')) {
         let hex = color.slice(1);
-        if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+        if (hex.length === 3 || hex.length === 4) hex = hex.split('').map(c=>c+c).join('');
         if (hex.length === 6) {
             r = parseInt(hex.slice(0,2), 16);
             g = parseInt(hex.slice(2,4), 16);
@@ -4197,7 +4197,7 @@ function parseColorToRGBA(color, alphaOverride) {
     } else if (color.startsWith('rgb')) {
         const parts = color.match(/[\d.]+/g);
         if (parts && parts.length >= 3) {
-            r = parseInt(parts[0]); g = parseInt(parts[1]); b = parseInt(parts[2]);
+            r = Math.round(parseFloat(parts[0])); g = Math.round(parseFloat(parts[1])); b = Math.round(parseFloat(parts[2]));
             if (parts.length >= 4) a = parseFloat(parts[3]);
         }
     }
@@ -4233,7 +4233,7 @@ function colorCopyPasteHTML(copyJs, pasteJs){
     return `<button type="button" class="clr-mini" title="Salin kode warna" onclick="${copyJs}">${CLR_ICON_COPY}</button><button type="button" class="clr-mini" title="Tempel kode warna" onclick="${pasteJs}">${CLR_ICON_PASTE}</button>`;
 }
 function normalizeColorCode(str){
-    let t=String(str||'').trim();
+    let t=String(str==null?'':str).trim().replace(/^[\s"'`]+|[\s"'`;,]+$/g,'');
     if(!t) return null;
     if(t.toLowerCase()==='transparent') return 'transparent';
     if(/^([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t)) t='#'+t;
@@ -4242,15 +4242,62 @@ function normalizeColorCode(str){
         if(h.length===3||h.length===4) h=h.split('').map(c=>c+c).join('');
         return '#'+h.toUpperCase();
     }
-    const m=t.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+)\s*)?\)$/i);
-    if(m && +m[1]<=255 && +m[2]<=255 && +m[3]<=255){
-        return m[4]!==undefined ? 'rgba('+(+m[1])+','+(+m[2])+','+(+m[3])+','+Math.min(1,+m[4])+')' : '#'+[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('').toUpperCase();
+    /* v2.8.6: rgb()/rgba()/hsl()/hsla() dengan desimal, persen, atau sintaks spasi */
+    const f=t.match(/^(rgba?|hsla?)\(\s*([^)]*)\)$/i);
+    if(f){
+        const parts=f[2].split(/[\s,\/]+/).filter(Boolean);
+        if(parts.length>=3){
+            const isRgb=/^rgb/i.test(f[1]);
+            const pct=x=>/%$/.test(x);
+            const num=x=>parseFloat(x);
+            let r,g,b;
+            if(isRgb){
+                const ch=x=>{ const v=num(x); return pct(x)?v/100*255:v; };
+                r=ch(parts[0]); g=ch(parts[1]); b=ch(parts[2]);
+                if(![r,g,b].every(v=>isFinite(v)&&v>=-0.5&&v<=255.5)) return null;
+                r=Math.round(r); g=Math.round(g); b=Math.round(b);
+            } else {
+                const h=num(parts[0]), sv=num(parts[1]), lv=num(parts[2]);
+                if(![h,sv,lv].every(isFinite)||sv<0||sv>100||lv<0||lv>100) return null;
+                const rgb=hslToRgb((((h%360)+360)%360)/360, sv/100, lv/100);
+                r=Math.round(rgb[0]); g=Math.round(rgb[1]); b=Math.round(rgb[2]);
+            }
+            r=Math.max(0,Math.min(255,r)); g=Math.max(0,Math.min(255,g)); b=Math.max(0,Math.min(255,b));
+            if(parts.length>=4){
+                let al=num(parts[3]); if(pct(parts[3])) al=al/100;
+                if(!isFinite(al)) return null;
+                return 'rgba('+r+','+g+','+b+','+Math.max(0,Math.min(1,al))+')';
+            }
+            return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+        }
+        return null;
     }
+    /* v2.8.6: nama warna CSS (red, gold, dll) diubah ke hex lewat kanvas */
+    if(/^[a-z]+$/i.test(t)){
+        try{
+            const cx=document.createElement('canvas').getContext('2d');
+            cx.fillStyle='#010203'; cx.fillStyle=t.toLowerCase();
+            const v=cx.fillStyle;
+            if(v!=='#010203' && v.charAt(0)==='#') return v.toUpperCase();
+        }catch(e){}
+        return null;
+    }
+    /* v2.8.6: kode terselip di teks lain (mis. "Warna: #d4af37;") */
+    const m=t.match(/#[0-9a-f]{8}\b|#[0-9a-f]{6}\b|#[0-9a-f]{3,4}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/i);
+    if(m && m[0]!==t) return normalizeColorCode(m[0]);
     return null;
+}
+/* v2.8.6: isian kode warna manual dinormalkan dulu (tanpa # / huruf kecil / rgb desimal) sebelum dipakai */
+function colorTypedApply(inp, fnName){
+    const n=normalizeColorCode(inp?inp.value:'');
+    if(!n){ showToast('Kode warna tidak valid'); return; }
+    if(inp) inp.value=n;
+    if(typeof window[fnName]==='function') window[fnName](n);
 }
 function copyColorText(text){
     text=String(text||'').trim();
     if(!text){ showToast('Belum ada kode warna'); return; }
+    { const nc=normalizeColorCode(text); if(nc && nc!=='transparent') text=nc; }
     const done=()=>showToast('Kode warna disalin: '+text.toUpperCase());
     const fb=()=>{
         try{
@@ -4304,7 +4351,7 @@ function getColorPickerHTML(currentValue, onChangeFuncName, allowTransparent = t
     <div class="ctrl-row" style="flex-wrap:wrap;row-gap:6px;">
         <span class="ctrl-label">Warna:</span>
         <button class="btn-sub-tool" id="wbSw_${onChangeFuncName}" style="width:40px;height:30px;background:${currentValue};border:1px solid #fff;border-radius:4px;padding:0;" onclick="openCustomColorPicker('${currentValue}', '${onChangeFuncName}')"></button>
-        <input type="text" value="${currentValue}" onchange="${onChangeFuncName}(this.value)" id="hexInput_${onChangeFuncName}" style="width:75px; background:#222; color:#fff; border:1px solid #D4AF37; border-radius:4px; padding:4px; font-size:11px; text-transform:uppercase;">
+        <input type="text" value="${currentValue}" onchange="colorTypedApply(this,'${onChangeFuncName}')" id="hexInput_${onChangeFuncName}" style="width:75px; background:#222; color:#fff; border:1px solid #D4AF37; border-radius:4px; padding:4px; font-size:11px; text-transform:uppercase;">
         ${colorCopyPasteHTML("copyColorFromEl('hexInput_"+onChangeFuncName+"')", "pasteColorTo('"+onChangeFuncName+"')")}
         <button class="btn-sub-tool active" onclick="openHandledLoupe(${onChangeFuncName})" style="padding:4px 8px;">🧪 Pipet</button>
     </div>
@@ -4766,9 +4813,10 @@ function getElHash(el) {
 
 function parseColorToRGBAObj(color) {
     let r=0, g=0, b=0, a=1;
+    if (typeof color !== 'string') color = String(color || '');
     if (color.startsWith('#')) {
         let hex = color.slice(1);
-        if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+        if (hex.length === 3 || hex.length === 4) hex = hex.split('').map(c=>c+c).join('');
         if (hex.length >= 6) {
             r = parseInt(hex.slice(0,2), 16);
             g = parseInt(hex.slice(2,4), 16);
@@ -4780,7 +4828,7 @@ function parseColorToRGBAObj(color) {
     } else if (color.startsWith('rgb')) {
         const parts = color.match(/[\d.]+/g);
         if (parts && parts.length >= 3) {
-            r = parseInt(parts[0]); g = parseInt(parts[1]); b = parseInt(parts[2]);
+            r = Math.round(parseFloat(parts[0])); g = Math.round(parseFloat(parts[1])); b = Math.round(parseFloat(parts[2]));
             if (parts.length >= 4) a = parseFloat(parts[3]);
         }
     } else if (color.startsWith('hsl')) {
@@ -4791,7 +4839,7 @@ function parseColorToRGBAObj(color) {
             const l = parseFloat(parts[2])/100;
             if (parts.length >= 4) a = parseFloat(parts[3]);
             const rgb = hslToRgb(h,s,l);
-            r = rgb[0]; g = rgb[1]; b = rgb[2];
+            r = Math.round(rgb[0]); g = Math.round(rgb[1]); b = Math.round(rgb[2]);
         }
     }
     return {r, g, b, a};
@@ -6816,6 +6864,8 @@ function applyAdvancedColor(ctx, w, h, settings) {
 
 function selectElement(elId){
 if(appMode === 'drawing') return;
+/* v2.8.5: menyentuh elemen tercentang tidak mematikan Pilih Beberapa */
+if(_ms.on&&_ms.ids.has(elId)&&/Posisi Presisi/.test(currentActivePanel||'')){activeElementId=elId;_msSyncUI();return;}
 activeElementId=elId;updateSelectionBox();renderBottomToolbar();closeToolPanel();}
 function deselectElement(){activeElementId=null;editingElementId=null;selBox.classList.remove('active');hideSnapGuides();closeDirectCanvasTextEditor();renderBottomToolbar();closeToolPanel(); drawSmartGuides([]);}
 function handleViewportClick(e){if(e.target===document.getElementById('workspaceViewport'))deselectElement();}
@@ -7456,7 +7506,7 @@ function smartSnapMove(el, targetX, targetY, cxOffset, cyOffset, nudgeFrom){
     let lineGroupY = {};
 
     for (let other of s.elements) {
-        if (other.id === el.id || (el.groupId && other.groupId === el.groupId) || other.type === 'connector') continue;
+        if (other.id === el.id || (el.groupId && other.groupId === el.groupId) || other.type === 'connector' || (_ms.on && _ms.ids.has(el.id) && _ms.ids.has(other.id))) continue;
         const ob = getElementBounds(other);
         otherElementsY.push(ob);
         otherElementsX.push(ob);
@@ -8750,10 +8800,16 @@ function updateTableCellFontSize(r, c, val, live) {
 
 function parseColorToHex(color) {
     if(!color || color==='transparent') return '#000000';
+    const nc = normalizeColorCode(color);
+    if(nc && nc.charAt(0)==='#') return nc.substring(0,7).toLowerCase();
+    if(nc && nc.indexOf('rgba')===0){ const o = parseColorToRGBAObj(nc); return rgbToHex(o.r,o.g,o.b,1).toLowerCase(); }
     if(color.startsWith('#')) return color.substring(0,7);
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.fillStyle = color;
-    return ctx.fillStyle;
+    const fs = ctx.fillStyle;
+    if(fs.charAt(0)==='#') return fs;
+    const fo = parseColorToRGBAObj(fs);
+    return rgbToHex(fo.r,fo.g,fo.b,1).toLowerCase();
 }
 
 function uploadCellBgImage(r, c) {
@@ -8981,6 +9037,7 @@ function normalizePanelColor(v) {
     let c = String(v === undefined || v === null ? '' : v).trim();
     if (!c) return null;
     if (c.toLowerCase() === 'transparent') return 'transparent';
+    { const nc = normalizeColorCode(c); if (nc) return nc; }
     if (/^([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(c)) c = '#' + c;
     if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
     if (window.CSS && CSS.supports && !CSS.supports('color', c)) return null;
@@ -9247,25 +9304,57 @@ isDraggingLoupe=false;
 });
 }
 
+/* v2.8.6: ambil warna dari piksel tepat di bawah crosshair; piksel tepi anti-alias (campur warna) diganti warna dominan di sekitarnya */
+function pipetPickHex(px,py){
+    const W=mainCanvas.width,H=mainCanvas.height;
+    const x0=Math.max(0,px-1),y0=Math.max(0,py-1),x1=Math.min(W-1,px+1),y1=Math.min(H-1,py+1);
+    const w=x1-x0+1,h=y1-y0+1;
+    const d=ctx.getImageData(x0,y0,w,h).data;
+    const ci=((py-y0)*w+(px-x0))*4;
+    const keyAt=i=>(d[i]<<16)|(d[i+1]<<8)|d[i+2];
+    const centerKey=keyAt(ci),centerOpaque=d[ci+3]===255;
+    const cnt=new Map();let voters=0;
+    for(let i=0;i<d.length;i+=4){
+        if(d[i+3]!==255)continue;
+        voters++;
+        const k=keyAt(i);cnt.set(k,(cnt.get(k)||0)+1);
+    }
+    let useKey=centerKey;
+    const centerCount=centerOpaque?(cnt.get(centerKey)||0):0;
+    if(centerCount<=1){
+        let bestK=-1,bestN=0;
+        cnt.forEach((n,k)=>{if(n>bestN){bestN=n;bestK=k;}});
+        if(bestK>=0&&bestN>=3&&bestN*2>voters)useKey=bestK;
+    }
+    const hx=v=>v.toString(16).padStart(2,'0');
+    return ('#'+hx((useKey>>16)&255)+hx((useKey>>8)&255)+hx(useKey&255)).toUpperCase();
+}
+
 function updateLoupeSampling(glassCenterX,glassCenterY){
 const lCanvas=document.getElementById('loupeCanvas');
 const lctx=lCanvas.getContext('2d');
 const rect=mainCanvas.getBoundingClientRect();
 
-const canvasX=Math.round((glassCenterX-rect.left)*(mainCanvas.width/rect.width));
-const canvasY=Math.round((glassCenterY-rect.top)*(mainCanvas.height/rect.height));
+/* v2.8.6: titik ambil = pusat crosshair yang benar-benar terlihat (dulu perkiraan +43px, meleset ~3px karena border kaca) */
+const chEl=document.querySelector('#handledLoupe .handled-loupe-crosshair');
+const cr=chEl?chEl.getBoundingClientRect():null;
+const hasCr=!!(cr&&cr.width);
+const sx=hasCr?cr.left+cr.width/2:glassCenterX;
+const sy=hasCr?cr.top+cr.height/2:glassCenterY;
+const lr=lCanvas.getBoundingClientRect();
+const chX=hasCr&&lr.width?(sx-lr.left)*(86/lr.width):43;
+const chY=hasCr&&lr.height?(sy-lr.top)*(86/lr.height):43;
+
+const canvasX=Math.floor((sx-rect.left)*(mainCanvas.width/rect.width));
+const canvasY=Math.floor((sy-rect.top)*(mainCanvas.height/rect.height));
 
 lctx.clearRect(0,0,86,86);
 if(canvasX>=0&&canvasX<mainCanvas.width&&canvasY>=0&&canvasY<mainCanvas.height){
 lctx.imageSmoothingEnabled=false;
-lctx.drawImage(mainCanvas,canvasX-9,canvasY-9,18,18,0,0,86,86);
+const N=17,k=86/N;
+lctx.drawImage(mainCanvas,canvasX+0.5-chX/k,canvasY+0.5-chY/k,N,N,0,0,86,86);
 
-const p=ctx.getImageData(canvasX,canvasY,1,1).data;
-let rHex = p[0].toString(16).padStart(2,'0');
-let gHex = p[1].toString(16).padStart(2,'0');
-let bHex = p[2].toString(16).padStart(2,'0');
-loupeCurrentHex='#'+rHex+gHex+bHex;
-loupeCurrentHex = loupeCurrentHex.toUpperCase();
+loupeCurrentHex=pipetPickHex(canvasX,canvasY);
 document.getElementById('loupeHexValue').innerText=loupeCurrentHex;
 }
 }
@@ -9399,7 +9488,8 @@ function initColorPicker() {
 
 function openCustomColorPicker(initColor, callbackName) {
     cpCallbackName = callbackName;
-    const rgba = parseColorToRGBAObj(initColor);
+    const _ncInit = normalizeColorCode(initColor);
+    const rgba = parseColorToRGBAObj((_ncInit && _ncInit !== 'transparent') ? _ncInit : initColor);
     const hsv = rgbToHsv(rgba.r, rgba.g, rgba.b);
     cpHsv = { h: hsv.h, s: hsv.s, v: hsv.v, a: rgba.a };
     document.getElementById('customColorPickerModal').classList.add('active');
@@ -9463,9 +9553,9 @@ function hsvToRgb(h, s, v) {
 }
 
 function rgbToHex(r, g, b, a) {
-    const toHex = (c) => c.toString(16).padStart(2, '0');
+    const toHex = (c) => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0');
     let hex = '#' + toHex(r) + toHex(g) + toHex(b);
-    if(a < 1.0) hex += toHex(Math.round(a * 255));
+    if(a < 1.0) hex += toHex(a * 255);
     return hex.toUpperCase();
 }
 
@@ -10784,19 +10874,31 @@ function msToggle(){
     else showToast('Pilih Beberapa dimatikan');
     openPanelPosition();
 }
-function msCheck(id,on){if(on)_ms.ids.add(id);else _ms.ids.delete(id);_msCount();}
+function msCheck(id,on){if(on)_ms.ids.add(id);else _ms.ids.delete(id);_msCount();_msFollow();}
+/* v2.8.5: elemen acuan gerak harus selalu salah satu yang tercentang */
+function _msFollow(){
+    if(!_ms.on||!_ms.ids.size||_ms.ids.has(activeElementId))return;
+    const next=getCurrentSlide().elements.slice().reverse().find(function(e){return _ms.ids.has(e.id)&&!e.locked;});
+    if(!next)return;
+    activeElementId=next.id;_msSyncUI();
+}
+function _msSyncUI(){
+    updateSelectionBox();renderBottomToolbar();
+    document.querySelectorAll('.ms-cb').forEach(function(cb){cb.closest('.ms-item').classList.toggle('active',cb.value===activeElementId);});
+    _posBtnCache=null;_posSyncNow();requestRender();
+}
 function msAll(on){
     const s=getCurrentSlide();
     _ms.ids=new Set(on?s.elements.filter(function(e){return typeof e.x==='number'&&typeof e.y==='number'&&!e.locked;}).map(function(e){return e.id;}):[]);
     document.querySelectorAll('.ms-cb').forEach(function(cb){cb.checked=_ms.ids.has(cb.value);});
-    _msCount();
+    _msCount();_msFollow();
 }
 function msInvert(){
     const s=getCurrentSlide(),next=new Set();
     s.elements.forEach(function(e){if(typeof e.x==='number'&&typeof e.y==='number'&&!e.locked&&!_ms.ids.has(e.id))next.add(e.id);});
     _ms.ids=next;
     document.querySelectorAll('.ms-cb').forEach(function(cb){cb.checked=_ms.ids.has(cb.value);});
-    _msCount();
+    _msCount();_msFollow();
 }
 /* v2.7.1: lengkapi bar bawah semua jenis elemen dengan tombol umum yang belum ada */
 function _tbEnsureTools(bar,el){
@@ -24664,7 +24766,7 @@ function build(){
   '<label class="adz-chk"><input type="checkbox" id="adzRich"><span>Mode desainer pro: poster rumit 24-44 layer (cahaya, pola, bingkai, ornamen, lencana, watermark tipografi, teks berefek emas/outline/3D). Matikan untuk poster sederhana.</span></label>'+
   '<label class="adz-chk"><input type="checkbox" id="adzAssets"><span>Aset PNG otomatis: kuas, coretan, lingkaran, percikan, halftone, glow, sinar, bokeh, kilau, grain, pola bintang, bingkai, sudut ornamen, pemisah, gelombang, lencana, bola 3D, pita, plat emas, watermark. Dibuat lokal (gratis, tanpa kuota).</span></label>'+
   '<label class="adz-chk"><input type="checkbox" id="adzFx"><span>Efek atmosfer PNG otomatis (blur lembut): dedaunan melayang, percikan api, percikan tanah, cahaya silau, dan debu berkilau dipasang sesuai tema poster, di belakang teks dengan transparansi rendah.</span></label>'+
-  '<label class="adz-chk"><input type="checkbox" id="adzUseImg" onchange="adzPngSync()"><span><b>PNG AI</b>: AI menambahkan ilustrasi grafis PNG transparan yang langsung menempel di kanvas. Jika gambar referensi punya ilustrasi, AI menggambar ulang subjek yang sama (posisi, ukuran, dan pose sama) dalam versi elegan berwarna lembut; makhluk hidup dibuat tanpa wajah dan tanpa leher. Jika referensi tidak punya ilustrasi, AI menentukan sendiri atau mengikuti perintah di bawah. Memakai model gambar Gemini: lebih lambat dan boros kuota (pada Carousel dibuat per slide).</span></label>'+
+  '<label class="adz-chk"><input type="checkbox" id="adzUseImg" onchange="adzPngSync()"><span><b>PNG AI</b>: background lapisan 3D biru lembut (layer terpisah, bisa dihapus) dan AI menambahkan ilustrasi grafis PNG transparan yang langsung menempel di kanvas. Jika gambar referensi punya ilustrasi, AI menggambar ulang subjek yang sama (posisi, ukuran, dan pose sama) dalam versi elegan berwarna lembut; makhluk hidup dibuat tanpa wajah dan tanpa leher. Jika referensi tidak punya ilustrasi, AI menentukan sendiri atau mengikuti perintah di bawah. Memakai model gambar Gemini: lebih lambat dan boros kuota (pada Carousel dibuat per slide).</span></label>'+
   '<div id="adzPngBox" style="display:none;padding:2px 0 8px 0">'+
    '<label class="adz-lab" style="margin-top:4px">Perintah PNG AI (opsional)</label><input id="adzPngCmd" class="adz-in" autocomplete="off" spellcheck="false" placeholder="Contoh: mobil, ikhwan keluar rumah, akhwat membaca">'+
    '<div class="adz-hint">Kosongkan jika AI boleh memilih sendiri ilustrasinya atau meniru ilustrasi pada gambar referensi. Isi untuk menentukan ilustrasi apa yang dibuat; pisahkan dengan koma (maksimal 3).</div>'+
@@ -26059,7 +26161,7 @@ function systemPrompt(m){
  const t=systemPromptBase(m);
  if(!pngOn())return t;
  const cmd=pngCmdTxt();
- return t+'\nPNG AI MODE (ON). THESE RULES OVERRIDE every earlier rule about images, people and animals: (1) Output 1 to 3 image layers with cutout:true (never a rectangular photo) and keep the background type gradient or solid (never "image"). (2) Image layer format: {"kind":"image","name":"Ilustrasi ...","imagePrompt":"detailed English description of the subject: what it is, its pose, direction, clothing, proportions and main colors","living":true|false,"fromRef":true|false,"refIndex":1,"cutout":true,"keyColor":"magenta|green","x":,"y":,"w":,"h":} where x,y,w,h (percent) is the box in which the PNG is fitted keeping its own aspect ratio, so give a box with the same aspect as the subject. (3) When the creative brief has illustration.items, create ONE image layer per item with EXACTLY the same x,y,w,h and fromRef, and use its subject and pose as the imagePrompt. (4) Without a brief: if a reference image contains an illustration, create one image layer per illustration with fromRef true and measure its position and size from the reference; otherwise '+(cmd?('use the user PNG command '+JSON.stringify(cmd)+' (one image layer per subject)'):'choose ONE fitting illustration for the topic yourself')+' and place it where the layout is balanced. (5) Layer order: put the image layers right after the background and decoration layers and BEFORE the text layers, so text stays on top; keep all text readable and away from the illustration box (or add a fade or card) unless the reference clearly overlaps them. (6) The look is a soft, elegant graphic PNG with muted harmonious colors that match the poster palette, never harsh or photorealistic. Living beings (people, animals) must be faceless and neckless: set living true and never describe a face; objects, vehicles and buildings are soft elegant graphics. (7) imagePrompt never contains text, letters or numbers. (8) In remix mode keep existing image layers with keepId and add a PNG only if the slide has no illustration.\n';
+ return t+'\nPNG AI MODE (ON). THESE RULES OVERRIDE every earlier rule about images, people and animals: (1) Output 1 to 3 image layers with cutout:true (never a rectangular photo) and keep the background type gradient or solid (never "image"). (2) Image layer format: {"kind":"image","name":"Ilustrasi ...","imagePrompt":"detailed English description of the subject: what it is, its pose, direction, clothing, proportions and main colors","living":true|false,"fromRef":true|false,"refIndex":1,"cutout":true,"keyColor":"magenta|green","x":,"y":,"w":,"h":} where x,y,w,h (percent) is the box in which the PNG is fitted keeping its own aspect ratio, so give a box with the same aspect as the subject. (3) When the creative brief has illustration.items, create ONE image layer per item with EXACTLY the same x,y,w,h and fromRef, and use its subject and pose as the imagePrompt. (4) Without a brief: if a reference image contains an illustration, create one image layer per illustration with fromRef true and measure its position and size from the reference; otherwise '+(cmd?('use the user PNG command '+JSON.stringify(cmd)+' (one image layer per subject)'):'choose ONE fitting illustration for the topic yourself')+' and place it where the layout is balanced. (5) Layer order: put the image layers right after the background and decoration layers and BEFORE the text layers, so text stays on top; keep all text readable and away from the illustration box (or add a fade or card) unless the reference clearly overlaps them. (6) The look is a soft, elegant graphic PNG with muted harmonious colors that match the poster palette, never harsh or photorealistic. Living beings (people, animals) must be faceless and neckless: set living true and never describe a face; objects, vehicles and buildings are soft elegant graphics. (7) imagePrompt never contains text, letters or numbers. (9) The app itself draws a light blue layered paper background: use dark navy text, no dark overlays and no full-canvas decorations. (8) In remix mode keep existing image layers with keepId and add a PNG only if the slide has no illustration.\n';
 }
 function systemPromptBase(m){
  const d=canvasDims(),mx=+(m/d.W*100).toFixed(1),my=+(m/d.H*100).toFixed(1),ratio=(d.W/d.H).toFixed(3);
@@ -26285,9 +26387,151 @@ function pngLiveGuess(l){
  if(l.living===true)return true;if(l.living===false)return false;
  return /\b(man|men|woman|women|person|people|human|boy|girl|child|kid|family|figure|ikhwan|akhwat|muslim|muslimah|ustadz|ustadzah|scholar|worshipper|worshipper|bird|animal|cat|dog|horse|camel|sheep|lion|eagle|fish)\b/i.test(String(l.imagePrompt||''));
 }
+/* ===== v2.8.5: PNG AI lokal gaya kertas berlapis 3D + background lapisan ===== */
+const PP_KW={moon:'bulan|sabit|hilal|crescent|moon',star:'bintang|star',mosque:'masjid|mesjid|mush?oll?a|mosque|menara|minaret',man:'ikhwan|pria|laki|lelaki|ayah|bapak|santri|man|men',woman:'akhwat|wanita|perempuan|ibu|muslimah|woman|women',lantern:'lentera|lampu|pelita|lantern',car:'mobil|car',house:'rumah|house|home',tree:'pohon|taman|kurma|tree|palm',cloud:'awan|cloud',sun:'matahari|mentari|fajar|senja|sun',mount:'gunung|bukit|mountain',book:"qur.?an|mushaf|kitab|buku|book"};
+function ppKinds(t){t=String(t||'').toLowerCase();return Object.keys(PP_KW).filter(function(k){return new RegExp('(^|[^a-z])('+PP_KW[k]+')(nya|ku|mu)?($|[^a-z])').test(t);});}
+const PP_SKY=/^(moon|star|sun|cloud|lantern)$/;
+function ppSky(t){const k=ppKinds(t);return k.length>0&&k.every(function(x){return PP_SKY.test(x);});}
+/* satu potong kertas: isi gradasi lembut + bayangan jatuh */
+function ppPiece(x,u,path,c1,c2,y0,y1){
+ const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,c1);g.addColorStop(1,c2);
+ x.save();x.shadowColor='rgba(33,66,104,0.38)';x.shadowBlur=3.2*u;x.shadowOffsetY=1.6*u;x.fillStyle=g;x.beginPath();path();x.fill();x.restore();
+}
+function ppDraw(x,u,k,o){
+ const W='#ffffff',P='#d5e4f2',B='#9bbad6',D='#5f85aa';
+ const pc=function(f,c1,c2,y0,y1){ppPiece(x,u,f,c1||W,c2||P,y0||0,y1==null?100:y1);};
+ const rc=function(a,b,w,h,r,c1,c2){pc(function(){if(x.roundRect)x.roundRect(a,b,w,h,r||0);else x.rect(a,b,w,h);},c1,c2,b,b+h);};
+ const ci=function(a,b,r,c1,c2){pc(function(){x.arc(a,b,r,0,6.2832);},c1,c2,b-r,b+r);};
+ const poly=function(p,c1,c2){pc(function(){p.forEach(function(q,i){if(i)x.lineTo(q[0],q[1]);else x.moveTo(q[0],q[1]);});x.closePath();},c1,c2);};
+ const arch=function(cx,b,w,h,c){pc(function(){x.moveTo(cx-w/2,b);x.lineTo(cx-w/2,b-h*0.6);x.quadraticCurveTo(cx-w/2,b-h*0.85,cx,b-h);x.quadraticCurveTo(cx+w/2,b-h*0.85,cx+w/2,b-h*0.6);x.lineTo(cx+w/2,b);x.closePath();},c||B,D,b-h,b);};
+ const dome=function(cx,b,r){pc(function(){x.moveTo(cx-r,b);x.bezierCurveTo(cx-r*1.3,b-r,cx-r*0.2,b-r*1.2,cx,b-r*1.75);x.bezierCurveTo(cx+r*0.2,b-r*1.2,cx+r*1.3,b-r,cx+r,b);x.closePath();},W,P,b-r*1.7,b);rc(cx-0.5,b-r*1.75-5,1,6,0);};
+ const spark=function(a,b,r){pc(function(){x.moveTo(a,b-r);x.quadraticCurveTo(a,b,a+r,b);x.quadraticCurveTo(a,b,a,b+r);x.quadraticCurveTo(a,b,a-r,b);x.quadraticCurveTo(a,b,a,b-r);},W,'#eef5fc',b-r,b+r);};
+ if(k==='moon'){
+  const c=document.createElement('canvas');c.width=c.height=Math.ceil(100*u);const y=c.getContext('2d');y.scale(u,u);
+  const g=y.createLinearGradient(15,10,70,95);g.addColorStop(0,'#fffef8');g.addColorStop(1,'#cfe0f1');
+  y.fillStyle=g;y.beginPath();y.arc(48,52,40,0,6.2832);y.fill();y.globalCompositeOperation='destination-out';y.beginPath();y.arc(66,39,34,0,6.2832);y.fill();
+  x.save();x.shadowColor='rgba(33,66,104,0.45)';x.shadowBlur=5*u;x.shadowOffsetY=2.5*u;x.drawImage(c,0,0,100,100);x.restore();c.width=0;
+  spark(76,34,7);spark(87,58,4);
+ }else if(k==='star'){spark(46,52,34);spark(80,20,13);spark(18,18,9);
+ }else if(k==='mosque'){
+  [8,92].forEach(function(a){rc(a-4,30,8,70,1);rc(a-6,45,12,4,1);dome(a,30,5);arch(a,42,3.5,8);});
+  rc(16,66,68,34,1);dome(28,66,9);dome(72,66,9);dome(50,52,19);rc(34,52,32,48,2);
+  arch(50,100,20,36);[23,31,69,77].forEach(function(a){arch(a,90,5,13);});[40,46,54,60].forEach(function(a){arch(a,62,3,7);});
+ }else if(k==='man'||k==='woman'){
+  const hd=o.nohead;
+  if(k==='man'){
+   if(o.walk){poly([[38,82],[46,82],[34,99],[26,99]],D,D);poly([[54,82],[62,82],[72,99],[64,99]],D,D);}else{rc(38,88,8,11,3,D,D);rc(54,88,8,11,3,D,D);}
+   pc(function(){x.moveTo(36,27);x.quadraticCurveTo(50,21,64,27);x.lineTo(72,90);x.quadraticCurveTo(50,95,28,90);x.closePath();},W,P,22,95);
+   if(!hd){ci(50,17,11.5);pc(function(){x.arc(50,15,11.8,3.1416,6.2832);x.closePath();},B,D,3,16);}
+   if(o.pray)poly([[37,33],[46,35],[55,53],[76,42],[78,49],[55,64],[46,58]],W,B);
+   else poly([[37,31],[45,33],[38,63],[30,61]],W,B);
+  }else{
+   pc(function(){x.moveTo(36,35);x.lineTo(64,35);x.lineTo(78,95);x.quadraticCurveTo(50,101,22,95);x.closePath();},W,P,35,100);
+   pc(function(){if(hd){x.moveTo(36,28);x.quadraticCurveTo(50,22,64,28);}else{x.moveTo(36,28);x.bezierCurveTo(33,0,67,0,64,28);}x.quadraticCurveTo(73,50,75,66);x.quadraticCurveTo(50,76,25,66);x.quadraticCurveTo(27,50,36,28);},'#b7cfe5','#7a9fc2',5,75);
+   if(o.pray)poly([[52,53],[76,43],[78,50],[58,65]],W,B);
+  }
+  if(o.book){poly([[58,46],[72,41],[72,55],[58,60]]);poly([[72,41],[86,46],[86,60],[72,55]]);}
+ }else if(k==='lantern'){
+  rc(49,0,2,18,0,D,D);dome(50,34,18);rc(30,34,40,6,2,B,D);poly([[34,40],[66,40],[74,62],[64,86],[36,86],[26,62]],'#fff6d6','#f0d391');
+  [42,50,58].forEach(function(a){arch(a,80,6,30,'#fffdf2');});rc(32,86,36,7,2,B,D);
+ }else if(k==='car'){
+  poly([[24,56],[36,36],[64,36],[79,56]],'#bcd4ea',B);poly([[34,54],[41,42],[49,42],[49,54]],W,P);poly([[54,42],[62,42],[71,54],[54,54]],W,P);
+  rc(6,54,88,24,10,B,D);rc(84,59,8,6,3,'#fff6d6','#f0d391');[27,73].forEach(function(a){ci(a,78,11,D,'#2f5379');ci(a,78,4.5);});
+ }else if(k==='house'){rc(18,48,64,52,2);poly([[8,52],[50,18],[92,52]],B,D);arch(50,100,18,34);rc(25,62,13,14,2,B,D);rc(62,62,13,14,2,B,D);
+ }else if(k==='tree'){rc(46,55,8,45,3,B,D);[[34,48,20],[66,48,20],[50,30,24],[50,52,18]].forEach(function(q){ci(q[0],q[1],q[2],'#d3e8e0','#86b3a8');});
+ }else if(k==='cloud'){pc(function(){x.arc(30,62,18,1.5708,4.7124);x.arc(48,46,22,3.1416,6.0);x.arc(72,62,18,4.4,1.5708);x.closePath();},W,P,24,80);
+ }else if(k==='sun'){ci(50,50,40,'#fffdf0','#fbeec4');ci(50,50,28,'#fff3cc','#f3d58c');
+ }else if(k==='mount'){poly([[2,95],[34,36],[68,95]],'#bdd3e8',B);poly([[34,95],[68,48],[99,95]],W,P);
+ }else if(k==='book'){poly([[30,62],[70,98],[60,98],[50,86],[40,98],[30,98],[70,62]],B,D);
+  pc(function(){x.moveTo(50,30);x.quadraticCurveTo(30,18,8,28);x.lineTo(8,70);x.quadraticCurveTo(30,60,50,74);x.quadraticCurveTo(70,60,92,70);x.lineTo(92,28);x.quadraticCurveTo(70,18,50,30);},W,P,20,74);
+  rc(49.3,31,1.4,42,0,B,B);
+ }
+}
+/* rangkai satu PNG transparan dari deskripsi; null bila subjek tidak ada di pustaka lokal */
+function ppRender(text){
+ let ks=ppKinds(text);const t=String(text||'').toLowerCase();
+ const group=/jama+h|rombongan|keluarga/.test(t),pray=/berdoa|\bdoa|sh?a?lat|sholat|pray/.test(t);
+ if((group||pray)&&!ks.some(function(k){return k==='man'||k==='woman';})&&(group||!ks.length))ks.push('man');
+ if(!ks.length)return null;
+ if(ks.indexOf('moon')>=0)ks=ks.filter(function(k){return k!=='star';});
+ const o={nohead:cfg.pngBeing==='nohead',walk:/jalan|keluar|pergi|walk/.test(t),pray:pray,book:/baca|read/.test(t)};
+ if(o.book)ks=ks.filter(function(k){return k!=='book'||ks.length===1;});
+ const fg=ks.filter(function(k){return k==='man'||k==='woman';}),bg=ks.filter(function(k){return fg.indexOf(k)<0;}).slice(0,3);
+ if(fg.length&&(group||/\b(dua|tiga|2|3)\b/.test(t))){const n=group||/tiga|3/.test(t)?3:2;while(fg.length<n)fg.push(fg[0]);}
+ const items=[];let w=0;
+ bg.forEach(function(k){items.push([k,w,0,1]);w+=104;});
+ if(fg.length){
+  const sc=bg.length?0.55:1,step=58*sc;
+  const x0=bg.length?Math.max(0,w/2-step*fg.length/2)-20*sc:-20;
+  fg.forEach(function(k,i){items.push([k,x0+i*step,100*(1-sc)+(bg.length?6:0),sc]);});
+  w=Math.max(w,x0+20*sc+step*fg.length);
+ }
+ const pad=9,u=8,uu=Math.min(u,1200/(w+pad*2));
+ const c=document.createElement('canvas');c.width=Math.round((Math.max(w,30)+pad*2)*uu);c.height=Math.round((106+pad*2)*uu);const x=c.getContext('2d');
+ items.forEach(function(it){x.save();x.scale(uu,uu);x.translate(pad+it[1],pad+it[2]);x.scale(it[3],it[3]);ppDraw(x,uu*it[3],it[0],o);x.restore();});
+ const r={url:c.toDataURL('image/png'),w:c.width,h:c.height,cut:true};c.width=0;c.height=0;return r;
+}
+/* background kertas berlapis: lubang bergelombang, bagian tengah tetap terang untuk teks */
+let PP_BG=null;
+function ppBackground(W,H){
+ const key=W+'x'+H;if(PP_BG&&PP_BG.key===key)return PP_BG.url;
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=rng(W+H);
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#dbe9f5');g.addColorStop(1,'#b7d0e6');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const cols=['#a9c5de','#6c91b5','#8faecc','#bcd3e7','#dbe8f3','#f2f7fb'],ins=[0.12,0.098,0.076,0.055,0.034,0.012];
+ cols.forEach(function(col,i){
+  const m=ins[i]*W,my=m*0.72,r=W*(0.2+i*0.035),p1=R()*6.28,p2=R()*6.28,pts=[];
+  const x0=m,x1=W-m,y0=my,y1=H-my;
+  const side=function(ax,ay,bx,by,nx,ny){for(let k=0;k<40;k++){const t=k/40;pts.push([ax+(bx-ax)*t,ay+(by-ay)*t,nx,ny]);}};
+  const corner=function(cx,cy,a){for(let k=0;k<14;k++){const q=a+k/14*1.5708;pts.push([cx+Math.cos(q)*r,cy+Math.sin(q)*r,-Math.cos(q),-Math.sin(q)]);}};
+  side(x0+r,y0,x1-r,y0,0,1);corner(x1-r,y0+r,-1.5708);side(x1,y0+r,x1,y1-r,-1,0);corner(x1-r,y1-r,0);
+  side(x1-r,y1,x0+r,y1,0,-1);corner(x0+r,y1-r,1.5708);side(x0,y1-r,x0,y0+r,1,0);corner(x0+r,y0+r,3.1416);
+  const hole=pts.map(function(p,k){const s=k/pts.length*6.2832,a=W*0.011*(Math.sin(s*7+p1)+0.5*Math.sin(s*11+p2));return [p[0]+p[2]*a,p[1]+p[3]*a];});
+  const path=function(){x.beginPath();hole.forEach(function(p,k){if(k)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1]);});x.closePath();};
+  const frame=function(){path();x.rect(-W,-H,W*3,H*3);};
+  x.save();x.shadowColor='rgba(31,62,100,0.42)';x.shadowBlur=W*0.022;x.shadowOffsetY=W*0.007;x.fillStyle=col;frame();x.fill('evenodd');x.restore();
+  path();x.strokeStyle='rgba(255,255,255,0.45)';x.lineWidth=Math.max(1,W*0.0018);x.stroke();
+  if(i===4){ /* motif bintang delapan halus di dua sudut */
+   x.save();frame();x.clip('evenodd');x.strokeStyle='rgba(111,145,181,0.3)';x.lineWidth=Math.max(1,W*0.0014);const S=W*0.06;
+   [[W*0.66,0],[0,H-W*0.34]].forEach(function(o){for(let a=0;a<6;a++)for(let b=0;b<6;b++){const px=o[0]+a*S,py=o[1]+b*S;[0,0.7854].forEach(function(q){x.save();x.translate(px,py);x.rotate(q);x.strokeRect(-S*0.34,-S*0.34,S*0.68,S*0.68);x.restore();});}});
+   x.restore();
+  }
+ });
+ PP_BG={key:key,url:c.toDataURL('image/jpeg',0.93)};c.width=0;c.height=0;return PP_BG.url;
+}
+/* teks gelap dan dekorasi terang agar selalu terbaca di atas lapisan biru muda */
+function ppPrep(L){
+ L.forEach(function(l){
+  if(!l||l._skip)return;
+  if(l.kind==='fade'||(l.kind==='shape'&&l.bleed)||(l.kind==='asset'&&!/^(brush|scribble|ribbon|gradbar|ring|divider)$/.test(l.art))){l._skip=true;return;}
+  if(l.kind==='text'){l.color=(+l.size||0)>=6?'#143a63':'#1b3b5e';l.gradient=l.stroke=l.extrude=l.glow=l.innerShadow=l.highlight=null;l.opacity=1;
+   l.shadow={color:'#ffffff',blur:6,distance:0,opacity:0.8};if(l.accent)l.accent.color='#1f5c92';}
+  else if(l.kind==='shape'){l.color='#ffffff';l.opacity=0.55;l.borderColor='#8fb0cc';l.blend='normal';}
+  else if(l.kind==='asset'){l.color='#a9c6e0';l.color2='#c9dcee';l.blend='normal';}
+ });
+}
+/* masukkan semua teks ke area terang lalu pasang background sebagai layer paling bawah (terkunci, bisa dihapus) */
+async function ppFinish(target,d){
+ const els=target.elements,pics=els.filter(function(e){return e.type==='image'&&e._adz&&e._adz.kind==='image';});
+ const low=pics.some(function(e){return e.y>d.H*0.6;}),sky=pics.some(function(e){return e.y<d.H*0.28;});
+ const grp=els.filter(function(e){return e.type!=='image'&&!(e._adz&&(e._adz.logo||e._adz.bleed))||(e._adz&&e._adz.kind==='asset'&&!e._adz.bleed);}).filter(function(e){return !(e._adz&&e._adz.footer&&els.some(function(q){return q._adz&&q._adz.nm==='latar username';}));});
+ if(grp.length){
+  const bx=grp.map(boxOf),l=Math.min.apply(null,bx.map(function(b){return b.l;})),r=Math.max.apply(null,bx.map(function(b){return b.r;})),t=Math.min.apply(null,bx.map(function(b){return b.t;})),b=Math.max.apply(null,bx.map(function(q){return q.b;}));
+  const top=d.H*Math.max(sky?0.22:0.11,AX.plan?AX.plan.zonePct/100+0.01:0),bot=d.H*(low?0.69:0.89);
+  const k=Math.min(1,d.W*0.7/(r-l),(bot-top)/(b-t));
+  grp.forEach(function(e){
+   e.x=d.W/2+(e.x-(l+r)/2)*k;e.y=(top+bot)/2+(e.y-(t+b)/2)*k;e.width*=k;if(e.height)e.height*=k;
+   if(e.type==='text'){e.fontSize=Math.floor(e.fontSize*k);e.letterSpacing=(e.letterSpacing||0)*k;}
+   e._calculatedHeight=null;e._renderedW=null;e._cachedCanvas=null;e._cachedHash=null;
+  });
+ }
+ const url=ppBackground(d.W,d.H),img=getImageFromCache(url);await waitImg(img);
+ const e=imageBase(img,url,d.W/2,d.H/2,d.W,d.H,0,1);e.locked=true;
+ e._adz={kind:'paper',logo:true,bleed:true,name:'Background lapisan 3D',nm:'background lapisan',idx:3000};
+ els.unshift(e);
+}
 function pngPrompt(p,key,living){
  const kc=key==='green'?'pure green (#00FF00)':'pure magenta (#FF00FF)';
- return 'Create ONE isolated graphic illustration for a poster: '+p+'. STYLE: elegant modern flat vector graphic with soft, muted, harmonious colors (gentle gradients, smooth clean shapes, subtle soft shading), refined and calm; no harsh black outlines, no photorealism, no 3D render, no glossy effects. '+(living?(pngLivingRule()+' '):'Objects, vehicles and buildings are drawn as clean elegant graphics with soft colors. ')+'Subject centered, fully visible, not cropped by the frame, generous empty margin around it. The background MUST be one perfectly flat uniform solid '+kc+' color: no gradient, no floor, no cast shadow, no texture, no border, no vignette, and never use that color inside the subject. No text, letters, numbers, logos or watermarks.';
+ return 'Create ONE isolated graphic illustration for a poster: '+p+'. STYLE: smooth layered paper-cut art with a gentle 2.5D depth, white and soft pastel blue shapes, gentle gradients, soft inner shading, clean edges; no black outlines, no photorealism, no glossy effects, no glow, halo, circle or frame behind the subject. '+(living?(pngLivingRule()+' '):'Objects, vehicles and buildings are drawn as clean elegant graphics with soft colors. ')+'Subject centered, fully visible, not cropped by the frame, generous empty margin around it. The background MUST be one perfectly flat uniform solid '+kc+' color: no gradient, no floor, no cast shadow, no texture, no border, no vignette, and never use that color inside the subject. No text, letters, numbers, logos or watermarks.';
 }
 function pngRefNote(p){
  return ' The attached image is the REFERENCE POSTER. Find the illustrated subject that matches this description: '+p+' and redraw ONLY that subject: the same kind of subject, the same pose, the same direction, the same proportions and a softened version of its colors. Ignore the reference text, layout, frames and background. Do not copy any face.';
@@ -26295,6 +26539,20 @@ function pngRefNote(p){
 /* pastikan ada ilustrasi bila PNG AI aktif (cadangan bila model rancangan lupa menambahkan) */
 function pngEnsure(L,brief,d){
  const num=function(v,def){v=parseFloat(v);return isFinite(v)?v:def;};
+ const cm=pngCmdTxt().split(/[,;\n]+/).map(function(t){return t.trim();}).filter(Boolean).slice(0,3);
+ if(cm.length){ /* v2.8.5: subjek mengikuti kolom Perintah PNG AI */
+  const old=[];for(let i=L.length-1;i>=0;i--){const l=L[i];if(l&&l.kind==='image'&&!l.keepId&&!l._res){old.unshift(l);L.splice(i,1);}}
+  const ground=cm.filter(function(c){return !ppSky(c);});let gi=0,si=0;
+  const add=cm.map(function(c,i){
+   const o=old[i]&&old[i].fromRef?old[i]:null;let b;
+   if(o)b=[num(o.x,25),num(o.y,50),num(o.w,50),num(o.h,30)];
+   else if(ppSky(c)){b=[si%2?66:12,si>1?14:6,22,15];si++;}
+   else{const n=ground.length,w=n===1?64:(n===2?40:30);b=[n===1?18:(n===2?9+gi*42:4+gi*31),70,w,24];gi++;}
+   return {kind:'image',name:'Ilustrasi PNG '+(i+1),imagePrompt:c,fromRef:!!o,refIndex:o?o.refIndex:1,cutout:true,keyColor:i%2?'green':'magenta',x:b[0],y:b[1],w:b[2],h:b[3],radius:0};
+  });
+  let at=L.findIndex(function(l){return l&&l.kind==='text'&&!l._skip;});if(at<0)at=L.length;
+  L.splice.apply(L,[at,0].concat(add));return add.length;
+ }
  let have=0;
  L.forEach(function(l){
   if(!l||l.kind!=='image'||l.keepId)return;
@@ -26353,7 +26611,8 @@ async function keyOut(src,maxSide){
    if(al>0.02){p[o]=Math.max(0,Math.min(255,(p[o]-br*(1-al))/al));p[o+1]=Math.max(0,Math.min(255,(p[o+1]-bg*(1-al))/al));p[o+2]=Math.max(0,Math.min(255,(p[o+2]-bb*(1-al))/al));}}
   const px=i%w,py=(i/w)|0;push(px+1,py);push(px-1,py);push(px,py+1);push(px,py-1);}
  const ratio=cleared/(w*h);
- if(ratio<0.05||ratio>0.93){c.width=0;c.height=0;return null;}
+ let vis=0,solid=0;for(let i=3;i<p.length;i+=4){if(p[i]>24){vis++;if(p[i]>200)solid++;}}
+ if(ratio<0.05||ratio>0.93||solid<vis*0.55){c.width=0;c.height=0;return null;}
  x.putImageData(id,0,0);
  let l=w,t=h,r=-1,b=-1;
  for(let yy=0;yy<h;yy++){for(let xx=0;xx<w;xx++){if(p[(yy*w+xx)*4+3]>24){if(xx<l)l=xx;if(xx>r)r=xx;if(yy<t)t=yy;if(yy>b)b=yy;}}}
@@ -27142,6 +27401,7 @@ function addExtrusions(target,d){
  target.elements=out;
 }
 async function compose(target,L,d,m,keepSrc,noRender){
+ if(cfg.useImages)ppPrep(L);
  const els=[],used={};
  for(let i=0;i<L.length;i++){
   const l=L[i];if(!l||typeof l!=='object'||l._skip)continue;
@@ -27172,6 +27432,7 @@ async function compose(target,L,d,m,keepSrc,noRender){
  await finalizeAssets(target.elements);
  await addLogoEls(target,L,d,m);
  await addUserPlate(target,L,d,m);
+ if(cfg.useImages)await ppFinish(target,d);
  if(!noRender)renderAll();
  return res;
 }
@@ -27265,6 +27526,7 @@ function gStart(){
 function gStop(){G.tok++;G.mode='';if(G.el)G.el.classList.remove('on');gFrameHide();G.init=false;}
 function labelFor(e){
  const a=e._adz||{},nm=a.nm||a.name||'';
+ if(a.kind==='paper')return 'Background lapisan 3D';
  if(e.type==='text')return 'Menulis: '+String(e.text||'').replace(/\s+/g,' ').slice(0,26);
  if(a.logo)return 'Logo: '+nm;
  if(e.type==='fade')return 'Gradasi tepi';
@@ -27589,14 +27851,14 @@ async function adzRun(cont,canRetry){
   if(!L.length)throw new Error('AI tidak menghasilkan layer. Coba perintah yang lebih jelas.');
   enforceFooter(L,d);carInject(L,d);
   enforceReadable(L);scrubCopy(L);boostHeadlineShadow(L);
-  const nFx=addAtmosphere(L,d,brief);if(nFx)log('Efek atmosfer PNG: '+nFx+' lapis (blur lembut, di belakang teks) dipasang sesuai tema.','ok');
+  const nFx=cfg.useImages?0:addAtmosphere(L,d,brief);if(nFx)log('Efek atmosfer PNG: '+nFx+' lapis (blur lembut, di belakang teks) dipasang sesuai tema.','ok');
   const nAsset=L.filter(function(l){return l.kind==='asset';}).length;
   step(38,'Rancangan diterima: '+L.length+' layer'+(spec.title?(' · "'+spec.title+'"'):'')+(cfg.assets?(' · '+nAsset+' aset PNG'):''));
   if(S.mode==='ref'&&brief&&brief.illustration&&brief.illustration.needed&&!cfg.useImages)log('Referensi punya ilustrasi. Aktifkan "PNG AI" agar ilustrasi serupa (versi elegan) ikut dibuat sebagai PNG.','wn');
 
   /* 3) gambar AI (opsional): ilustrasi jadi PNG transparan */
   const wantImg=!!cfg.useImages;let imgDone=0,imgFail=0;
-  if(wantImg)pngEnsure(L,brief,d);
+  if(wantImg){pngEnsure(L,brief,d);spec.background={type:'gradient',gradType:'linear',angle:90,colors:['#dbe9f5','#b7d0e6']};}
   const jobs=[];
   if(wantImg)L.forEach(function(l){if(l.kind==='image'&&!l.keepId&&!l._res&&l.imagePrompt&&jobs.length<3)jobs.push({layer:l,prompt:l.imagePrompt,w:clamp(l.w,5,100)/100*d.W,h:clamp(l.h,5,100)/100*d.H});});
   if(jobs.length)step(42,'3/5 Membuat '+jobs.length+' ilustrasi PNG AI dengan '+cfg.imageModel+' ...');else step(42,wantImg?'3/5 PNG AI: tidak ada ilustrasi baru yang perlu dibuat.':'3/5 Tanpa PNG AI (aset PNG lokal tetap dibuat).');
@@ -27606,8 +27868,11 @@ async function adzRun(cont,canRetry){
     const lyr=job.layer,living=pngLiveGuess(lyr);
     let key=lyr.keyColor==='green'?'green':'magenta';
     const rf=(lyr.fromRef&&S.refs.length)?S.refs[Math.max(0,Math.min(S.refs.length-1,(parseInt(lyr.refIndex)||1)-1))].url:null;
+    let k=(rf||(!pngCmdTxt()&&ppKinds(job.prompt).length>2))?null:ppRender(job.prompt);
+    if(!k){
+     try{
     let raw=await genImage(pngPrompt(job.prompt,key,living),job.w,job.h,rf,rf?pngRefNote(job.prompt):'');
-    let k=await keyOut(raw,1400);
+    k=await keyOut(raw,1400);
     if(!k){
      key=key==='green'?'magenta':'green';
      log('  latar PNG belum bersih, mencoba sekali lagi dengan warna kunci '+key,'wn');
@@ -27615,6 +27880,13 @@ async function adzRun(cont,canRetry){
      k=await keyOut(raw,1400);
     }
     if(!k)throw new Error('latar PNG tidak bisa dipotong bersih (ilustrasi tidak dipasang agar tidak tampil sebagai kotak)');
+     }catch(e){
+      if(/Dibatalkan/.test(e.message))throw e;
+      k=ppRender(job.prompt)||(pngCmdTxt()?null:ppRender('masjid'));
+      if(!k)throw e;
+      log('  Gemini gagal ('+e.message+'), dipakai gambar lokal.','wn');
+     }
+    }
     lyr._res={url:k.url,w:k.w,h:k.h,cut:true};
     imgDone++;log('  ilustrasi PNG '+imgDone+' selesai ('+(lyr.name||'Ilustrasi')+')'+(rf?' · meniru referensi':''),'ok');
     setProg(Math.max(S.pct,42+imgDone/jobs.length*18));
@@ -28557,6 +28829,18 @@ function buildBackground(B,d,imgSrc){
 <script>
 /* ===== v2.8.4: tampilan geser bersih + mode geser cepat + petunjuk pemula ===== */
 let _qmOn=false,_qmViewT=0,_qmRepT=0,_qmRepI=0;
+/* v2.8.6: petunjuk baru hilang total setelah mode geser cepat diaktifkan 7x */
+const QM_LEARN_TARGET=7;
+let _qmUsesMem=0;
+function _qmUses(){
+    let n=0;try{n=parseInt(localStorage.getItem('qmUses'),10)||0;}catch(e){}
+    return Math.max(n,_qmUsesMem);
+}
+function _qmCountUse(){
+    const n=_qmUses()+1;
+    _qmUsesMem=n;
+    try{localStorage.setItem('qmUses',String(n));}catch(e){}
+}
 function _qmNudgeView(){
     selBox.style.setProperty('--nk',1/Math.max(.1,userZoomScale));
     selBox.classList.add('nudging');
@@ -28593,7 +28877,7 @@ function _qmToggle(){
     stopDpadHold();_qmViewEnd();
     selBox.classList.toggle('qm',_qmOn);
     _qmLabel();_qmPlace();
-    if(_qmOn){try{localStorage.setItem('qmLearned','1');}catch(e){}}
+    if(_qmOn)_qmCountUse();
     showToast(_qmOn?'⚡ Geser cepat AKTIF. Ketuk 2x tombol angka untuk keluar':'Geser cepat nonaktif');
 }
 (function(){
@@ -28635,7 +28919,7 @@ function _qmToggle(){
     },stopRep));
 
     /* Petunjuk pemula: hanya saat elemen terpilih, layar diam 2,5 dtk, dan tombolnya benar-benar terlihat.
-       Tampil 3 dtk, jeda 6 dtk, maks 3x per elemen dan 6x per sesi; berhenti selamanya setelah fitur dipakai. */
+       Tampil 3 dtk, jeda 6 dtk, maks 3x per elemen; berhenti selamanya setelah mode geser cepat diaktifkan 7x. */
     const tip=document.createElement('div');
     tip.id='qmTip';tip.textContent='Ketuk 2x untuk geser cepat';
     document.body.appendChild(tip);
@@ -28650,8 +28934,7 @@ function _qmToggle(){
         if(_qmOn&&!(e.target.closest&&e.target.closest('#stalkContainer')))setTimeout(_qmPlace,60);
     });
     const timer=setInterval(()=>{
-        let learned=false;try{learned=localStorage.getItem('qmLearned')==='1';}catch(e){}
-        if(learned||total>=6){clearInterval(timer);return;}
+        if(_qmUses()>=QM_LEARN_TARGET){clearInterval(timer);hide();return;}
         const el=getActiveElement(),now=Date.now();
         if(!el||el.locked||_qmOn||dragMode||_dpad||isEditingText||appMode==='drawing'||document.hidden||!selBox.classList.contains('active'))return;
         if(perId!==el.id){perId=el.id;per=0;}
