@@ -1,12 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.8.0
+Arsip Dakwah Manhaj Salaf - Update v2.8.1
+
+v2.8.1:
+1. KOMUNITAS TANPA PASSWORD: akun dibuat dari sidik browser + perangkat (tanpa Gmail). Pendaftaran berisi nama, tanggal lahir, jenis kelamin, hobi, dan status manhaj; ID publik berbentuk ARS-XXXXXX. Data tersimpan di Cloudflare D1 lewat Worker arsip-users, bukan di repo.
+2. Tombol Suka (ikon hati, dibedakan dari Disimpan/penanda) dan Komentar di tiap kartu poster dan jendela detail; hitungan diambil per kelompok dan di-cache agar hemat permintaan.
+3. Menu sidebar baru: Profil Saya dan Masukan / Saran / Lapor Bug. Chat global dan chat pribadi menyusul di v2.8.2.
 
 v2.8.0:
 1. AKAR MASALAH POSTER MAKER LAMBAT DIPERBAIKI: di latar belakang arsip mengukur ukuran SEMUA file poster (HEAD/GET tanpa cache, bahkan mengunduh penuh gambar bila content-length tidak ada) lewat antrean hingga 10 permintaan bersamaan ke server yang sama dengan /maker. Permintaan halaman Maker ikut antre di belakangnya, sehingga terasa lama padahal di tab baru langsung terbuka. Kini sebelum pindah, semua kerja jaringan latar (pengukur ukuran, antrean, pemuatan riwayat) dihentikan seketika, sehingga halaman Maker langsung mendapat jalur penuh. Pengukur latar juga tidak lagi berjalan setelah proses pindah dimulai.
 2. Pertanyaan "beralih atau tidak" kini hanya muncul bila ada gambar poster yang benar-benar masih diunduh di layar; kerja latar yang tak terlihat tidak lagi dihitung sebagai unduhan tertunda.
 
-v2.7.9:
-1. POSTER MAKER LANGSUNG & SEDERHANA: tombol Poster Maker kini langsung membuka https://file-dakwah-muhram-of.pages.dev/maker seperti tautan biasa. Bila ada unduhan yang masih berlangsung, muncul pertanyaan beralih atau tidak; bila tidak ada, langsung beralih.
 -->
 
 <!DOCTYPE html>
@@ -1109,6 +1112,25 @@ v2.7.9:
         .feed-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:30000;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:999px;background:#1a1a1a;border:1px solid #D4AF37;color:#F1D27A;font-size:12.5px;font-weight:700;text-align:center;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;}
         .feed-toast.show{opacity:1;transform:translate(-50%,0);}
         @media (prefers-reduced-motion:reduce){.poster.pn-flash{animation:none;}.ft-menu,.feed-toast,.ft-chev{transition-duration:.01s !important;}}
+
+        /* v2.8.1: KOMUNITAS (akun sidik-perangkat, suka, komentar, masukan) */
+        .kom-row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+        .kom-b{display:flex;align-items:center;gap:6px;background:transparent;color:#D4AF37;border:1px solid rgba(212,175,55,.6);padding:6px 14px;border-radius:25px;font-size:13px;font-weight:bold;cursor:pointer;transition:.25s}
+        .kom-b:hover{background:rgba(212,175,55,.15)}
+        .kom-b.on{background:#E0627A;border-color:#E0627A;color:#fff}.kom-b.on .ic{--ic-g:#fff;--ic-a:#fff;fill:#fff}
+        .kom-b i{font-style:normal;min-width:8px}
+        #post-list.compact-view .kom-row{display:none}
+        .kom-ov{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:100000;display:flex;align-items:flex-end;justify-content:center}
+        .kom-sh{width:100%;max-width:520px;max-height:88vh;overflow:auto;background:#141414;border:1px solid rgba(212,175,55,.4);border-radius:22px 22px 0 0;padding:18px 16px 22px;color:#eee}
+        .kom-sh h3{color:#D4AF37;margin-bottom:6px;font-size:17px}.kom-sh p.s{color:#9a9a9a;font-size:12px;margin-bottom:10px;line-height:1.5}
+        .kom-sh label{display:block;font-size:12px;color:#bbb;margin:9px 0 3px}
+        .kom-sh input,.kom-sh select,.kom-sh textarea{width:100%;background:#0b0b0b;color:#fff;border:1px solid #3a3a3a;border-radius:10px;padding:9px;font:inherit;font-size:14px}
+        .kom-sh textarea{min-height:80px;resize:vertical}
+        .kom-go{margin-top:14px;width:100%;background:#D4AF37;color:#111;border:0;border-radius:12px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer}
+        .kom-ln{background:none;border:0;color:#D4AF37;text-decoration:underline;font-size:12px;margin-top:10px;cursor:pointer}
+        .kom-cm{border-top:1px solid #262626;padding:9px 0;font-size:13px;line-height:1.45;word-break:break-word}
+        .kom-cm b{color:#D4AF37}.kom-cm small{color:#777;margin-left:6px}.kom-cm button{float:right;background:none;border:0;color:#c66;font-size:11px;cursor:pointer}
+        .kom-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#D4AF37;color:#111;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:bold;z-index:100001;max-width:88vw;text-align:center}
     </style>
 </head>
 <body>
@@ -1286,6 +1308,17 @@ v2.7.9:
             </div>
 
             <div class="sidebar-divider"></div>
+            <div class="sidebar-section-label">Komunitas</div>
+            <div class="sidebar-item" onclick="komBukaProfil()">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
+                <span>Profil Saya</span>
+            </div>
+            <div class="sidebar-item" onclick="komBukaMasukan()">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg></span>
+                <span>Masukan / Lapor Bug</span>
+            </div>
+
+            <div class="sidebar-divider"></div>
             <div class="sidebar-section-label">Media Dakwah</div>
 
             <a href="https://www.instagram.com/tauhidsunnah_id" target="_blank" class="sidebar-item" onclick="closeSidebar()">
@@ -1320,7 +1353,7 @@ v2.7.9:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.0</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.1</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1562,7 +1595,7 @@ v2.7.9:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.8.0';
+        const APP_VERSION = 'v2.8.1';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -4572,6 +4605,161 @@ v2.7.9:
         })();
 
         loadPosters();
+    </script>
+    <script>
+    /* v2.8.1: KOMUNITAS - akun tanpa password (identitas dari sidik browser+perangkat), suka, komentar, masukan */
+    (function(){
+        const API = 'https://arsip-users.mnursurisma.workers.dev';
+        let FP = '', TK = '', ME = null;
+        try { TK = localStorage.getItem('kom_tk') || ''; } catch (e) {}
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        async function sha(s) {
+            try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+            catch (e) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return ('f' + Math.abs(h).toString(16)).padEnd(24, '0') + s.length; }
+        }
+        const fpReady = (async function() {
+            let cv = '', gl = '';
+            try { const c = document.createElement('canvas'); c.width = 200; c.height = 40; const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '15px Arial'; x.fillStyle = '#f60'; x.fillRect(5, 5, 90, 25); x.fillStyle = '#069'; x.fillText('Arsip Dakwah \u2726 fp', 8, 8); cv = c.toDataURL(); } catch (e) {}
+            try { const g = document.createElement('canvas').getContext('webgl'); const d = g && g.getExtension('WEBGL_debug_renderer_info'); gl = d ? g.getParameter(d.UNMASKED_VENDOR_WEBGL) + '|' + g.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) {}
+            const n = navigator, sc = screen;
+            FP = await sha([n.userAgent, n.language, n.platform, sc.width, sc.height, sc.colorDepth, window.devicePixelRatio, Intl.DateTimeFormat().resolvedOptions().timeZone, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, gl, cv].join('~'));
+        })();
+        async function api(path, body) {
+            await fpReady;
+            try {
+                const r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', 'x-fp': FP, 'x-tk': TK }, body: body ? JSON.stringify(body) : undefined });
+                let j = {}; try { j = await r.json(); } catch (e) {}
+                if (r.status === 401) ME = null;
+                return { s: r.status, j: j };
+            } catch (e) { return { s: 0, j: {} }; }
+        }
+        function toast(t) { const d = document.createElement('div'); d.className = 'kom-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2600); }
+        function sheet(html) {
+            const o = document.createElement('div'); o.className = 'kom-ov';
+            o.innerHTML = '<div class="kom-sh">' + html + '</div>';
+            o.addEventListener('click', function(e) { if (e.target === o) o.remove(); });
+            document.body.appendChild(o); return o;
+        }
+        async function perluLogin() {
+            if (ME) return true;
+            if (TK) { const r = await api('/api/me'); if (r.j.me) { ME = r.j.me; return true; } }
+            bukaDaftar(); return false;
+        }
+        function simpanAkun(j) { TK = j.tk; try { localStorage.setItem('kom_tk', TK); } catch (e) {} ME = { uid: j.uid, nama: j.nama }; }
+        function bukaDaftar() {
+            const o = sheet('<h3>Buat ID Komunitas</h3><p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
+                '<label>Nama tampilan</label><input id="kmN" maxlength="30">' +
+                '<label>Tanggal lahir</label><input id="kmT" type="date">' +
+                '<label>Jenis kelamin</label><select id="kmG"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
+                '<label>Hobi</label><input id="kmH" maxlength="60">' +
+                '<label>Bermanhaj salaf?</label><select id="kmM"><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
+                '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini disimpan untuk akun komunitas Arsip Dakwah.</span></label>' +
+                '<button class="kom-go" id="kmS">Daftar</button><button class="kom-ln" id="kmR">Sudah punya ID? Pulihkan</button>');
+            o.querySelector('#kmS').onclick = async function() {
+                const v = id => o.querySelector(id).value;
+                if (!o.querySelector('#kmC').checked) return toast('Centang persetujuan dulu');
+                if (v('#kmN').trim().length < 2 || !v('#kmT')) return toast('Nama dan tanggal lahir wajib diisi');
+                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM') });
+                if (!r.j.tk) return toast('Gagal mendaftar, periksa data dan sambungan');
+                simpanAkun(r.j); o.remove(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.');
+            };
+            o.querySelector('#kmR').onclick = function() {
+                o.remove();
+                const p = sheet('<h3>Pulihkan ID</h3><p class="s">Masukkan ID dan tanggal lahir yang Anda daftarkan. Perangkat ini harus sama dengan saat mendaftar.</p><label>ID (contoh ARS-7K3Q9X)</label><input id="kpU"><label>Tanggal lahir</label><input id="kpT" type="date"><button class="kom-go" id="kpS">Pulihkan</button>');
+                p.querySelector('#kpS').onclick = async function() {
+                    const r = await api('/api/recover', { uid: p.querySelector('#kpU').value, tgl: p.querySelector('#kpT').value });
+                    if (!r.j.tk) return toast('Data tidak cocok dengan perangkat ini');
+                    simpanAkun(r.j); p.remove(); toast('ID dipulihkan: ' + r.j.uid);
+                };
+            };
+        }
+        /* --- statistik suka/komentar (dikelompokkan, di-cache, ringan) --- */
+        const STAT = {}; let tunda = null; const antri = new Set();
+        function gambarBaris(id) {
+            const s = STAT[id] || { l: 0, c: 0, m: 0 };
+            document.querySelectorAll('.kom-row').forEach(function(r) {
+                if (r.dataset.id !== id) return;
+                r.querySelector('.kom-like').classList.toggle('on', !!s.m);
+                r.querySelector('.kom-like i').textContent = s.l; r.querySelector('.kom-cm-b i').textContent = s.c;
+            });
+        }
+        function jadwalStat() {
+            clearTimeout(tunda);
+            tunda = setTimeout(async function() {
+                const ids = Array.from(antri); antri.clear();
+                for (let i = 0; i < ids.length; i += 100) {
+                    const r = await api('/api/stats', { ids: ids.slice(i, i + 100) });
+                    Object.keys(r.j || {}).forEach(function(k) { if (r.j[k] && typeof r.j[k].l === 'number') { STAT[k] = r.j[k]; gambarBaris(k); } });
+                }
+            }, 500);
+        }
+        async function suka(id) {
+            if (!(await perluLogin())) return;
+            const r = await api('/api/like', { cid: id });
+            if (r.j.m == null) return toast('Gagal menyimpan suka');
+            const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 });
+            s.l += r.j.m ? 1 : -1; if (s.l < 0) s.l = 0; s.m = r.j.m; gambarBaris(id);
+        }
+        async function komentar(id) {
+            const o = sheet('<h3>Komentar</h3><div id="kcL"><p class="s">Memuat...</p></div><label>Tulis komentar</label><textarea id="kcT" maxlength="500"></textarea><button class="kom-go" id="kcS">Kirim</button>');
+            async function muat() {
+                const r = await api('/api/comments?cid=' + encodeURIComponent(id)); const L = o.querySelector('#kcL');
+                const rows = r.j.rows || [];
+                L.innerHTML = rows.length ? rows.map(function(c) {
+                    return '<div class="kom-cm">' + (r.j.me && r.j.me === c.uid ? '<button data-d="' + c.id + '">hapus</button>' : '') + '<b>' + esc(c.nama || c.uid) + '</b><small>' + esc(c.uid) + ' \u00b7 ' + new Date(c.ts).toLocaleDateString('id-ID') + '</small><br>' + esc(c.txt) + '</div>';
+                }).join('') : '<p class="s">Belum ada komentar. Jadilah yang pertama.</p>';
+                L.querySelectorAll('button[data-d]').forEach(function(b) { b.onclick = async function() { await api('/api/comment/del', { id: +b.dataset.d }); muat(); const s = STAT[id]; if (s && s.c > 0) { s.c--; gambarBaris(id); } }; });
+            }
+            muat();
+            o.querySelector('#kcS').onclick = async function() {
+                if (!(await perluLogin())) { o.remove(); return; }
+                const t = o.querySelector('#kcT'); if (!t.value.trim()) return;
+                const r = await api('/api/comment', { cid: id, txt: t.value });
+                if (r.s === 429) return toast('Tunggu beberapa detik sebelum komentar lagi');
+                if (!r.j.ok) return toast('Gagal mengirim komentar');
+                t.value = ''; const s = STAT[id] || (STAT[id] = { l: 0, c: 0, m: 0 }); s.c++; gambarBaris(id); muat();
+            };
+        }
+        function bukaMasukan() {
+            const o = sheet('<h3>Masukan / Saran / Lapor Bug</h3><p class="s">Pesan Anda dibaca admin.</p><label>Jenis</label><select id="kfJ"><option value="masukan">Masukan</option><option value="saran">Saran</option><option value="bug">Lapor bug</option></select><label>Pesan</label><textarea id="kfT" maxlength="1000"></textarea><button class="kom-go" id="kfS">Kirim</button>');
+            o.querySelector('#kfS').onclick = async function() {
+                if (!(await perluLogin())) { o.remove(); return; }
+                const t = o.querySelector('#kfT').value; if (t.trim().length < 5) return toast('Tulis minimal 5 huruf');
+                const r = await api('/api/feedback', { jenis: o.querySelector('#kfJ').value, txt: t, info: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + ' | ' + navigator.userAgent.slice(0, 120) });
+                if (!r.j.ok) return toast('Gagal mengirim'); o.remove(); toast('Terima kasih, masukan terkirim');
+            };
+        }
+        async function bukaProfil() {
+            if (!(await perluLogin())) return;
+            sheet('<h3>Profil Saya</h3><p class="s">ID ini dipakai teman untuk menemukan Anda.</p><div class="kom-cm"><b>' + esc(ME.nama) + '</b><br>ID: <span id="kpI">' + esc(ME.uid) + '</span></div><button class="kom-go" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(ME.uid) + '\');this.textContent=\'ID disalin\'">Salin ID</button>');
+        }
+        window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
+        window.komBukaProfil = function() { closeSidebar(); bukaProfil(); };
+        /* --- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) --- */
+        function baris(id) {
+            const d = document.createElement('div'); d.className = 'kom-row'; d.dataset.id = id;
+            d.innerHTML = '<button type="button" class="kom-b kom-like">' + IC('heart') + ' Suka <i>0</i></button><button type="button" class="kom-b kom-cm-b">' + IC('chat') + ' Komentar <i>0</i></button>';
+            d.querySelector('.kom-like').onclick = function(e) { e.stopPropagation(); suka(id); };
+            d.querySelector('.kom-cm-b').onclick = function(e) { e.stopPropagation(); komentar(id); };
+            if (STAT[id]) setTimeout(function() { gambarBaris(id); }, 0); else { antri.add(id); jadwalStat(); }
+            return d;
+        }
+        function pasang() {
+            document.querySelectorAll('#post-list .poster[data-id]').forEach(function(p) {
+                if (p.querySelector(':scope > .kom-row')) return;
+                const t = p.querySelector(':scope > .sosial-actions'); const r = baris(p.dataset.id);
+                if (t && t.parentNode) t.parentNode.insertBefore(r, t); else p.appendChild(r);
+            });
+            const mb = document.getElementById('modalBody');
+            if (mb && !mb.querySelector('.kom-row')) {
+                const b = mb.querySelector('[class*="btn-save-id-"]'); const m = b && /btn-save-id-(\S+)/.exec(b.className);
+                const a = mb.querySelector('.m-actions');
+                if (m && a && a.parentNode) a.parentNode.insertBefore(baris(m[1]), a.nextSibling);
+            }
+        }
+        let obsT = null;
+        new MutationObserver(function() { clearTimeout(obsT); obsT = setTimeout(pasang, 150); }).observe(document.body, { childList: true, subtree: true });
+    })();
     </script>
 </body>
 </html>
