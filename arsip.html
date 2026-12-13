@@ -1,14 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.8.1
+Arsip Dakwah Manhaj Salaf - Update v2.8.2
+
+v2.8.2:
+1. CHAT: menu sidebar Chat Global (semua pengguna) dan Chat Pribadi (ketik ID teman, mis. ARS-XXXXXX, atau pilih dari daftar chat). Pesan diperbarui tiap 5 detik hanya saat jendela terbuka dan tab aktif.
+2. Pendaftaran kini meminta kota dan nomor WhatsApp aktif (hanya terlihat admin; tujuannya dijelaskan di formulir: verifikasi dan menghubungi bila ada laporan penyalahgunaan).
+3. Tombol X untuk menutup di semua jendela komunitas (komentar, masukan, profil, chat, pendaftaran).
 
 v2.8.1:
 1. KOMUNITAS TANPA PASSWORD: akun dibuat dari sidik browser + perangkat (tanpa Gmail). Pendaftaran berisi nama, tanggal lahir, jenis kelamin, hobi, dan status manhaj; ID publik berbentuk ARS-XXXXXX. Data tersimpan di Cloudflare D1 lewat Worker arsip-users, bukan di repo.
 2. Tombol Suka (ikon hati, dibedakan dari Disimpan/penanda) dan Komentar di tiap kartu poster dan jendela detail; hitungan diambil per kelompok dan di-cache agar hemat permintaan.
 3. Menu sidebar baru: Profil Saya dan Masukan / Saran / Lapor Bug. Chat global dan chat pribadi menyusul di v2.8.2.
-
-v2.8.0:
-1. AKAR MASALAH POSTER MAKER LAMBAT DIPERBAIKI: di latar belakang arsip mengukur ukuran SEMUA file poster (HEAD/GET tanpa cache, bahkan mengunduh penuh gambar bila content-length tidak ada) lewat antrean hingga 10 permintaan bersamaan ke server yang sama dengan /maker. Permintaan halaman Maker ikut antre di belakangnya, sehingga terasa lama padahal di tab baru langsung terbuka. Kini sebelum pindah, semua kerja jaringan latar (pengukur ukuran, antrean, pemuatan riwayat) dihentikan seketika, sehingga halaman Maker langsung mendapat jalur penuh. Pengukur latar juga tidak lagi berjalan setelah proses pindah dimulai.
-2. Pertanyaan "beralih atau tidak" kini hanya muncul bila ada gambar poster yang benar-benar masih diunduh di layar; kerja latar yang tak terlihat tidak lagi dihitung sebagai unduhan tertunda.
 
 -->
 
@@ -1131,6 +1132,15 @@ v2.8.0:
         .kom-cm{border-top:1px solid #262626;padding:9px 0;font-size:13px;line-height:1.45;word-break:break-word}
         .kom-cm b{color:#D4AF37}.kom-cm small{color:#777;margin-left:6px}.kom-cm button{float:right;background:none;border:0;color:#c66;font-size:11px;cursor:pointer}
         .kom-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#D4AF37;color:#111;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:bold;z-index:100001;max-width:88vw;text-align:center}
+
+        /* v2.8.2: tombol X, chat */
+        .kom-x{position:sticky;top:0;float:right;margin:-4px -2px 0 8px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:#141414;color:#D4AF37;font-size:20px;line-height:1;cursor:pointer;z-index:2}
+        .kom-tabs{display:flex;gap:8px;margin:6px 0}.kom-tabs button{flex:1;background:transparent;color:#D4AF37;border:1px solid rgba(212,175,55,.5);border-radius:20px;padding:7px;font-weight:bold;cursor:pointer}
+        .kom-tabs button.on{background:#D4AF37;color:#111}
+        .kom-chl{height:min(46vh,380px);overflow:auto;background:#0b0b0b;border-radius:10px;padding:8px;margin:8px 0}
+        .kom-m{max-width:86%;margin:5px 0;padding:6px 10px;border-radius:12px;background:#1d1d1d;font-size:13px;line-height:1.4;word-break:break-word}
+        .kom-m b{color:#D4AF37}.kom-m small{color:#777;margin-left:6px}.kom-m.me{margin-left:auto;background:rgba(212,175,55,.16)}
+        .kom-snd{display:flex;gap:8px;align-items:center}.kom-snd input{flex:1}.kom-snd .kom-go{width:auto;margin:0;padding:10px 16px}
     </style>
 </head>
 <body>
@@ -1309,6 +1319,14 @@ v2.8.0:
 
             <div class="sidebar-divider"></div>
             <div class="sidebar-section-label">Komunitas</div>
+            <div class="sidebar-item" onclick="komBukaChat('g')">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg></span>
+                <span>Chat Global</span>
+            </div>
+            <div class="sidebar-item" onclick="komBukaChat('p')">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-send"/></svg></span>
+                <span>Chat Pribadi</span>
+            </div>
             <div class="sidebar-item" onclick="komBukaProfil()">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
                 <span>Profil Saya</span>
@@ -1353,7 +1371,7 @@ v2.8.0:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.1</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.2</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1595,7 +1613,7 @@ v2.8.0:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.8.1';
+        const APP_VERSION = 'v2.8.2';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -4636,7 +4654,8 @@ v2.8.0:
         function toast(t) { const d = document.createElement('div'); d.className = 'kom-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2600); }
         function sheet(html) {
             const o = document.createElement('div'); o.className = 'kom-ov';
-            o.innerHTML = '<div class="kom-sh">' + html + '</div>';
+            o.innerHTML = '<div class="kom-sh"><button type="button" class="kom-x" aria-label="Tutup">&times;</button>' + html + '</div>';
+            o.querySelector('.kom-x').onclick = function() { o.remove(); };
             o.addEventListener('click', function(e) { if (e.target === o) o.remove(); });
             document.body.appendChild(o); return o;
         }
@@ -4652,14 +4671,18 @@ v2.8.0:
                 '<label>Tanggal lahir</label><input id="kmT" type="date">' +
                 '<label>Jenis kelamin</label><select id="kmG"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
                 '<label>Hobi</label><input id="kmH" maxlength="60">' +
+                '<label>Kota / kabupaten</label><input id="kmK" maxlength="40">' +
+                '<label>Nomor WhatsApp aktif</label><input id="kmW" type="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx"><p class="s" style="margin:4px 0 0">Hanya dilihat admin, tidak tampil ke pengguna lain. Dipakai untuk verifikasi akun dan untuk menghubungi Anda bila ada laporan penyalahgunaan seperti spam, ancaman, atau niat buruk.</p>' +
                 '<label>Bermanhaj salaf?</label><select id="kmM"><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
-                '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini disimpan untuk akun komunitas Arsip Dakwah.</span></label>' +
+                '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini, termasuk nomor WhatsApp, disimpan dan dipakai untuk verifikasi serta menghubungi saya bila ada laporan penyalahgunaan.</span></label>' +
                 '<button class="kom-go" id="kmS">Daftar</button><button class="kom-ln" id="kmR">Sudah punya ID? Pulihkan</button>');
             o.querySelector('#kmS').onclick = async function() {
                 const v = id => o.querySelector(id).value;
                 if (!o.querySelector('#kmC').checked) return toast('Centang persetujuan dulu');
                 if (v('#kmN').trim().length < 2 || !v('#kmT')) return toast('Nama dan tanggal lahir wajib diisi');
-                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM') });
+                if (v('#kmK').trim().length < 2) return toast('Isi kota atau kabupaten');
+                if (!/^(\+?62|0)\d{8,13}$/.test(v('#kmW').replace(/[\s-]/g, ''))) return toast('Nomor WhatsApp belum benar (contoh 08123456789)');
+                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW') });
                 if (!r.j.tk) return toast('Gagal mendaftar, periksa data dan sambungan');
                 simpanAkun(r.j); o.remove(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.');
             };
@@ -4733,6 +4756,54 @@ v2.8.0:
             if (!(await perluLogin())) return;
             sheet('<h3>Profil Saya</h3><p class="s">ID ini dipakai teman untuk menemukan Anda.</p><div class="kom-cm"><b>' + esc(ME.nama) + '</b><br>ID: <span id="kpI">' + esc(ME.uid) + '</span></div><button class="kom-go" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + esc(ME.uid) + '\');this.textContent=\'ID disalin\'">Salin ID</button>');
         }
+        async function bukaChat(tab) {
+            if (!(await perluLogin())) return;
+            const o = sheet('<h3>Chat</h3><div class="kom-tabs"><button type="button" data-t="g">Global</button><button type="button" data-t="p">Pribadi</button></div><div id="chB"></div>');
+            const B = o.querySelector('#chB'); let room = '', last = 0, tm = null;
+            const hidup = function() { return document.body.contains(o); };
+            function pesan(c) { const me = c.uid === ME.uid; return '<div class="kom-m' + (me ? ' me' : '') + '"><b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b>' + (me ? '' : '<small>' + esc(c.uid) + '</small>') + '<br>' + esc(c.txt) + '</div>'; }
+            async function poll() {
+                clearTimeout(tm); if (!hidup() || !room) return;
+                if (document.visibilityState === 'visible') {
+                    const r = await api('/api/chat?room=' + encodeURIComponent(room) + '&after=' + last);
+                    const L = B.querySelector('#chL'), rows = r.j.rows || [];
+                    if (L && r.s === 200 && rows.length) { const bawah = !last || L.scrollHeight - L.scrollTop - L.clientHeight < 60; L.insertAdjacentHTML('beforeend', rows.map(pesan).join('')); last = rows[rows.length - 1].id; if (bawah) L.scrollTop = L.scrollHeight; }
+                }
+                tm = setTimeout(poll, 5000);
+            }
+            function tab_(t) { o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.classList.toggle('on', b.dataset.t === t); }); }
+            function ruang(r, judul) {
+                room = r; last = 0;
+                B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk">&larr; Daftar chat</button> ' + esc(judul) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') +
+                    '<div id="chL" class="kom-chl"></div><div class="kom-snd"><input id="chT" maxlength="300" placeholder="Tulis pesan"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
+                const t = B.querySelector('#chT');
+                async function kirim() {
+                    const v = t.value.trim(); if (!v) return;
+                    const x = await api('/api/chat', { room: room, txt: v });
+                    if (x.s === 429) return toast('Pelan-pelan, tunggu sebentar');
+                    if (!x.j.ok) return toast('Pesan gagal terkirim'); t.value = ''; poll();
+                }
+                B.querySelector('#chS').onclick = kirim; t.onkeydown = function(e) { if (e.key === 'Enter') kirim(); };
+                if (judul) B.querySelector('#chBk').onclick = daftar;
+                poll();
+            }
+            async function daftar() {
+                room = ''; clearTimeout(tm);
+                B.innerHTML = '<label>Chat ke ID teman</label><div class="kom-snd"><input id="chI" maxlength="12" placeholder="ARS-XXXXXX"><button type="button" class="kom-go" id="chG">Mulai</button></div><div id="chD"><p class="s">Memuat...</p></div>';
+                B.querySelector('#chG').onclick = async function() {
+                    const id = B.querySelector('#chI').value.trim().toUpperCase(); if (!id) return;
+                    const r = await api('/api/chat?room=' + encodeURIComponent(id) + '&after=0');
+                    if (r.s !== 200) return toast('ID tidak ditemukan'); ruang(id, id);
+                };
+                const r = await api('/api/threads'), D = B.querySelector('#chD'); if (!D) return;
+                const rows = r.j.rows || [];
+                D.innerHTML = rows.length ? rows.map(function(c) { return '<div class="kom-cm" data-u="' + esc(c.uid) + '" style="cursor:pointer"><b>' + esc(c.nama) + '</b><small>' + esc(c.uid) + '</small><br>' + esc(c.last) + '</div>'; }).join('') : '<p class="s">Belum ada chat pribadi. Masukkan ID teman di atas.</p>';
+                D.querySelectorAll('[data-u]').forEach(function(e) { e.onclick = function() { ruang(e.dataset.u, e.querySelector('b').textContent); }; });
+            }
+            o.querySelectorAll('.kom-tabs button').forEach(function(b) { b.onclick = function() { tab_(b.dataset.t); if (b.dataset.t === 'g') ruang('g', ''); else daftar(); }; });
+            if (tab === 'p') { tab_('p'); daftar(); } else { tab_('g'); ruang('g', ''); }
+        }
+        window.komBukaChat = function(t) { closeSidebar(); bukaChat(t); };
         window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
         window.komBukaProfil = function() { closeSidebar(); bukaProfil(); };
         /* --- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) --- */
