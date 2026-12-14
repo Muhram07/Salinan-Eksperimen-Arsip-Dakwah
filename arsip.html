@@ -1,15 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.8.8
+Arsip Dakwah Manhaj Salaf - Update v2.8.9
+
+v2.8.9: (perlu Worker v1.2.3)
+1. Masukan/Lapor Bug wajib isi data diri (daftar) dulu; setelah daftar langsung terbuka.
+2. Daftar anti-ganda: percobaan ulang memakai kunci yang sama, akun ganda ditolak; pulihkan ID bisa lintas browser.
+3. Antrean kirim (masukan, laporan, komentar, chat) dicadangkan juga di IndexedDB; server padat otomatis ditunda lalu dikirim ulang tanpa data ganda.
+4. Hadiah VIP memakai ID Perangkat penerima (bukan ID Komunitas).
+5. Lebih ringan di HP: pemuatan awal bertahap, ketukan lebih responsif, animasi lebih hemat. Notifikasi tampil lebih lama.
 
 v2.8.8:
 1. Foto profil (dikompres otomatis) dan bio, ubah 2 minggu sekali. Perlu tambahan Worker v1.2.2.
-
-v2.8.7:
-1. Chat layar penuh; pengumuman bisa ditutup (X) dan muncul lagi saat masuk ulang.
-2. Angka pesan belum dibaca di daftar chat; tombol Salin pada komentar dan chat.
-3. Lambang unlimited berkilau untuk OWNER/ADMIN; nama, lencana, ID, tanggal sejajar.
-4. Data diri wajib lengkap; menu "Poster Maker Pro".
-
 -->
 
 <!DOCTYPE html>
@@ -20,7 +20,7 @@ v2.8.7:
     <title>Arsip Dakwah Manhaj Salaf</title>
     <style>
         *{box-sizing:border-box;margin:0;padding:0;}
-        html{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+        html{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
         body{ background: #0b0b0b; background: radial-gradient(circle at 50% 0%, #181818 0%, #0b0b0b 70%); color:#fff; font-family:'Segoe UI', Arial, sans-serif; padding:20px; max-width:1100px; margin:auto; min-height:100vh; }
 
         
@@ -472,8 +472,8 @@ v2.8.7:
         #post-list.mode-terbaru .poster{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(21,21,21,.85);}
         .time-sep.ts-awal .ts-chip{border-color:#D4AF37;background:rgba(212,175,55,.12);}
         #post-list{ display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;justify-content:center; transition: gap 0.5s ease, grid-template-columns 0.5s ease; }
-        .poster{ background:rgba(21, 21, 21, 0.4); border:1px solid rgba(255, 255, 255, 0.08); border-radius:24px;overflow:hidden;padding:20px;transition:border-color .3s,box-shadow .3s,transform .3s;position:relative; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); transform: scale(1); }
-        .poster:hover{border-color:#D4AF37;transform:scale(1.02);box-shadow:0 12px 40px rgba(212,175,55,0.05);}
+        .poster{ background:rgba(21, 21, 21, 0.4); border:1px solid rgba(255, 255, 255, 0.08); border-radius:24px;overflow:hidden;padding:20px;transition:border-color .3s,box-shadow .3s,transform .3s;position:relative; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); transform: none; }
+        @media (hover:hover){.poster:hover{border-color:#D4AF37;transform:scale(1.02);box-shadow:0 12px 40px rgba(212,175,55,0.05);}}
         
         .poster-header-info { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-top: 15px; margin-bottom: 18px; width: 100%; text-align: center; }
         .poster-badge-kat { display: inline-flex; align-items: center; gap: 6px; background: rgba(212, 175, 55, 0.12); color: #D4AF37; padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; border: 1px solid rgba(212, 175, 55, 0.3); text-transform: capitalize; line-height: 1.2; }
@@ -1130,7 +1130,12 @@ v2.8.7:
         .kom-ln{background:none;border:0;color:#D4AF37;text-decoration:underline;font-size:12px;margin-top:10px;cursor:pointer}
         .kom-cm{border-top:1px solid #262626;padding:9px 0;font-size:13px;line-height:1.45;word-break:break-word}
         .kom-cm b{color:#D4AF37}.kom-cm small{color:#777;margin-left:6px}.kom-cm button{float:right;background:none;border:0;color:#c66;font-size:11px;cursor:pointer}
-        .kom-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#D4AF37;color:#111;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:bold;z-index:100001;max-width:88vw;text-align:center}
+        .kom-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#D4AF37;color:#111;padding:9px 16px;border-radius:20px;font-size:13px;font-weight:bold;z-index:100001;max-width:88vw;text-align:center;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;animation:komTin .22s ease-out}
+        .kom-toast.out{opacity:0;transition:opacity .3s}
+        @keyframes komTin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+        @media (hover:none) and (pointer:coarse){.kom-ov{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.88)}.modal-overlay{backdrop-filter:none;-webkit-backdrop-filter:none}.hj-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.88)}}
+        html.kom-lock,html.kom-lock body{overflow:hidden !important;overscroll-behavior:none}
+        .kom-go:active,.kom-sh button:active{opacity:.8}
 
         /* v2.8.2: tombol X, chat */
         .kom-x{position:sticky;top:0;float:right;margin:-4px -2px 0 8px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:#141414;color:#D4AF37;font-size:20px;line-height:1;cursor:pointer;z-index:2}
@@ -1528,7 +1533,7 @@ v2.8.7:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.8</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.8.9</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1770,7 +1775,7 @@ v2.8.7:
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.8.8';
+        const APP_VERSION = 'v2.8.9';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -2347,7 +2352,7 @@ v2.8.7:
             void t.offsetWidth;
             t.classList.add('show');
             clearTimeout(feedToastTimer);
-            feedToastTimer = setTimeout(function() { t.classList.remove('show'); }, 2400);
+            feedToastTimer = setTimeout(function() { t.classList.remove('show'); }, 5200);
         }
 
         /* status di atas feed + label tombol urutan + penanda */
@@ -3293,7 +3298,7 @@ v2.8.7:
 
                 setTargetProgress(45);
 
-                const chunkSize = Math.max(15, Math.floor(totalItems / 10));
+                let tSlice = performance.now();
 
                 for (let i = 0; i < totalItems; i++) {
                     const p = rawManifestPosters[i];
@@ -3375,10 +3380,10 @@ v2.8.7:
                         </div>
                     `;
 
-                    if (i % chunkSize === 0 || i === totalItems - 1) {
-                        const progress = 45 + Math.round(((i + 1) / totalItems) * 47);
-                        setTargetProgress(progress);
-                        await new Promise(r => setTimeout(r, 15));
+                    if (i === totalItems - 1 || (performance.now() - tSlice) > 11) {
+                        setTargetProgress(45 + Math.round(((i + 1) / totalItems) * 47));
+                        await new Promise(r => setTimeout(r, 0));      /* v2.8.9: lepas kendali ke browser tiap ~11ms agar sentuhan/gulir tidak tersendat */
+                        tSlice = performance.now();
                     }
                 }
             } else {
@@ -4812,8 +4817,9 @@ v2.8.7:
             pangkas(C.st, 1800); pangkas(C.cm, 30); pangkas(C.ch, 12); pangkas(C.lm, 1800); pangkas(C.dr, 20); pangkas(C.fr, 200); pangkas(C.vp, 400); pangkas(C.pg, 20);
             try { localStorage.setItem(LSK, JSON.stringify(C)); }
             catch (e) { try { C.cm = {}; C.ch = {}; localStorage.setItem(LSK, JSON.stringify(C)); } catch (e2) {} }
+            try { cadangIdb(); } catch (e3) {}
         }
-        function simpan() { clearTimeout(svT); svT = setTimeout(tulis, 400); }
+        function simpan() { clearTimeout(svT); svT = setTimeout(function() { if (window.requestIdleCallback) requestIdleCallback(tulis, { timeout: 1500 }); else tulis(); }, 600); }
         window.addEventListener('pagehide', function() { clearTimeout(svT); tulis(); });
         if (TK && C.me && C.me.uid) ME = C.me;       /* sesi terakhir dipakai langsung, divalidasi di latar belakang */
 
@@ -4850,6 +4856,7 @@ v2.8.7:
             catch (e) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return ('f' + Math.abs(h).toString(16)).padEnd(24, '0') + s.length; }
         }
         const fpReady = (async function() {
+            await new Promise(function(r) { if (window.requestIdleCallback) requestIdleCallback(r, { timeout: 1200 }); else setTimeout(r, 150); });   /* v2.8.9: sidik perangkat dihitung saat senggang */
             let cv = '', gl = '';
             try { const c = document.createElement('canvas'); c.width = 200; c.height = 40; const x = c.getContext('2d'); x.textBaseline = 'top'; x.font = '15px Arial'; x.fillStyle = '#f60'; x.fillRect(5, 5, 90, 25); x.fillStyle = '#069'; x.fillText('Arsip Dakwah \u2726 fp', 8, 8); cv = c.toDataURL(); } catch (e) {}
             try { const g = document.createElement('canvas').getContext('webgl'); const d = g && g.getExtension('WEBGL_debug_renderer_info'); gl = d ? g.getParameter(d.UNMASKED_VENDOR_WEBGL) + '|' + g.getParameter(d.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) {}
@@ -4870,10 +4877,12 @@ v2.8.7:
             return id;
         }
 
-        async function api(path, body) {
+        let COOL = 0;      /* v2.8.9: jeda bersama saat server padat (429/5xx), permintaan baca menunggu sebentar */
+        async function api(path, body, tmo, _r) {
             await fpReady;
+            if (!body && COOL > Date.now()) await new Promise(function(rs) { setTimeout(rs, Math.min(8000, COOL - Date.now())); });
             const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-            const tm = ctl ? setTimeout(function() { ctl.abort(); }, 15000) : 0;
+            const tm = ctl ? setTimeout(function() { ctl.abort(); }, tmo || 15000) : 0;
             let u = API + path;
             if (!body || path === '/api/stats') u += (path.indexOf('?') < 0 ? '?' : '&') + '_t=' + Date.now();   /* cegah respons lama dari cache */
             try {
@@ -4881,22 +4890,36 @@ v2.8.7:
                 let j = {}; try { j = await r.json(); } catch (e) {}
                 try { vipScan(j); } catch (e3) {}
                 if (r.status === 401) { ME = null; C.me = null; }
+                if ((r.status === 429 && !(j && j.e === 'tunggu')) || r.status >= 500) { const ra = parseFloat(r.headers.get('retry-after')) || 3; COOL = Math.max(COOL, Date.now() + Math.min(30, ra) * 1000 + Math.random() * 1200); }
+                if (!body && !_r && r.status >= 500) { clearTimeout(tm); await new Promise(function(rs) { setTimeout(rs, 700 + Math.random() * 900); }); return api(path, body, tmo, 1); }
                 return { s: r.status, j: j };
-            } catch (e) { return { s: 0, j: {} }; }
+            } catch (e) {
+                if (!body && !_r) { clearTimeout(tm); await new Promise(function(rs) { setTimeout(rs, 700 + Math.random() * 900); }); return api(path, body, tmo, 1); }
+                return { s: 0, j: {} };
+            }
             finally { clearTimeout(tm); }
         }
-        function toast(t) { const d = document.createElement('div'); d.className = 'kom-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function() { d.remove(); }, 2600); }
+        function toast(t, ms) {
+            document.querySelectorAll('.kom-toast').forEach(function(x) { x.remove(); });
+            const d = document.createElement('div'); d.className = 'kom-toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d);
+            const w = ms || Math.min(9000, Math.max(5000, 2500 + String(t).length * 55));
+            const gone = function() { d.classList.add('out'); setTimeout(function() { d.remove(); }, 350); };
+            d.onclick = gone; setTimeout(gone, w);
+        }
 
         /* ---------- jendela (header + isi yang bisa di-scroll + kolom tulis tetap di bawah) ---------- */
         let lockN = 0, lockY = 0;
+        const RINGAN = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches && /Android/i.test(navigator.userAgent));   /* v2.8.9: tanpa re-layout seluruh halaman */
         function kunci() {
             if (lockN++ > 0) return;
+            if (RINGAN) { document.documentElement.classList.add('kom-lock'); return; }
             lockY = window.pageYOffset || document.documentElement.scrollTop || 0;
             const b = document.body; b.style.position = 'fixed'; b.style.top = (-lockY) + 'px'; b.style.left = '0'; b.style.right = '0';
             document.documentElement.style.overflowY = 'scroll';
         }
         function buka() {
             if (lockN === 0 || --lockN > 0) return;
+            if (RINGAN) { document.documentElement.classList.remove('kom-lock'); return; }
             const b = document.body; b.style.position = ''; b.style.top = ''; b.style.left = ''; b.style.right = '';
             document.documentElement.style.overflowY = '';
             try { window.scrollTo({ top: lockY, left: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, lockY); }
@@ -4920,10 +4943,10 @@ v2.8.7:
         }
 
         /* ---------- akun ---------- */
-        async function perluLogin() {
+        async function perluLogin(cb) {
             if (ME) return true;
             if (TK) { const r = await api('/api/me'); if (r.j.me) { ME = r.j.me; C.me = ME; simpan(); return true; } }
-            bukaDaftar(); return false;
+            bukaDaftar(cb); return false;
         }
         function simpanAkun(j) {
             TK = j.tk; try { localStorage.setItem('kom_tk', TK); } catch (e) {}
@@ -4937,7 +4960,7 @@ v2.8.7:
             else if (r.s === 401) { ME = null; C.me = null; simpan(); }
             lanjutkanSuka(); relMuat();
         })();
-        function bukaDaftar() {
+        function bukaDaftar(cb) {
             const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
                 '<label>Nama tampilan</label><input id="kmN" maxlength="30">' +
                 '<label>Tanggal lahir</label><input id="kmT" type="date">' +
@@ -4955,15 +4978,21 @@ v2.8.7:
                 if (v('#kmN').trim().length < 2 || !v('#kmT')) return toast('Nama dan tanggal lahir wajib diisi');
                 if (v('#kmK').trim().length < 2) return toast('Isi kota atau kabupaten');
                 if (!/^(\+?62|0)\d{8,13}$/.test(v('#kmW').replace(/[\s-]/g, ''))) return toast('Nomor WhatsApp belum benar (contoh 08123456789)');
-                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), dev: devId() });
-                if (!r.j.tk) return toast('Gagal mendaftar, periksa data dan sambungan');
-                simpanAkun(r.j); o.tutup(); toast('ID Anda: ' + r.j.uid + '. Silakan ulangi aksi tadi.'); segarkanSemua();
+                const btn = this; if (btn.disabled) return; btn.disabled = true;
+                const baru = function() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); };
+                let rk = ''; try { rk = localStorage.getItem('kom_rk') || ''; if (!rk) { rk = baru(); localStorage.setItem('kom_rk', rk); } } catch (e) { rk = baru(); }
+                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), dev: devId(), rk: rk }, 30000);
+                btn.disabled = false;
+                if (r.j && r.j.e === 'dup') return toast('Anda sudah terdaftar di perangkat ini, jadi ID tidak dibuat ganda. Ketuk "Sudah punya ID? Pulihkan", lalu isi ID dan tanggal lahir Anda.', 10000);
+                if (!r.j.tk) return toast(r.s === 0 || r.s === 429 || r.s >= 500 ? 'Server sedang padat atau sinyal lemah. Data Anda aman: ketuk Daftar lagi, ID tidak akan dobel.' : 'Gagal mendaftar, periksa data dan sambungan', 8000);
+                try { localStorage.removeItem('kom_rk'); } catch (e) {}
+                simpanAkun(r.j); o.tutup(); toast('ID Anda: ' + r.j.uid + (cb ? '' : '. Silakan ulangi aksi tadi.')); segarkanSemua(); if (cb) setTimeout(cb, 350);
             };
             o.querySelector('#kmR').onclick = function() {
                 o.tutup();
-                const p = sheet('<p class="s">Masukkan ID dan tanggal lahir yang Anda daftarkan. Perangkat ini harus sama dengan saat mendaftar.</p><label>ID (contoh ARS-7K3Q9X)</label><input id="kpU"><label>Tanggal lahir</label><input id="kpT" type="date"><button class="kom-go" id="kpS">Pulihkan</button>', { title: 'Pulihkan ID' });
+                const p = sheet('<p class="s">Masukkan ID dan tanggal lahir yang Anda daftarkan. Boleh dari browser lain di perangkat yang sama.</p><label>ID (contoh ARS-7K3Q9X)</label><input id="kpU"><label>Tanggal lahir</label><input id="kpT" type="date"><button class="kom-go" id="kpS">Pulihkan</button>', { title: 'Pulihkan ID' });
                 p.querySelector('#kpS').onclick = async function() {
-                    const r = await api('/api/recover', { uid: p.querySelector('#kpU').value, tgl: p.querySelector('#kpT').value });
+                    const r = await api('/api/recover', { uid: p.querySelector('#kpU').value, tgl: p.querySelector('#kpT').value, dev: devId() });
                     if (!r.j.tk) return toast('Data tidak cocok dengan perangkat ini');
                     simpanAkun(r.j); p.tutup(); toast('ID dipulihkan: ' + r.j.uid); segarkanSemua();
                 };
@@ -5163,9 +5192,9 @@ v2.8.7:
             if (obRaf) return;
             obRaf = requestAnimationFrame(function() { obRaf = 0; const d = obDoneFlag; obDoneFlag = false; obL.slice().forEach(function(f) { try { f(d); } catch (e) {} }); });
         }
-        function obAdd(k, t, x) {
-            const o = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), k: k, t: t, x: x, ts: Date.now(), n: 0, st: 'w', nx: 0 };
-            C.ob.push(o); if (C.ob.length > 60) C.ob.shift();
+        function obAdd(k, t, x, inf) {
+            const o = { id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), k: k, t: t, x: x, inf: inf || '', ts: Date.now(), n: 0, st: 'w', nx: 0 };
+            C.ob.push(o); if (C.ob.length > 120) C.ob.shift();
             simpan(); obNotify(); obPump(); return o;
         }
         function obMasalah(o) { return o.st === 'f' || (o.st === 'w' && Date.now() - o.ts > 90000); }
@@ -5181,16 +5210,21 @@ v2.8.7:
             clearTimeout(obT);
             if (obBusy) return; obBusy = true;
             try {
-                C.ob = C.ob.filter(function(x) { return x.st !== 's' || Date.now() - (x.t2 || 0) < 10000; });
+                C.ob = C.ob.filter(function(x) { return (x.st !== 's' || Date.now() - (x.t2 || 0) < 10000) && !((x.k === 'f' || x.k === 'r') && x.st === 'f'); });
                 for (;;) {
                     const o = C.ob.find(function(x) { return x.st === 'w' && x.nx <= Date.now(); });
                     if (!o) break;
                     if (!TK) { o.st = 'f'; o.e = 'login'; continue; }
-                    const r = await api(o.k === 'c' ? '/api/comment' : '/api/chat', o.k === 'c' ? { cid: o.t, txt: o.x, cm: o.id } : { room: o.t, txt: o.x, cm: o.id });
-                    if (r.j && r.j.ok) { o.st = 's'; o.t2 = Date.now(); simpan(); obNotify(true); continue; }
-                    if (r.s === 429) o.nx = Date.now() + 2600;
+                    const r = o.k === 'f' ? await api('/api/feedback', { jenis: o.t, txt: o.x, info: o.inf || '', cm: o.id }) : o.k === 'r' ? await api('/api/report', { uid: o.t, why: o.x, ctx: o.inf || '', cm: o.id }) : await api(o.k === 'c' ? '/api/comment' : '/api/chat', o.k === 'c' ? { cid: o.t, txt: o.x, cm: o.id } : { room: o.t, txt: o.x, cm: o.id });
+                    if (r.j && r.j.ok) {
+                        o.st = 's'; o.t2 = Date.now();
+                        if (o.k === 'f') { toast('Terima kasih, masukan Anda sudah terkirim ke admin.', 6500); C.ob = C.ob.filter(function(x) { return x !== o; }); }
+                        else if (o.k === 'r') { toast('Laporan terkirim ke admin. Terima kasih.', 6500); C.ob = C.ob.filter(function(x) { return x !== o; }); }
+                        simpan(); obNotify(true); continue;
+                    }
+                    if (r.s === 429) o.nx = Date.now() + (o.k === 'r' ? 8000 : 2600);
                     else if (r.s === 0 || r.s >= 500) { o.n++; o.nx = Date.now() + Math.min(30000, 1500 * Math.pow(2, Math.min(o.n, 5))); }
-                    else { o.st = 'f'; o.e = r.s === 401 ? 'login' : ((r.j && r.j.e) || 'x'); toast(o.e === 'blocked' ? 'Tidak bisa mengirim: pengguna ini memblokir Anda' : o.e === 'banned' ? 'Akun Anda dibatasi admin' : o.e === 'login' ? 'Sesi berakhir. Pulihkan ID Anda, lalu ketuk Coba lagi' : 'Pesan gagal terkirim. Ketuk "Coba lagi"'); }
+                    else { o.st = 'f'; o.e = r.s === 401 ? 'login' : ((r.j && r.j.e) || 'x'); toast((o.k === 'f' || o.k === 'r') ? 'Pengiriman gagal. Silakan coba lagi nanti.' : o.e === 'blocked' ? 'Tidak bisa mengirim: pengguna ini memblokir Anda' : o.e === 'banned' ? 'Akun Anda dibatasi admin' : o.e === 'login' ? 'Sesi berakhir. Pulihkan ID Anda, lalu ketuk Coba lagi' : 'Pesan gagal terkirim. Ketuk "Coba lagi"'); }
                     if (o.st === 'w' && !o.warn && Date.now() - o.ts > 90000) { o.warn = 1; toast('Pesan belum terkirim. Periksa sambungan, kami terus mencoba otomatis.'); }
                     simpan(); obNotify();
                     if (o.st === 'w') break;
@@ -5203,6 +5237,28 @@ v2.8.7:
         window.addEventListener('online', obBangun);
         document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible' && C.ob.some(function(o) { return o.st === 'w'; })) obBangun(); });
         setTimeout(function() { if (C.ob.some(function(o) { return o.st === 'w'; })) obBangun(); }, 2500);
+
+        /* ---------- v2.8.9: cadangan antrean di IndexedDB (aman walau penyimpanan biasa terhapus/penuh) ---------- */
+        let _db = null, _cad = '';
+        function idbOpen() {
+            if (_db) return _db;
+            _db = new Promise(function(res, rej) { try { const q = indexedDB.open('arsip_kom', 1); q.onupgradeneeded = function() { q.result.createObjectStore('kv'); }; q.onsuccess = function() { res(q.result); }; q.onerror = function() { rej(q.error); }; } catch (e) { rej(e); } });
+            _db.catch(function() { _db = null; }); return _db;
+        }
+        function idbSet(k, v) { return idbOpen().then(function(db) { return new Promise(function(res) { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = t.onerror = t.onabort = function() { res(); }; }); }).catch(function() {}); }
+        function idbGet(k) { return idbOpen().then(function(db) { return new Promise(function(res) { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = function() { res(q.result); }; q.onerror = function() { res(null); }; }); }).catch(function() { return null; }); }
+        function cadangIdb() {
+            const w = C.ob.filter(function(x) { return x.st === 'w'; }), lm = {};
+            Object.keys(C.lm).forEach(function(k) { if (C.lm[k] && C.lm[k].p) lm[k] = C.lm[k]; });
+            const j = JSON.stringify({ ob: w, lm: lm }); if (j === _cad) return; _cad = j;
+            idbSet('antrean', { ob: w, lm: lm, ts: Date.now() });
+        }
+        idbGet('antrean').then(function(d) {
+            if (!d || !TK) return; let n = 0;
+            (Array.isArray(d.ob) ? d.ob : []).forEach(function(x) { if (x && x.id && x.st === 'w' && !C.ob.some(function(y) { return y.id === x.id; })) { x.nx = 0; C.ob.push(x); n++; } });
+            if (d.lm && typeof d.lm === 'object') Object.keys(d.lm).forEach(function(k) { if (!C.lm[k] && d.lm[k] && typeof d.lm[k].m === 'number') { C.lm[k] = d.lm[k]; n++; } });
+            if (n) { simpan(); obNotify(); obBangun(); lanjutkanSuka(); }
+        });
 
         /* ---------- v2.8.5: teks asli sebelum diedit (khusus owner/admin; ketuk "diedit" untuk bolak-balik) ---------- */
         const ORIG = {};
@@ -5296,10 +5352,8 @@ v2.8.7:
             const o = sheet('<p class="s">Laporan dikirim langsung ke admin. Nama dan ID Komunitas terlapor terisi otomatis.</p><label>Nama terlapor</label><input readonly value="' + esc(nama) + '"><label>ID Komunitas terlapor</label><input readonly value="' + esc(uid) + '">' + (ctx ? '<label>Pesan yang dilaporkan</label><input readonly value="' + esc(ctx) + '">' : '') + '<label>Alasan melapor</label><textarea id="rpX" maxlength="500" placeholder="Jelaskan alasan Anda melapor (minimal 8 huruf)..."></textarea><button type="button" class="kom-go" id="rpS">Kirim Laporan</button>', { title: 'Laporkan Pengguna' });
             o.querySelector('#rpS').onclick = async function() {
                 const w = o.querySelector('#rpX').value.trim(); if (w.length < 8) return toast('Tulis alasan melapor (minimal 8 huruf)');
-                this.disabled = true; const r = await api('/api/report', { uid: uid, why: w, ctx: ctx || '' }); this.disabled = false;
-                if (r.s === 429) return toast('Tunggu sebentar sebelum melapor lagi');
-                if (!r.j.ok) return toast('Laporan gagal terkirim. Coba lagi.');
-                o.tutup(); toast('Laporan terkirim ke admin. Terima kasih.');
+                this.disabled = true; obAdd('r', uid, w, ctx || '');
+                o.tutup(); toast('Mengirim laporan... (otomatis diulang bila sinyal/server bermasalah)', 5200);
             };
         }
         async function bukaUser(uid, nama, ctx) {
@@ -5468,7 +5522,7 @@ v2.8.7:
             sheet('<div style="margin:2px 0 10px">' + vkw('vip', 0, true) + '</div>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Centang biru</b> menandakan pengguna ini <b>member VIP Maker Pro</b>: langganan Studio Poster Maker Pro miliknya sedang aktif.</p>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Cara mendapatkannya</b></p>' +
-                '<p class="s">1. Berlangganan lewat admin: salin <b>ID Perangkat</b> di Profil Saya lalu kirim ke admin saat membeli.<br>2. Hadiah dari teman: sesama pengguna bisa mengirim hari VIP (menu ketuk nama atau Profil Saya).<br>3. Tukar kurma harian: klaim 1 kurma tiap hari, lalu tukar dengan hari VIP.<br>4. Hadiah level sedekah: tiap kelipatan Level 10, owner memberi 10 hari VIP.</p>' +
+                '<p class="s">1. Berlangganan lewat admin: salin <b>ID Perangkat</b> di Profil Saya lalu kirim ke admin saat membeli.<br>2. Hadiah dari teman: sesama pengguna bisa mengirim hari VIP memakai ID Perangkat penerima (menu ketuk nama atau Profil Saya).<br>3. Tukar kurma harian: klaim 1 kurma tiap hari, lalu tukar dengan hari VIP.<br>4. Hadiah level sedekah: tiap kelipatan Level 10, owner memberi 10 hari VIP.</p>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Sistem</b></p>' +
                 '<p class="s">Centang muncul selama masa langganan masih berjalan dan <b>hilang otomatis</b> saat masa habis; muncul lagi bila VIP aktif kembali. Hari tambahan (dibeli, hadiah, kurma, level) menyambung ke sisa masa yang ada. Rincian waktu mulai, hari berjalan, dan sisa tersedia di Profil Saya. Saat mengirim hadiah, biaya 10% dipotong dari VIP pengirim saja; hari yang diterima teman tetap utuh.</p>' +
                 '<p class="s">Centang emas berkilau adalah owner, centang perak-biru adalah admin; keduanya berbeda dari member VIP.</p>', { title: 'Tentang Centang VIP', luar: true });
@@ -5493,13 +5547,15 @@ v2.8.7:
             if (!ME && !(await perluLogin())) return;
             const o = sheet('<p class="s">Berbagi itu indah: hadiahkan hari VIP Maker Pro ke teman yang membutuhkan. Teman menerima hari <b>utuh</b>; biaya kirim <b>10%</b> hanya dipotong dari VIP Anda.</p>' +
                 '<div class="kom-vc vip"><div class="kom-vl" id="gfS">Memuat sisa VIP Anda...</div></div>' +
-                '<label>ID Komunitas penerima</label><input id="gfU" maxlength="12" placeholder="ARS-XXXXXX" autocapitalize="characters" value="' + esc(prefUid || '') + '">' +
+                '<label>ID Perangkat penerima</label><input id="gfU" maxlength="40" placeholder="DEV-XXXXXX-XXXX" autocapitalize="characters" autocomplete="off" value="">' +
+                '<p class="s" style="margin:4px 0 0">Minta teman membuka <b>Profil Saya</b>, lalu menyalin <b>ID Perangkat</b>-nya. Hadiah VIP mengikuti perangkat penerima.</p>' +
                 '<div class="kom-vl" id="gfN">' + (prefNama ? 'Penerima: <b>' + esc(prefNama) + '</b>' : '') + '</div>' +
                 '<label>Jumlah hari hadiah</label><input id="gfD" type="number" min="1" max="365" value="1" inputmode="numeric">' +
                 '<div class="kom-vc"><div class="kom-vl" id="gfC"></div></div>' +
                 '<button type="button" class="kom-go" id="gfG">Kirim Hadiah</button>', { title: 'Kirim Hadiah VIP', luar: false });
             const U = o.querySelector('#gfU'), D = o.querySelector('#gfD'), N = o.querySelector('#gfN'), Cc = o.querySelector('#gfC'), G = o.querySelector('#gfG'), S = o.querySelector('#gfS');
-            let info = C.vi || null, nama = prefNama || '', tm = 0;
+            const RX_DEV = /^DEV-[A-Z0-9]{2,14}-[A-Z0-9]{2,8}$/;
+            let info = C.vi || null, nama = prefNama || '', tm = 0, toUid = prefUid || '';
             function hitung() {
                 const n = Math.floor(+D.value), ok = n >= 1 && n <= 365; if (!ok) { Cc.innerHTML = 'Isi jumlah hari 1 sampai 365.'; return false; }
                 const feeH = Math.ceil(n * 2.4), totH = n * 24 + feeH;
@@ -5513,11 +5569,14 @@ v2.8.7:
             }
             function cekId() {
                 clearTimeout(tm); const v = U.value.trim().toUpperCase();
-                if (!/^ARS-[A-Z0-9]{6}$/.test(v)) { nama = ''; N.textContent = v ? 'Format ID: ARS-XXXXXX' : ''; return; }
+                if (!v && prefUid) { toUid = prefUid; nama = prefNama || ''; N.innerHTML = nama ? 'Penerima: <b>' + esc(nama) + '</b> (dari profil)' : ''; return; }
+                toUid = ''; nama = '';
+                if (!RX_DEV.test(v)) { N.textContent = v ? 'Format ID Perangkat: DEV-XXXXXX-XXXX' : ''; return; }
+                N.textContent = 'Memeriksa...';
                 tm = setTimeout(async function() {
-                    const r = await api('/api/rel?uid=' + encodeURIComponent(v)); if (!o.parentNode || U.value.trim().toUpperCase() !== v) return;
-                    if (r.s === 200 && r.j && r.j.nama) { nama = r.j.nama; N.innerHTML = 'Penerima: <b>' + esc(nama) + '</b>'; }
-                    else { nama = ''; N.innerHTML = r.s === 404 ? '<span style="color:#ff8fa3">ID tidak ditemukan</span>' : 'Tidak bisa memeriksa ID (sinyal).'; }
+                    const r = await api('/api/devlookup?dev=' + encodeURIComponent(v)); if (!o.parentNode || U.value.trim().toUpperCase() !== v) return;
+                    if (r.s === 200 && r.j && r.j.uid) { toUid = r.j.uid; nama = r.j.nama || r.j.uid; N.innerHTML = 'Penerima: <b>' + esc(nama) + '</b>'; }
+                    else { N.innerHTML = r.s === 404 ? '<span style="color:#ff8fa3">ID Perangkat tidak ditemukan</span>' : 'Tidak bisa memeriksa ID (sinyal).'; }
                 }, 450);
             }
             U.addEventListener('input', cekId); D.addEventListener('input', hitung);
@@ -5530,13 +5589,13 @@ v2.8.7:
             })();
             hitung();
             G.onclick = async function() {
-                const to = U.value.trim().toUpperCase(), n = Math.floor(+D.value);
-                if (!/^ARS-[A-Z0-9]{6}$/.test(to)) return toast('Isi ID penerima dengan benar (ARS-XXXXXX)');
-                if (to === myUid()) return toast('Tidak bisa mengirim ke diri sendiri');
+                const dv = U.value.trim().toUpperCase(), n = Math.floor(+D.value), to = toUid;
+                if (!to && !RX_DEV.test(dv)) return toast('Isi ID Perangkat penerima dengan benar (DEV-XXXXXX-XXXX)');
+                if ((to && to === myUid()) || (dv && dv === devId())) return toast('Tidak bisa mengirim ke diri sendiri');
                 if (!hitung()) return toast('Periksa jumlah hari dan sisa VIP Anda');
-                if (!confirm('Kirim ' + n + ' hari VIP ke ' + (nama || to) + '? Biaya kirim 10% dipotong dari VIP Anda.')) return;
-                const key = 'g|' + to + '|' + n; G.disabled = true;
-                const r = await api('/api/gift', { to: to, days: n, cm: opCm(key) }); G.disabled = false;
+                if (!confirm('Kirim ' + n + ' hari VIP ke ' + (nama || dv || to) + '? Biaya kirim 10% dipotong dari VIP Anda.')) return;
+                const key = 'g|' + (to || dv) + '|' + n; G.disabled = true;
+                const r = await api('/api/gift', { to: to, dev: to ? '' : dv, days: n, cm: opCm(key) }); G.disabled = false;
                 if (r.s === 0 || r.s >= 500) return toast('Sinyal bermasalah. Ketuk Kirim lagi: bila sudah terkirim, tidak akan terpotong dua kali.');
                 opSelesai(key);
                 if (r.j && r.j.ok) {
@@ -5551,13 +5610,14 @@ v2.8.7:
         }
 
         /* ---------- masukan ---------- */
-        function bukaMasukan() {
-            const o = sheet('<p class="s">Pesan Anda dibaca admin.</p><label>Jenis</label><select id="kfJ"><option value="masukan">Masukan</option><option value="saran">Saran</option><option value="bug">Lapor bug</option></select><label>Pesan</label><textarea id="kfT" maxlength="1000"></textarea><button class="kom-go" id="kfS">Kirim</button>', { title: 'Masukan / Saran / Lapor Bug' });
+        async function bukaMasukan() {
+            if (!ME && !(await perluLogin(bukaMasukan))) return;      /* v2.8.9: isi data diri (daftar) dulu, baru bisa lapor */
+            const o = sheet('<p class="s">Pesan Anda dibaca admin. Nama dan ID Komunitas Anda ikut tercatat bersama pesan ini.</p><label>Jenis</label><select id="kfJ"><option value="masukan">Masukan</option><option value="saran">Saran</option><option value="bug">Lapor bug</option></select><label>Pesan</label><textarea id="kfT" maxlength="1000"></textarea><button class="kom-go" id="kfS">Kirim</button>', { title: 'Masukan / Saran / Lapor Bug' });
             o.querySelector('#kfS').onclick = async function() {
                 if (!ME && !(await perluLogin())) { o.tutup(); return; }
                 const t = o.querySelector('#kfT').value; if (t.trim().length < 5) return toast('Tulis minimal 5 huruf');
-                const r = await api('/api/feedback', { jenis: o.querySelector('#kfJ').value, txt: t, info: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + ' | ' + navigator.userAgent.slice(0, 120) });
-                if (!r.j.ok) return toast('Gagal mengirim'); o.tutup(); toast('Terima kasih, masukan terkirim');
+                obAdd('f', o.querySelector('#kfJ').value, t.trim(), (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '') + ' | ' + navigator.userAgent.slice(0, 120));
+                o.tutup(); toast('Mengirim masukan... (otomatis diulang bila sinyal/server bermasalah)', 5200);
             };
         }
 
@@ -5592,7 +5652,7 @@ v2.8.7:
                 const els = Array.from(o.querySelectorAll('.kom-th[data-u]'));
                 const cetak = function() { els.forEach(function(el) { const n = BD[el.dataset.u] || 0; let b = el.querySelector('.kom-un'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'kom-un'; el.appendChild(b); } const t = n >= 60 ? '60+' : String(n); if (b.textContent !== t) b.textContent = t; }); };
                 cetak();
-                if (!els.length || sibuk || document.visibilityState !== 'visible' || putar++ % 10) return;
+                if (!els.length || sibuk || document.visibilityState !== 'visible' || COOL > Date.now() || putar++ % 10) return;
                 sibuk = true;
                 for (const el of els.slice(0, 15)) {
                     const u = el.dataset.u, dari = (C.rd && C.rd[u]) || Math.max.apply(null, [0].concat((C.ch[u] || []).map(function(c) { return Number(c.id) || 0; })));
