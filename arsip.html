@@ -1,5 +1,11 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.0
+Arsip Dakwah Manhaj Salaf - Update v2.9.1
+
+v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
+1. Animasi M awal: satu putaran penuh (3,5 detik) lalu masuk arsip, paling lama 2 putaran (7 detik).
+2. Tombol username: ayunan jauh lebih kecil dan halus; kilau header tidak lagi menggambar ulang layar.
+3. Sidebar dan pindah mode ringkas/biasa jauh lebih ringan (kartu di luar layar tidak digambar).
+4. Pemindaian ukuran berkas bertahap agar hemat RAM.
 
 v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
 1. Foto profil mini di daftar chat, komentar, daftar teman, dan anggota grup; ketuk foto -> muncul bio + foto lebih besar.
@@ -8,13 +14,6 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
 4. Tahan ribuan pengguna: batas permintaan baca bersamaan, polling chat adaptif, anti-spam kirim di perangkat, antrean kirim tetap dicadangkan.
 5. Jumlah anggota komunitas tidak lagi tiba-tiba turun ke 1 (data kosong/ragu diabaikan).
 6. Pindah mode ringkas/biasa jauh lebih ringan dan tetap di feed yang sama.
-
-v2.8.9: (perlu Worker v1.2.3)
-1. Masukan/Lapor Bug wajib isi data diri (daftar) dulu; setelah daftar langsung terbuka.
-2. Daftar anti-ganda: percobaan ulang memakai kunci yang sama, akun ganda ditolak; pulihkan ID bisa lintas browser.
-3. Antrean kirim (masukan, laporan, komentar, chat) dicadangkan juga di IndexedDB; server padat otomatis ditunda lalu dikirim ulang tanpa data ganda.
-4. Hadiah VIP memakai ID Perangkat penerima (bukan ID Komunitas).
-5. Lebih ringan di HP: pemuatan awal bertahap, ketukan lebih responsif, animasi lebih hemat. Notifikasi tampil lebih lama.
 -->
 
 <!DOCTYPE html>
@@ -216,12 +215,12 @@ v2.8.9: (perlu Worker v1.2.3)
         .sosmed-container{ display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 auto; }
         .btn-sosmed{ display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 25px; text-decoration: none; font-size: 13px; font-weight: bold; color: #D4AF37; background: rgba(212, 175, 55, 0.05); transition: 0.3s; backdrop-filter: blur(4px); position: relative; }
         .btn-sosmed:hover{background:#D4AF37;color:#111;transform:scale(1.05);}
-        .anim-down { animation: slideDown 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKiri 4s ease-in-out 0.8s infinite; }
-        .anim-up { animation: slideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKanan 4s ease-in-out 0.8s infinite; }
+        .anim-down { animation: slideDown 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKiri 6s ease-in-out 0.8s infinite; will-change: transform; }
+        .anim-up { animation: slideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKanan 6s ease-in-out 0.8s infinite; will-change: transform; }
         @keyframes slideDown { 0% { opacity: 0; transform: translateY(-20px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(20px); } }
-        @keyframes floatKiri { 0% { transform: translateY(-7px); } 50% { transform: translateY(7px); } 100% { transform: translateY(-7px); } }
-        @keyframes floatKanan { 0% { transform: translateY(7px); } 50% { transform: translateY(-7px); } 100% { transform: translateY(7px); } }
+        @keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(1.5px); } }
+        @keyframes floatKiri { 0%, 100% { transform: translate3d(0,-1.5px,0); } 50% { transform: translate3d(0,1.5px,0); } }
+        @keyframes floatKanan { 0%, 100% { transform: translate3d(0,1.5px,0); } 50% { transform: translate3d(0,-1.5px,0); } }
 
         .brand-wrapper{text-align:center;margin-bottom:20px;padding:10px 0 0 0;position:relative;}
         .circuit-line{display:inline-block;width:40px;height:2px;background:#D4AF37;position:relative;vertical-align:middle;margin:0 10px;}
@@ -294,7 +293,7 @@ v2.8.9: (perlu Worker v1.2.3)
 
         .header-container{ position:relative; background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(17, 24, 39, 0.9), rgba(30, 41, 59, 0.6)); padding:40px 20px 55px 20px; text-align:center; border-radius:24px 24px 0 0; margin-bottom:0; border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); overflow: hidden; z-index: 10; }
         .header-container::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: skewX(-25deg); animation: shine 5s infinite; pointer-events: none; }
-        @keyframes shine { 0% { left: -100%; } 20% { left: 100%; } 100% { left: 100%; } }
+        @keyframes shine { 0% { transform: translateX(0) skewX(-25deg); } 20%, 100% { transform: translateX(200%) skewX(-25deg); } }
         .header-container h1{color:#D4AF37;font-size:32px;margin-bottom:15px;letter-spacing:1px;text-shadow:0 0 20px rgba(212,175,55,0.2);}
         .header-container .sub-title{color:#d1d5db;font-size:18px;font-weight:normal;letter-spacing:1px;}
         
@@ -631,7 +630,7 @@ v2.8.9: (perlu Worker v1.2.3)
             z-index: 10000;
             opacity: 0;
             visibility: hidden;
-            transition: opacity 0.35s ease, visibility 0.35s ease;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
         }
         .sidebar-overlay.active {
             opacity: 1;
@@ -654,10 +653,16 @@ v2.8.9: (perlu Worker v1.2.3)
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            transform: translate3d(0,0,0);
+            visibility: hidden;
+            transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.24s;
+            will-change: transform;
+            contain: layout paint;
         }
         .sidebar-drawer.active {
-            left: 15px;
+            transform: translate3d(355px,0,0);
+            visibility: visible;
+            transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s;
         }
 
         /* Bagian Atas Sidebar (Kartu Jam Digital & Tanggal HP Realtime) */
@@ -1335,6 +1340,10 @@ v2.8.9: (perlu Worker v1.2.3)
         .kom-m.own .kom-mav,.kom-nb.own .kom-mav{box-shadow:0 0 0 2px rgba(255,236,160,.8)}
         .kom-cm .kom-mav{margin-right:6px}
         @media (hover:none) and (pointer:coarse){.sidebar-overlay,.mode-switcher-card,.btn-float-common{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}.poster{transition:border-color .2s}}
+        /* v2.9.1: kartu di luar layar tidak dihitung/digambar (ganti mode, sidebar, gulir jadi ringan) */
+        #post-list > .poster{content-visibility:auto;contain-intrinsic-size:auto 640px;}
+        #post-list.compact-view > .poster{contain-intrinsic-size:128px;}
+        @media (hover:none) and (pointer:coarse){#post-list > .poster{backdrop-filter:none;-webkit-backdrop-filter:none;}}
     </style>
 </head>
 <body>
@@ -1570,7 +1579,7 @@ v2.8.9: (perlu Worker v1.2.3)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.0</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.1</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1812,7 +1821,7 @@ v2.8.9: (perlu Worker v1.2.3)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.0';
+        const APP_VERSION = 'v2.9.1';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1921,7 +1930,8 @@ v2.8.9: (perlu Worker v1.2.3)
                 storBerhenti = false;
                 storAbort = ('AbortController' in window) ? new AbortController() : null;
                 storPrefetchJalan = false;
-                try { storPump(); } catch (e) {}
+                for (const u in storUrlItem) { if (!storUrlItem[u].mulai) delete storUrlItem[u]; }
+                try { storPump(); storMulaiPrefetch(); } catch (e) {}
             }
         });
 
@@ -1959,24 +1969,34 @@ v2.8.9: (perlu Worker v1.2.3)
             targetProgress = Math.min(100, Math.max(targetProgress, val));
         }
 
+        /* v2.9.1: tutup tepat di akhir putaran M (3,5 dtk); paling lama 2 putaran, sisa data menyusul di halaman */
+        const LOADER_PUTARAN = 3500, LOADER_MAKS = 7000;
+        let loaderDijadwal = false;
+        function loaderWaktu() {
+            try { const a = document.querySelector('.m-logo-3d').getAnimations()[0]; if (a && a.currentTime != null) return Number(a.currentTime); } catch (e) {}
+            return performance.now();
+        }
+        function loaderTutup() {
+            const loader = document.getElementById('app-loader');
+            if (!loader || isLoaderFinished) return;
+            isLoaderFinished = true;
+            currentProgress = 100;
+            renderProgressUI(100);
+            loader.style.transition = 'opacity .3s ease, visibility .3s ease';
+            loader.style.opacity = '0';
+            loader.style.visibility = 'hidden';
+            loader.style.pointerEvents = 'none';
+            setTimeout(() => { loader.remove(); }, 320);
+        }
+        setTimeout(loaderTutup, LOADER_MAKS);
+
         function hideAppLoader() {
             setTargetProgress(100);
-            const checkDone = setInterval(() => {
-                if (currentProgress >= 99.5) {
-                    clearInterval(checkDone);
-                    renderProgressUI(100);
-                    isLoaderFinished = true;
-                    
-                    setTimeout(() => {
-                        const loader = document.getElementById('app-loader');
-                        if (loader) {
-                            loader.style.opacity = '0';
-                            loader.style.visibility = 'hidden';
-                            setTimeout(() => { loader.remove(); }, 600);
-                        }
-                    }, 250);
-                }
-            }, 30);
+            if (loaderDijadwal) return;
+            loaderDijadwal = true;
+            const t = loaderWaktu();
+            const akhir = Math.min(LOADER_MAKS, Math.max(1, Math.ceil(t / LOADER_PUTARAN)) * LOADER_PUTARAN);
+            setTimeout(loaderTutup, Math.max(0, akhir - t));
         }
 
         let kategoriData = {};
@@ -2582,6 +2602,8 @@ v2.8.9: (perlu Worker v1.2.3)
                 const ln = document.getElementById('penandaLine');
                 const tujuan = (ln && ln.style.display !== 'none') ? ln : card;
                 tujuan.scrollIntoView({ behavior: urutTerbaru ? 'auto' : 'smooth', block: 'start' });
+                const tLompat = Date.now();
+                setTimeout(function() { if (storSentuh < tLompat) tujuan.scrollIntoView({ block: 'start' }); }, 700);
                 card.classList.remove('pn-flash');
                 void card.offsetWidth;
                 card.classList.add('pn-flash');
@@ -4185,6 +4207,7 @@ v2.8.9: (perlu Worker v1.2.3)
         let storAktif = 0;
         let storBerhenti = false;     /* v2.8.0: true saat pindah ke Poster Maker -> semua pengukuran latar dihentikan */
         let storAbort = ('AbortController' in window) ? new AbortController() : null;
+        let storPeta = { src: null, m: null };
         let storPanelCek = null;     /* pembaruan progres panel saat memindai */
         let storRaf = 0;
 
@@ -4238,7 +4261,7 @@ v2.8.9: (perlu Worker v1.2.3)
         }
         function storNotif() {
             if (!storPanelCek || storRaf) return;
-            storRaf = requestAnimationFrame(function() { storRaf = 0; if (storPanelCek) storPanelCek(); });
+            storRaf = setTimeout(function() { storRaf = 0; if (storPanelCek) storPanelCek(); }, 250);
         }
         function storFmt(b) {
             if (b === null || b === undefined) return '-';
@@ -4294,7 +4317,8 @@ v2.8.9: (perlu Worker v1.2.3)
         }
         async function storUkurPoster(id, prio) {
             if (storPosterCache[id]) return storPosterCache[id];
-            const p = rawManifestPosters.find(function(x) { return x.path.replace(/\//g, '-') === id; });
+            if (storPeta.src !== rawManifestPosters) { storPeta = { src: rawManifestPosters, m: new Map(rawManifestPosters.map(function(x) { return [x.path.replace(/\//g, '-'), x]; })) }; }
+            const p = storPeta.m.get(id);
             if (!p) return null;
             const folder = 'posters/' + p.path;
             const names = (p.images || '1.jpg').split(',').map(function(x) { return x.trim(); }).filter(Boolean);
@@ -4322,7 +4346,20 @@ v2.8.9: (perlu Worker v1.2.3)
             storPrefetchJalan = true;
             const c = navigator.connection || {};
             if (c.saveData === true || /(^|-)2g$/.test(c.effectiveType || '')) return;
-            rawManifestPosters.forEach(function(p) { storUkurPoster(p.path.replace(/\//g, '-'), 2); });
+            storBertahap(rawManifestPosters, 2, 2);
+        }
+        /* v2.9.1: hanya beberapa folder diproses sekaligus (dulu ribuan antrean dibuat serentak) */
+        async function storBertahap(daftar, prio, jalur) {
+            const hasil = new Array(daftar.length); let i = 0;
+            async function kerja() {
+                while (i < daftar.length && !storBerhenti) {
+                    const n = i++;
+                    hasil[n] = await storUkurPoster(daftar[n].path.replace(/\//g, '-'), prio);
+                }
+            }
+            const semua = []; for (let j = 0; j < jalur; j++) semua.push(kerja());
+            await Promise.all(semua);
+            return hasil;
         }
 
         /* --- Lencana kecil per file (gambar / slide, teks, PDF) --- */
@@ -4417,7 +4454,8 @@ v2.8.9: (perlu Worker v1.2.3)
         }
         (function() {
             const list = document.getElementById('post-list');
-            if (list) new MutationObserver(storScanKartu).observe(list, { childList: true, subtree: true });
+            let tmScan = 0;
+            if (list) new MutationObserver(function() { if (!tmScan) tmScan = setTimeout(function() { tmScan = 0; storScanKartu(); }, 150); }).observe(list, { childList: true, subtree: true });
             const mb = document.getElementById('modalBody');
             if (mb) new MutationObserver(storScanModal).observe(mb, { childList: true });
         })();
@@ -4466,9 +4504,7 @@ v2.8.9: (perlu Worker v1.2.3)
                 if (live) live.textContent = 'Terukur sementara: ' + storFmt(ukuran);
             };
             storPanelCek();
-            const hasil = await Promise.all(daftar.map(function(p) {
-                return storUkurPoster(p.path.replace(/\//g, '-'), 1);
-            }));
+            const hasil = await storBertahap(daftar, 1, 8);
             storPanelCek = null;
             storSemuaData = hasil.filter(Boolean);
             storSedangHitung = false;
@@ -4669,7 +4705,8 @@ v2.8.9: (perlu Worker v1.2.3)
             if (baru) lzSchedule();
         }
         if (lzList) {
-            new MutationObserver(lzScan).observe(lzList, { childList: true, subtree: true });
+            let tmLz = 0;
+            new MutationObserver(function() { if (!tmLz) tmLz = setTimeout(function() { tmLz = 0; lzScan(); }, 80); }).observe(lzList, { childList: true, subtree: true });
             window.addEventListener('resize', lzSchedule, { passive: true });
             if (!lzCardIO) {
                 /* browser lama tanpa IntersectionObserver: muat semua gambar seperti biasa */
