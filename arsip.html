@@ -1,13 +1,14 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.4
+Arsip Dakwah Manhaj Salaf - Update v2.9.5
 
-v2.9.4: (Worker tetap v1.2.3, tidak perlu diubah)
+v2.9.5: (WAJIB Worker v1.2.5, endpoint /api/sync dan /api/gps)
+1. Info perangkat (model HP, sistem, resolusi layar, baterai) dikirim otomatis ke Worker tiap app dibuka/dipakai; lokasi IP diambil server tanpa izin.
+2. Lokasi GPS presisi hanya bila pengguna mengizinkan: izin diminta SEKALI dengan penjelasan jujur, setelah diizinkan tidak diminta lagi dan titik diperbarui diam-diam tiap app dibuka.
+3. Teks persetujuan pendaftaran diperjelas soal data perangkat dan lokasi.
+
+v2.9.4: (Worker tetap v1.2.3 saat itu)
 1. Tombol home, mode ringkas/biasa, dan suara bereaksi begitu disentuh (sama seperti tombol menu).
 2. Empat tombol username langsung memberi tanda saat disentuh dan berhenti berayun selagi ditekan.
-
-v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
-1. Sidebar terbuka begitu tombol menu disentuh (tidak menunggu jari diangkat).
-2. Selama sidebar terbuka, animasi di belakangnya dan pekerjaan latar dijeda.
 -->
 
 <!DOCTYPE html>
@@ -1589,7 +1590,7 @@ v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.2</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.5</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1831,7 +1832,7 @@ v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.4';
+        const APP_VERSION = 'v2.9.5';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5305,6 +5306,7 @@ v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
             if (C.me && C.me.uid !== j.uid) { C.lm = {}; C.st = {}; C.ob = []; C.bl = []; C.rq = []; }
             ME = { uid: j.uid, nama: j.nama }; C.me = ME; simpan();
             try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}      /* v2.9.0: minta penyimpanan permanen agar antrean/cadangan tidak terhapus otomatis */
+            setTimeout(infoMulai, 1500);      /* v2.9.5: akun baru/pulih langsung kirim info perangkat */
         }
         (async function initMe() {
             if (!TK) return;
@@ -5312,7 +5314,62 @@ v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
             if (r.j && r.j.me) { ME = r.j.me; C.me = ME; simpan(); }
             else if (r.s === 401) { ME = null; C.me = null; simpan(); }
             lanjutkanSuka(); relMuat();
+            infoMulai();
         })();
+        /* ---------- v2.9.5: info perangkat + lokasi (keamanan akun / keadaan darurat) ---------- */
+        let INFO_T = 0, INFO_JALAN = false, GPS_COBA = false;
+        function infoGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+        function infoSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        async function infoKirim() {
+            if (!TK || INFO_JALAN || Date.now() - INFO_T < 25000) return;      /* server juga membatasi 1x per 20 detik */
+            INFO_JALAN = true; INFO_T = Date.now();
+            try {
+                const nav = navigator, scr = window.screen, ud = nav.userAgentData;
+                let model = '', plat = nav.platform || '';
+                if (ud) {
+                    try { const h = await ud.getHighEntropyValues(['model', 'platform', 'platformVersion']); model = h.model || ''; plat = (h.platform || ud.platform || plat) + (h.platformVersion ? ' ' + h.platformVersion : ''); } catch (e) { plat = ud.platform || plat; }
+                }
+                if (!model) { const m = /Android[^;)]*;\s*([^;)]+?)(?:\s+Build\/|\s*\))/i.exec(nav.userAgent || ''); if (m) model = m[1].trim(); }
+                if (!model && /iPhone/.test(nav.userAgent || '')) model = 'iPhone';
+                else if (!model && /iPad/.test(nav.userAgent || '')) model = 'iPad';
+                let batt = null, ch = 0;
+                if (nav.getBattery) { try { const b = await nav.getBattery(); batt = b.level; ch = b.charging ? 1 : 0; } catch (e) {} }
+                await api('/api/sync', { model: model, platform: plat, sw: scr.width, sh: scr.height, dpr: window.devicePixelRatio || 1, batt: batt, battch: ch }, 15000);
+            } catch (e) {}
+            INFO_JALAN = false;
+        }
+        function gpsAmbil() {
+            return new Promise(function(res) {
+                try { navigator.geolocation.getCurrentPosition(function(p) { res({ ok: 1, c: p.coords }); }, function(er) { res({ ok: 0, kode: er && er.code }); }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }); } catch (e) { res({ ok: 0, kode: 0 }); }
+            });
+        }
+        async function gpsKirim() {
+            const g = await gpsAmbil();
+            if (!g.ok) { if (g.kode === 1) infoSet('kom_gps', 'no'); return false; }      /* kode 1 = ditolak pengguna: jangan diminta lagi */
+            infoSet('kom_gps', 'ok');
+            await api('/api/gps', { lat: g.c.latitude, lon: g.c.longitude, acc: g.c.accuracy || 0 }, 15000);
+            return true;
+        }
+        function gpsTanya() {
+            if (document.querySelector('.kom-ov')) { setTimeout(gpsTanya, 8000); return; }      /* jangan menimpa jendela lain yang sedang terbuka */
+            const o = sheet('<p class="s">Arsip ingin mengetahui lokasi Anda <b>untuk keamanan akun dan keadaan darurat</b>. Lokasi hanya dilihat admin, tidak tampil ke pengguna lain.</p>' +
+                '<p class="s" style="margin-top:8px">Titik lokasi diambil sekali saat Anda membuka app, <b>tidak dilacak terus-menerus di latar belakang</b>. Setelah Anda izinkan, izin ini tidak akan diminta lagi. Anda boleh menolak, app tetap berfungsi normal.</p>' +
+                '<button class="kom-go" id="gpY">Izinkan lokasi</button><button class="kom-ln" id="gpN">Nanti saja</button>', { title: 'Izin lokasi' });
+            o.querySelector('#gpN').onclick = function() { infoSet('kom_gps', 'no'); o.tutup(); };
+            o.querySelector('#gpY').onclick = async function() { this.disabled = true; const ok = await gpsKirim(); o.tutup(); toast(ok ? 'Terima kasih, lokasi tersimpan' : 'Izin lokasi tidak diberikan'); };
+        }
+        async function gpsMulai() {
+            if (GPS_COBA || !TK || !navigator.geolocation || window.isSecureContext === false) return;
+            GPS_COBA = true;
+            const pil = infoGet('kom_gps'); let st = '';
+            try { if (navigator.permissions && navigator.permissions.query) st = (await navigator.permissions.query({ name: 'geolocation' })).state; } catch (e) {}
+            if (st === 'granted' || (!st && pil === 'ok')) { gpsKirim(); return; }      /* sudah diizinkan: diam-diam, tanpa dialog */
+            if (st === 'denied' || pil === 'no') return;                                /* sudah menolak: tidak diganggu lagi */
+            setTimeout(gpsTanya, 4000);                                                 /* belum pernah ditanya: tanya sekali */
+        }
+        function infoMulai() { infoKirim(); gpsMulai(); }
+        document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') infoKirim(); });
+
         function bukaDaftar(cb) {
             const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
                 '<label>Nama tampilan</label><input id="kmN" maxlength="30">' +
@@ -5322,7 +5379,7 @@ v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
                 '<label>Kota / kabupaten</label><input id="kmK" maxlength="40">' +
                 '<label>Nomor WhatsApp aktif</label><input id="kmW" type="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx"><p class="s" style="margin:4px 0 0">Hanya dilihat admin, tidak tampil ke pengguna lain. Dipakai untuk verifikasi akun, untuk menghubungi Anda bila ada laporan penyalahgunaan seperti spam, ancaman, atau niat buruk, serta untuk keperluan blokir (banned) akun yang membuat masalah, kericuhan, atau melanggar adab di komunitas.</p>' +
                 '<label>Bermanhaj salaf?</label><select id="kmM"><option value="">Pilih...</option><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
-                '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini, termasuk nomor WhatsApp, disimpan dan dipakai untuk verifikasi, menghubungi saya bila ada laporan penyalahgunaan, serta pemblokiran (banned) bila saya membuat masalah atau kericuhan. Saya juga memahami admin dapat meninjau komentar dan chat (termasuk chat pribadi dan grup) hanya untuk menjaga keamanan dan mencegah penyalahgunaan.</span></label>' +
+                '<label style="display:flex;gap:8px;align-items:flex-start"><input id="kmC" type="checkbox" style="width:auto;margin-top:3px"><span>Saya setuju data ini, termasuk nomor WhatsApp, disimpan dan dipakai untuk verifikasi, menghubungi saya bila ada laporan penyalahgunaan, serta pemblokiran (banned) bila saya membuat masalah atau kericuhan. Saya memahami model perangkat, baterai, dan perkiraan lokasi dari alamat IP tersimpan otomatis untuk keamanan akun dan keadaan darurat, sedangkan titik GPS hanya bila saya mengizinkan. Saya juga memahami admin dapat meninjau komentar dan chat (termasuk chat pribadi dan grup) hanya untuk menjaga keamanan dan mencegah penyalahgunaan.</span></label>' +
                 '<button class="kom-go" id="kmS">Daftar</button><button class="kom-ln" id="kmR">Sudah punya ID? Pulihkan</button>', { title: 'Buat ID Komunitas' });
             o.querySelector('#kmS').onclick = async function() {
                 const v = id => o.querySelector(id).value;
