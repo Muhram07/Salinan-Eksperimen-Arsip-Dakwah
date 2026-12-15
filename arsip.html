@@ -1,16 +1,13 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.3
+Arsip Dakwah Manhaj Salaf - Update v2.9.4
+
+v2.9.4: (Worker tetap v1.2.3, tidak perlu diubah)
+1. Tombol home, mode ringkas/biasa, dan suara bereaksi begitu disentuh (sama seperti tombol menu).
+2. Empat tombol username langsung memberi tanda saat disentuh dan berhenti berayun selagi ditekan.
 
 v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
 1. Sidebar terbuka begitu tombol menu disentuh (tidak menunggu jari diangkat).
 2. Selama sidebar terbuka, animasi di belakangnya dan pekerjaan latar dijeda.
-
-v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
-1. Sidebar sudah digambar sejak awal sehingga langsung meluncur; animasi jam pasir diringankan.
-2. Detik jam mengikuti pergantian detik HP agar tidak melompat.
-3. Jumlah anggota lebih cepat disegarkan.
-4. Jangkauan ayunan tombol username kembali 7px (tetap pelan).
-5. Tombol langsung memberi tanda saat ditekan; gulir setelah pilih kategori lebih cepat.
 -->
 
 <!DOCTYPE html>
@@ -1354,6 +1351,9 @@ v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
         .sidebar-overlay, .sidebar-overlay.active{visibility:visible;will-change:opacity;transition:opacity .1s linear;}
         .sidebar-overlay:not(.active){pointer-events:none;}
         .sidebar-drawer, .sidebar-drawer.active{transition:transform .13s ease-out;}
+        /* v2.9.4: sentuhan pada tombol melayang tidak dianggap awal gulir; username diam & meredup saat ditekan */
+        #btnOpenMenu, #btnGoHome, #viewToggle, #soundBtn{touch-action:none;}
+        .btn-sosmed:active{animation-play-state:paused !important;opacity:.7 !important;}
     </style>
 </head>
 <body>
@@ -1831,7 +1831,7 @@ v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.3';
+        const APP_VERSION = 'v2.9.4';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1912,21 +1912,25 @@ v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
             sbBeku.forEach(function(a) { a.pause(); });
         }
 
-        /* v2.9.3: buka saat jari menyentuh tombol; "klik susulan" tidak boleh mengenai isi sidebar */
+        /* v2.9.4: tombol bereaksi saat disentuh; "klik susulan" saat jari diangkat dibuang agar tidak dobel.
+           Tautan Instagram tidak ikut: browser memblokir tab baru bila dibuka sebelum jari diangkat. */
         (function() {
-            const b = document.getElementById('btnOpenMenu');
-            let susulan = false;
+            let sudah = false;
             window.addEventListener('pointerdown', function(e) {
-                susulan = e.button === 0 && b.contains(e.target);
-                if (susulan) openSidebar();
+                sudah = false;
+                if (e.button !== 0 || !e.target.closest) return;
+                const t = e.target.closest('#btnOpenMenu, #btnGoHome, #viewToggle, #soundBtn');
+                if (!t) return;
+                /* audio baru boleh menyala dari sentuhan bila halaman sudah pernah diketuk */
+                if (t.id === 'soundBtn' && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;
+                t.click();
+                sudah = true;
             }, true);
             window.addEventListener('click', function(e) {
-                if (!susulan || e.detail === 0) return;
-                susulan = false;
-                if (b.contains(e.target)) return;
+                if (!sudah || !e.isTrusted || e.detail === 0) return;
+                sudah = false;
                 e.preventDefault();
-                e.stopPropagation();
-                b.click();
+                e.stopImmediatePropagation();
             }, true);
         })();
 
