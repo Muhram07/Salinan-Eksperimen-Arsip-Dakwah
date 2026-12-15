@@ -1,19 +1,18 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.1
+Arsip Dakwah Manhaj Salaf - Update v2.9.2
+
+v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
+1. Sidebar sudah digambar sejak awal sehingga langsung meluncur; animasi jam pasir diringankan.
+2. Detik jam mengikuti pergantian detik HP agar tidak melompat.
+3. Jumlah anggota lebih cepat disegarkan.
+4. Jangkauan ayunan tombol username kembali 7px (tetap pelan).
+5. Tombol langsung memberi tanda saat ditekan; gulir setelah pilih kategori lebih cepat.
 
 v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
 1. Animasi M awal: satu putaran penuh (3,5 detik) lalu masuk arsip, paling lama 2 putaran (7 detik).
 2. Tombol username: ayunan jauh lebih kecil dan halus; kilau header tidak lagi menggambar ulang layar.
 3. Sidebar dan pindah mode ringkas/biasa jauh lebih ringan (kartu di luar layar tidak digambar).
 4. Pemindaian ukuran berkas bertahap agar hemat RAM.
-
-v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
-1. Foto profil mini di daftar chat, komentar, daftar teman, dan anggota grup; ketuk foto -> muncul bio + foto lebih besar.
-2. Notif unduh gambar: petunjuk rapi dengan contoh (all, 1,2,3, 5,8,9) + tombol nomor + tombol Unduh Semua.
-3. Lebih ringan di HP: statistik suka/komentar hanya dimuat untuk kartu yang terlihat, pengukur ukuran file latar berhenti sejenak saat disentuh/digulir, tanpa hitung ulang berulang.
-4. Tahan ribuan pengguna: batas permintaan baca bersamaan, polling chat adaptif, anti-spam kirim di perangkat, antrean kirim tetap dicadangkan.
-5. Jumlah anggota komunitas tidak lagi tiba-tiba turun ke 1 (data kosong/ragu diabaikan).
-6. Pindah mode ringkas/biasa jauh lebih ringan dan tetap di feed yang sama.
 -->
 
 <!DOCTYPE html>
@@ -218,9 +217,9 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
         .anim-down { animation: slideDown 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKiri 6s ease-in-out 0.8s infinite; will-change: transform; }
         .anim-up { animation: slideUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards, floatKanan 6s ease-in-out 0.8s infinite; will-change: transform; }
         @keyframes slideDown { 0% { opacity: 0; transform: translateY(-20px); } 100% { opacity: 1; transform: translateY(0); } }
-        @keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(1.5px); } }
-        @keyframes floatKiri { 0%, 100% { transform: translate3d(0,-1.5px,0); } 50% { transform: translate3d(0,1.5px,0); } }
-        @keyframes floatKanan { 0%, 100% { transform: translate3d(0,1.5px,0); } 50% { transform: translate3d(0,-1.5px,0); } }
+        @keyframes slideUp { 0% { opacity: 0; transform: translateY(20px); } 100% { opacity: 1; transform: translateY(7px); } }
+        @keyframes floatKiri { 0%, 100% { transform: translate3d(0,-7px,0); } 50% { transform: translate3d(0,7px,0); } }
+        @keyframes floatKanan { 0%, 100% { transform: translate3d(0,7px,0); } 50% { transform: translate3d(0,-7px,0); } }
 
         .brand-wrapper{text-align:center;margin-bottom:20px;padding:10px 0 0 0;position:relative;}
         .circuit-line{display:inline-block;width:40px;height:2px;background:#D4AF37;position:relative;vertical-align:middle;margin:0 10px;}
@@ -1344,6 +1343,15 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
         #post-list > .poster{content-visibility:auto;contain-intrinsic-size:auto 640px;}
         #post-list.compact-view > .poster{contain-intrinsic-size:128px;}
         @media (hover:none) and (pointer:coarse){#post-list > .poster{backdrop-filter:none;-webkit-backdrop-filter:none;}}
+        /* v2.9.2: sidebar tetap tergambar di luar layar, saat dibuka hanya digeser */
+        .sidebar-drawer, .sidebar-drawer.active{visibility:visible;transition:transform .16s cubic-bezier(.25,1,.5,1);}
+        .sidebar-drawer:not(.active){box-shadow:none;pointer-events:none;}
+        .sidebar-overlay, .sidebar-overlay.active{transition:opacity .12s linear, visibility .12s linear;}
+        .sidebar-drawer .cal-icon{will-change:transform;}
+        .sidebar-drawer .hg-stream{animation-timing-function:steps(4);}
+        .sidebar-drawer:not(.active) .hg-stream{animation-play-state:paused;}
+        /* tanda tekan seketika */
+        button:active, .sidebar-item:active, .card-kategori:active{opacity:.7 !important;transition:none !important;}
     </style>
 </head>
 <body>
@@ -1579,7 +1587,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.1</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.2</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1821,7 +1829,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.1';
+        const APP_VERSION = 'v2.9.2';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1859,7 +1867,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
                 const m = String(now.getMinutes()).padStart(2, '0');
                 const s = String(now.getSeconds()).padStart(2, '0');
                 const clockEl = document.getElementById('liveClockDisplay');
-                if (clockEl) clockEl.innerText = `${h}:${m}:${s}`;
+                if (clockEl) clockEl.textContent = `${h}:${m}:${s}`;
                 hgTick(now.getSeconds());
 
                 // Hari & Tanggal HP (Bahasa Indonesia)
@@ -1871,8 +1879,9 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
                     if (dateEl) dateEl.innerText = now.toLocaleDateString('id-ID', options).replace(/^Minggu/, 'Ahad');
                 }
             }
-            updateClock();
-            setInterval(updateClock, 1000);
+            /* dijadwalkan tepat di pergantian detik (setInterval bisa bergeser lalu melompati angka) */
+            (function detik() { updateClock(); setTimeout(detik, 1000 - (Date.now() % 1000) + 8); })();
+            document.addEventListener('visibilitychange', function() { if (!document.hidden) updateClock(); });
         }
         startLiveClock();
 
@@ -3669,7 +3678,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
             kategoriSinkronAktif();
 
             filterDisplayPosters();
-            setTimeout(() => { document.getElementById('post-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+            setTimeout(() => { document.getElementById('post-list').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
             document.getElementById('search-result').style.display = 'none';
         }
 
@@ -6285,7 +6294,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
         function gambarJumlah() { const e = document.getElementById('komCountN'); if (e) e.textContent = (C.cn != null) ? Number(C.cn).toLocaleString('id-ID') : '\u2013'; }
         async function muatJumlah() {
             lastCnt = Date.now(); let n = null;
-            if (Date.now() - noEp > 86400000) {                      /* jalur resmi: GET /api/usercount -> {n:...} bila Worker menyediakannya */
+            if (Date.now() - noEp > 600000) {                      /* jalur resmi: GET /api/usercount -> {n:...} bila Worker menyediakannya */
                 const r = await api('/api/usercount');
                 const v = r.j ? (r.j.n != null ? r.j.n : (r.j.total != null ? r.j.total : r.j.count)) : null;
                 if (r.s === 200 && typeof v === 'number') n = v;
@@ -6313,7 +6322,7 @@ v2.9.0: (Worker tetap v1.2.3, tidak perlu diubah)
             jadwalStat(); joined = false; muatJumlah();
         }
         gambarJumlah(); setTimeout(muatJumlah, 1500);
-        (function() { const bm = document.getElementById('btnOpenMenu'); if (bm) bm.addEventListener('click', function() { gambarJumlah(); if (Date.now() - lastCnt > 60000) muatJumlah(); }); })();
+        (function() { const bm = document.getElementById('btnOpenMenu'); if (bm) bm.addEventListener('click', function() { gambarJumlah(); if (Date.now() - lastCnt > 10000) muatJumlah(); }); })();
 
         /* ---------- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) ---------- */
         function baris(id) {
