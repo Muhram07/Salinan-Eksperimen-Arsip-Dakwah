@@ -1,16 +1,15 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.8
+Arsip Dakwah Manhaj Salaf - Update v2.9.9
+
+v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
+1. Tombol "Coba aktifkan lagi" / "Aktifkan lokasi" diperbaiki agar benar-benar memunculkan kotak izin lokasi browser (pilihan Akurat / Perkiraan) dan dialog nyalakan lokasi HP; tidak lagi macet bila kotak izin tidak dijawab (tombol aktif kembali, bisa diketuk lagi).
+2. Lanjut otomatis tidak lagi memicu permintaan berulang tanpa ketukan (yang bisa membuat Chrome memblokir izin); kini hanya lanjut setelah izin benar-benar diberikan.
+3. Penyimpanan titik lokasi tidak lagi menahan tampilan; panduan bila izin diblokir Chrome dipersingkat (ikon lokasi/gembok di bilah alamat). Info dan narasi disinkronkan.
 
 v2.9.8: (Worker tetap v1.2.5, tidak perlu diubah)
 1. Bagikan lokasi (chat pribadi & grup) dan pemberitahuan awal "aktifkan lokasi akurat": tombol "Coba lagi" kini benar-benar tombol AKTIFKAN lokasi (mode akurat) langsung dari app, tanpa perlu ke pengaturan HP lebih dulu.
 2. Bila Lokasi/GPS HP mati, muncul panduan khusus dan permintaan menyalakan lokasi perangkat; app lanjut otomatis begitu lokasi menyala atau diizinkan. Bila browser memblokir permintaan, panduan satu kali yang singkat.
 3. Izin yang sudah diberikan tersimpan di browser/webapp dan tidak diminta lagi. Teks info dan narasi disinkronkan.
-
-v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
-1. Link berawalan https:// di chat bisa diketuk (tab baru / langsung ke Google Maps), warna biru neon khusus; teks seperti "n.n" tidak dianggap link.
-2. Pesan lokasi tidak lagi hilang (perbaikan galat saat menggambar pesan lokasi), permanen seperti chat biasa.
-3. Bagikan lokasi: bila izin belum aktif, muncul pemberitahuan "aktifkan lokasi akurat" lalu permintaan izin browser diulang; bila diblokir browser, ada panduan langkah mudah dan otomatis lanjut setelah diizinkan.
-4. Izin lokasi ditanyakan lagi tiap app dibuka sampai diizinkan; setelah diizinkan tersimpan di browser dan tidak diminta lagi.
 
 -->
 
@@ -1605,7 +1604,7 @@ v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.8</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.9</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1847,7 +1846,7 @@ v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.8';
+        const APP_VERSION = 'v2.9.9';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5389,30 +5388,33 @@ v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
             try { if (navigator.permissions && navigator.permissions.query) { const ps = await navigator.permissions.query({ name: 'geolocation' }); return { s: ps.state, ps: ps }; } } catch (e) {}
             return { s: '', ps: null };
         }
-        const LOK_BLOK = '<b>Izin lokasi belum aktif.</b> Ketuk tombol di bawah untuk mengaktifkannya langsung; bila browser memunculkan pertanyaan, pilih <b>Izinkan</b> dan <b>Lokasi akurat / Presisi</b>. Bila browser tidak memunculkan pertanyaan (pernah ditolak sebelumnya), cukup sekali saja:<ol><li>Ketuk ikon <b>gembok / pengaturan</b> di sebelah kiri alamat situs (atau tekan lama ikon app lalu <b>Info app</b> &rarr; <b>Izin</b> bila memakai webapp).</li><li>Pilih <b>Izin</b> &rarr; <b>Lokasi</b> &rarr; <b>Izinkan</b>, dan nyalakan <b>Lokasi akurat</b> bila ada.</li><li>Kembali ke sini: aplikasi lanjut otomatis.</li></ol>Izin tersimpan, jadi tidak ditanya lagi nanti.';
+        const LOK_BLOK = '<b>Izin lokasi belum aktif.</b> Ketuk tombol di bawah untuk mengaktifkannya langsung; bila browser memunculkan pertanyaan, pilih <b>Izinkan</b> dan <b>Lokasi akurat / Presisi</b>. Bila browser tidak memunculkan pertanyaan (pernah ditolak sebelumnya), cukup sekali saja:<ol><li>Ketuk ikon <b>lokasi bercoret</b> atau <b>gembok / pengaturan</b> di bilah alamat situs (di webapp: tekan lama ikon app &rarr; <b>Info app</b> &rarr; <b>Izin</b>).</li><li>Pilih <b>Izin</b> &rarr; <b>Lokasi</b> &rarr; <b>Izinkan</b>, dan nyalakan <b>Lokasi akurat</b> bila ada.</li><li>Kembali ke sini: aplikasi lanjut otomatis.</li></ol>Izin tersimpan, jadi tidak ditanya lagi nanti.';
         const LOK_MATI = '<b>Lokasi / GPS HP sedang mati.</b> Ketuk tombol di bawah; bila muncul kotak <b>Aktifkan lokasi perangkat</b>, pilih <b>OK / Ya</b>. Bila kotak tidak muncul, geser layar dari atas lalu ketuk ikon <b>Lokasi</b> dan kembali ke sini: aplikasi lanjut otomatis.';
         const LOK_AKURAT = 'Saat browser bertanya, pilih <b>Izinkan</b> dan <b>Lokasi akurat / Presisi</b> (<b>bukan</b> "Perkiraan"). Lokasi perkiraan bisa meleset 100 meter lebih sehingga teman Anda sulit menemukan titiknya. Dengan lokasi akurat selisihnya sekitar 10–30 meter.';
         /* v2.9.8: tombol AKTIFKAN lokasi (akurat) langsung dari app */
         function lokCoba(tinggi) {
             return new Promise(function(res) {
-                try { navigator.geolocation.getCurrentPosition(function(p) { res({ ok: 1, c: p.coords }); }, function(er) { res({ ok: 0, kode: er && er.code }); }, { enableHighAccuracy: !!tinggi, timeout: tinggi ? 25000 : 15000, maximumAge: 0 }); } catch (e) { res({ ok: 0, kode: 0 }); }
+                let sel = false;
+                const tm = setTimeout(function() { fin({ ok: 0, kode: 4 }); }, tinggi ? 40000 : 25000);      /* kotak izin tak dijawab: jangan macet */
+                function fin(r) { if (sel) return; sel = true; clearTimeout(tm); res(r); }
+                try { navigator.geolocation.getCurrentPosition(function(p) { fin({ ok: 1, c: p.coords }); }, function(er) { fin({ ok: 0, kode: er && er.code }); }, { enableHighAccuracy: !!tinggi, timeout: tinggi ? 25000 : 15000, maximumAge: 0 }); } catch (e) { fin({ ok: 0, kode: 0 }); }
             });
         }
         async function lokAktifkan() {
             let g = await lokCoba(true);      /* dipanggil dari ketukan tombol: browser memunculkan izin / dialog nyalakan lokasi perangkat */
-            if (!g.ok && g.kode === 3) g = await lokCoba(false);
+            if (!g.ok && g.kode === 3) { const k = await lokStatus(); if (k.s !== 'prompt') g = await lokCoba(false); }
             GPS_KODE = g.ok ? 0 : (g.kode || 0);
             return g;
         }
-        async function gpsSimpan(c) {
+        function gpsSimpan(c) {
             infoSet('kom_gps', 'ok');
-            try { await api('/api/gps', { lat: c.latitude, lon: c.longitude, acc: c.accuracy || 0 }, 15000); } catch (e) {}
+            try { Promise.resolve(api('/api/gps', { lat: c.latitude, lon: c.longitude, acc: c.accuracy || 0 }, 15000)).catch(function() {}); } catch (e) {}
         }
-        function lokAutoLanjut(fn) {      /* lanjut otomatis saat user kembali dari pengaturan atau izin berubah; mengembalikan pembatal */
+        function lokAutoLanjut(fn) {      /* lanjut otomatis HANYA setelah izin benar-benar diberikan (tanpa memicu permintaan berulang); mengembalikan pembatal */
             let mati = false, sibuk = false, ps = null;
             async function cek() {
                 if (mati || sibuk) return;
-                const k = await lokStatus(); if (k.s === 'denied') return;
+                const k = await lokStatus(); if (k.s === 'denied' || k.s === 'prompt') return;
                 sibuk = true; try { await fn(); } finally { sibuk = false; }
             }
             function vis() { if (document.visibilityState === 'visible') cek(); }
@@ -5435,13 +5437,13 @@ v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
             async function coba() {
                 if (sibuk) return; sibuk = true;
                 const Y = o.querySelector('#gpY'); if (Y) Y.disabled = true;
-                const g = await lokAktifkan();
-                if (g.ok) { await gpsSimpan(g.c); sibuk = false; o.tutup(); toast('Terima kasih, lokasi akurat tersimpan'); return; }
+                const g = await lokAktifkan();      /* permintaan dikirim sinkron dari ketukan tombol */
+                if (g.ok) { gpsSimpan(g.c); sibuk = false; o.tutup(); toast('Terima kasih, lokasi akurat tersimpan'); return; }
                 sibuk = false; if (Y) Y.disabled = false;
                 const k = await lokStatus(), kode = GPS_KODE, H = o.querySelector('#gpB');
                 if (kode === 1 || k.s === 'denied') { gagal++; H.innerHTML = (gagal > 1 ? '<b>Masih diblokir browser.</b> ' : '') + LOK_BLOK; H.hidden = false; if (Y) Y.textContent = 'Coba aktifkan lagi'; }
                 else if (kode === 2) { H.innerHTML = LOK_MATI; H.hidden = false; if (Y) Y.textContent = 'Aktifkan lokasi'; }
-                else { toast('Lokasi belum bisa didapat. Pastikan GPS HP menyala, lalu ketuk tombol lagi.'); return; }
+                else { toast(kode === 4 ? 'Belum ada jawaban dari kotak izin. Ketuk tombol lagi lalu pilih Izinkan.' : 'Lokasi belum bisa didapat. Pastikan GPS HP menyala, lalu ketuk tombol lagi.'); return; }
                 if (!stopAuto) stopAuto = lokAutoLanjut(coba);      /* otomatis lanjut begitu lokasi menyala / diizinkan */
                 const bd = o.querySelector('.kom-bd'); if (bd) bd.scrollTop = bd.scrollHeight;
             }
@@ -6360,7 +6362,7 @@ v2.9.7: (Worker tetap v1.2.5, tidak perlu diubah)
                             else if (best) tampil(true);
                             else st.innerHTML = '<span class="bd">Lokasi belum bisa didapat.</span> Pastikan GPS HP menyala dan sinyal baik, lalu ambil ulang.';
                         }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
-                        tmS = setTimeout(function() { if (jalan) { stop(); if (best) tampil(true); else st.innerHTML = '<span class="bd">Lokasi belum bisa didapat.</span> Coba di tempat terbuka dan nyalakan GPS.'; } }, 25000);
+                        tmS = setTimeout(function() { if (jalan) { stop(); if (best) tampil(true); else st.innerHTML = '<span class="bd">Lokasi belum bisa didapat.</span> Bila ada kotak izin, pilih <b>Izinkan</b> lalu ketuk tombol lagi. Coba di tempat terbuka dan nyalakan GPS.'; } }, 25000);
                     }
                     bK.onclick = function() {
                         if (!best) return;
