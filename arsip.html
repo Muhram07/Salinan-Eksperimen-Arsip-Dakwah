@@ -1,14 +1,14 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.0.0
+Arsip Dakwah Manhaj Salaf - Update v3.0.1
+
+v3.0.1: (WAJIB pasang Worker v1.2.6 bersama versi ini)
+1. Chat yang dihapus admin dari panel (spam, dll) kini ikut hilang di arsip: pesan yang sudah tidak ada di database dibuang dari tampilan dan dari salinan tersimpan di perangkat setiap pembaruan chat (global, pribadi, grup).
+2. Akun yang dibanned: muncul pemberitahuan "Akun diblokir", kolom ketik chat/komentar dikunci, permintaan tidak dikirim berulang ke server; tidak bisa daftar ulang dengan perangkat/WA yang sama.
+3. Jumlah anggota mengikuti angka server langsung (turun pun langsung dipakai), agar sama dengan panel.
 
 v3.0.0: (Worker tetap v1.2.5, tidak perlu diubah)
 1. Panduan saat izin lokasi sudah ditolak/diblokir Chrome dirapikan: nomor 1-4 tidak lagi keluar kotak, langkah singkat sesuai tulisan di Chrome (Izin > Lokasi > Izinkan > Presisi > Konfirmasi), teks langkah tidak lagi merah semua.
 2. Tombol "Coba aktifkan lagi" tetap meminta izin langsung lebih dulu; bila Chrome memblokir permintaan situs (batas keamanan browser), panduan singkat tampil dan app lanjut otomatis begitu izin diubah.
-
-v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
-1. Tombol "Coba aktifkan lagi" / "Aktifkan lokasi" diperbaiki agar benar-benar memunculkan kotak izin lokasi browser (pilihan Akurat / Perkiraan) dan dialog nyalakan lokasi HP; tidak lagi macet bila kotak izin tidak dijawab (tombol aktif kembali, bisa diketuk lagi).
-2. Lanjut otomatis tidak lagi memicu permintaan berulang tanpa ketukan (yang bisa membuat Chrome memblokir izin); kini hanya lanjut setelah izin benar-benar diberikan.
-3. Penyimpanan titik lokasi tidak lagi menahan tampilan; panduan bila izin diblokir Chrome dipersingkat (ikon lokasi/gembok di bilah alamat). Info dan narasi disinkronkan.
 
 -->
 
@@ -1604,7 +1604,7 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.0</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.1</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1846,7 +1846,7 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.0';
+        const APP_VERSION = 'v3.0.1';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5136,12 +5136,25 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
         let GETN = 0; const GETW = [];
         function slotBaca() { return new Promise(function(res) { if (GETN < 6) { GETN++; res(); } else GETW.push(res); }); }
         function lepasBaca() { const n = GETW.shift(); if (n) n(); else GETN--; }
+        /* v3.0.1: akun banned: pemberitahuan, kolom ketik dikunci, tidak mengulang permintaan ke server tiap detik */
+        let BAN_AT = 0, BAN_SHOWN = 0;
+        function banKunci() {
+            try { document.querySelectorAll('.kom-ov .kom-snd input, .kom-ov .kom-snd textarea, .kom-ov .kom-snd .kom-go, .kom-ov .kom-ft input, .kom-ov .kom-ft textarea').forEach(function(e) { e.disabled = true; if (e.tagName !== 'BUTTON') e.placeholder = 'Akun diblokir admin'; }); } catch (e) {}
+        }
+        function banTampil() {
+            BAN_AT = Date.now() + 90000; banKunci();
+            if (BAN_SHOWN && Date.now() - BAN_SHOWN < 600000) return;
+            BAN_SHOWN = Date.now();
+            const id = myUid(), o = sheet('<p class="s"><b style="color:#ff8b8b">Akun Anda diblokir oleh admin.</b></p><p class="s">Karena itu Anda tidak dapat mengirim chat, komentar, masukan, atau memakai fitur komunitas lainnya. Membaca artikel tetap bisa. Bila merasa ini keliru, hubungi admin dan sebutkan ID akun Anda' + (id ? ': <b>' + id + '</b>' : '') + '.</p><button type="button" class="kom-go" id="bnOk">Mengerti</button>', { title: 'Akun diblokir' });
+            const k = o && o.querySelector('#bnOk'); if (k) k.onclick = function() { o.tutup(); };
+        }
         async function api(path, body, tmo, _r) {
             if (body) return apiRaw(path, body, tmo, _r);
             await slotBaca();
             try { return await apiRaw(path, body, tmo, _r); } finally { lepasBaca(); }
         }
         async function apiRaw(path, body, tmo, _r) {
+            if (BAN_AT > Date.now() && path.indexOf('/api/usercount') !== 0) return { s: 403, j: { e: 'banned' } };
             await fpReady;
             if (!body && COOL > Date.now()) await new Promise(function(rs) { setTimeout(rs, Math.min(8000, COOL - Date.now())); });
             const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -5152,6 +5165,7 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
                 const r = await fetch(u, { method: body ? 'POST' : 'GET', cache: 'no-store', headers: { 'content-type': 'application/json', 'x-fp': FP, 'x-tk': TK }, body: body ? JSON.stringify(body) : undefined, signal: ctl ? ctl.signal : undefined });
                 let j = {}; try { j = await r.json(); } catch (e) {}
                 try { vipScan(j); } catch (e3) {}
+                if (r.status === 403 && j && j.e === 'banned') { try { banTampil(); } catch (e4) {} }
                 if (r.status === 401) { ME = null; C.me = null; }
                 if ((r.status === 429 && !(j && j.e === 'tunggu')) || r.status >= 500) { const ra = parseFloat(r.headers.get('retry-after')) || 3; COOL = Math.max(COOL, Date.now() + Math.min(30, ra) * 1000 + Math.random() * 1200); }
                 if (!body && !_r && r.status >= 500) { clearTimeout(tm); await new Promise(function(rs) { setTimeout(rs, 700 + Math.random() * 900); }); return apiRaw(path, body, tmo, 1); }
@@ -5485,6 +5499,7 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
                 let rk = ''; try { rk = localStorage.getItem('kom_rk') || ''; if (!rk) { rk = baru(); localStorage.setItem('kom_rk', rk); } } catch (e) { rk = baru(); }
                 const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), dev: devId(), rk: rk }, 30000);
                 btn.disabled = false;
+                if (r.j && r.j.e === 'banned') return;
                 if (r.j && r.j.e === 'dup') return toast('Anda sudah terdaftar di perangkat ini, jadi ID tidak dibuat ganda. Ketuk "Sudah punya ID? Pulihkan", lalu isi ID dan tanggal lahir Anda.', 10000);
                 if (!r.j.tk) return toast(r.s === 0 || r.s === 429 || r.s >= 500 ? 'Server sedang padat atau sinyal lemah. Data Anda aman: ketuk Daftar lagi, ID tidak akan dobel.' : 'Gagal mendaftar, periksa data dan sambungan', 8000);
                 try { localStorage.removeItem('kom_rk'); } catch (e) {}
@@ -6255,17 +6270,26 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
                 if (c) { if (!editing) svDraft = T.value; editing = c; reply = null; const m = RX_R.exec(String(c.txt || '')); r.hidden = false; r.innerHTML = '<span>Mengedit pesan Anda</span><button type="button" aria-label="Batal">&times;</button>'; r.querySelector('button').onclick = function() { setEdit(null); }; S.textContent = 'Simpan'; T.maxLength = m ? 285 : 300; T.value = m ? String(c.txt).slice(m[0].length) : String(c.txt || ''); T.focus(); }
                 else if (editing) { editing = null; r.hidden = true; r.innerHTML = ''; S.textContent = 'Kirim'; T.maxLength = 300; T.value = svDraft || ''; setDraft('ch:' + room, T.value); svDraft = ''; }
             }
+            function haveIds() { return R.slice(-120).map(function(c) { return c.id; }).filter(function(i) { return /^\d+$/.test(String(i)); }).join(','); }
+            function hapusLokal(ids) {      /* v3.0.1: pesan yang sudah dihapus di database ikut dibuang dari tampilan dan salinan tersimpan */
+                const set = {}; ids.forEach(function(i) { set[i] = 1; });
+                R = R.filter(function(c) { return !set[c.id]; });
+                ids.forEach(function(i) { delete byId[i]; const e = B.querySelector('#chL .kom-m[data-id="' + i + '"]'); if (e) e.remove(); });
+                C.ch[room] = R.slice(-80); simpan();
+                const L = B.querySelector('#chL'); if (L && !L.querySelector('.kom-m') && !L.querySelector(':scope > p.s')) L.innerHTML = '<p class="s">Belum ada pesan. Mulailah percakapan.</p>';
+            }
             async function poll(awal) {
                 clearTimeout(tm); if (!hidup() || !room) return;
                 if (flight) { again = true; return; }
                 const rm = room;
                 if (document.visibilityState === 'visible') {
                     flight = true;
-                    let r; try { r = await api('/api/chat?room=' + encodeURIComponent(rm) + '&after=' + (awal ? 0 : last) + '&eb=' + ET); } finally { flight = false; }
+                    let r; try { r = await api('/api/chat?room=' + encodeURIComponent(rm) + '&after=' + (awal ? 0 : last) + '&eb=' + ET + '&have=' + haveIds()); } finally { flight = false; }
                     if (rm !== room || !hidup()) return;
                     const L = B.querySelector('#chL'), rows = (r.j && r.j.rows) || [];
                     if (rows.length || (r.j && Array.isArray(r.j.ed) && r.j.ed.length)) idle = 0; else idle = Math.min(idle + 1, 6);      /* v2.9.0: sepi -> jeda polling makin panjang (maks 20 dtk) */
                     if (L && r.s === 200) {
+                        if (Array.isArray(r.j.gone) && r.j.gone.length) { idle = 0; hapusLokal(r.j.gone); }
                         const baru = [], chg = [];
                         rows.forEach(function(c) {
                             if (Number(c.id) > last) last = Number(c.id);
@@ -6540,11 +6564,11 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
         let noEp = 0, lastCnt = 0, joined = false, turunN = -1; try { noEp = +localStorage.getItem('kom_noep') || 0; } catch (e) {}
         function gambarJumlah() { const e = document.getElementById('komCountN'); if (e) e.textContent = (C.cn != null) ? Number(C.cn).toLocaleString('id-ID') : '\u2013'; }
         async function muatJumlah() {
-            lastCnt = Date.now(); let n = null;
+            lastCnt = Date.now(); let n = null, resmi = false;
             if (Date.now() - noEp > 600000) {                      /* jalur resmi: GET /api/usercount -> {n:...} bila Worker menyediakannya */
                 const r = await api('/api/usercount');
                 const v = r.j ? (r.j.n != null ? r.j.n : (r.j.total != null ? r.j.total : r.j.count)) : null;
-                if (r.s === 200 && typeof v === 'number') n = v;
+                if (r.s === 200 && typeof v === 'number') { n = v; resmi = true; }
                 else { noEp = Date.now(); try { localStorage.setItem('kom_noep', String(noEp)); } catch (e) {} }
             }
             if (n === null) {                                          /* cadangan: tiap anggota tercatat satu kali lewat jalur suka */
@@ -6557,7 +6581,7 @@ v2.9.9: (Worker tetap v1.2.5, tidak perlu diubah)
                 }
             }
             if (n !== null) {
-                if (C.cn > 0 && n < C.cn) {                /* turun mendadak: terima hanya bila dua kali berturut-turut sama */
+                if (!resmi && C.cn > 0 && n < C.cn) {                /* turun mendadak: terima hanya bila dua kali berturut-turut sama */
                     if (turunN !== n) { turunN = n; setTimeout(muatJumlah, 5000); return; }
                 }
                 turunN = -1; C.cn = n; simpan(); gambarJumlah();
