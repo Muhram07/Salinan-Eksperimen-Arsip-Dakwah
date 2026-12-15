@@ -1,5 +1,9 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.2
+Arsip Dakwah Manhaj Salaf - Update v2.9.3
+
+v2.9.3: (Worker tetap v1.2.3, tidak perlu diubah)
+1. Sidebar terbuka begitu tombol menu disentuh (tidak menunggu jari diangkat).
+2. Selama sidebar terbuka, animasi di belakangnya dan pekerjaan latar dijeda.
 
 v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
 1. Sidebar sudah digambar sejak awal sehingga langsung meluncur; animasi jam pasir diringankan.
@@ -7,12 +11,6 @@ v2.9.2: (Worker tetap v1.2.3, tidak perlu diubah)
 3. Jumlah anggota lebih cepat disegarkan.
 4. Jangkauan ayunan tombol username kembali 7px (tetap pelan).
 5. Tombol langsung memberi tanda saat ditekan; gulir setelah pilih kategori lebih cepat.
-
-v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
-1. Animasi M awal: satu putaran penuh (3,5 detik) lalu masuk arsip, paling lama 2 putaran (7 detik).
-2. Tombol username: ayunan jauh lebih kecil dan halus; kilau header tidak lagi menggambar ulang layar.
-3. Sidebar dan pindah mode ringkas/biasa jauh lebih ringan (kartu di luar layar tidak digambar).
-4. Pemindaian ukuran berkas bertahap agar hemat RAM.
 -->
 
 <!DOCTYPE html>
@@ -1352,6 +1350,10 @@ v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
         .sidebar-drawer:not(.active) .hg-stream{animation-play-state:paused;}
         /* tanda tekan seketika */
         button:active, .sidebar-item:active, .card-kategori:active{opacity:.7 !important;transition:none !important;}
+        /* v2.9.3: lapisan gelap selalu siap, saat dibuka hanya diubah kepekatannya */
+        .sidebar-overlay, .sidebar-overlay.active{visibility:visible;will-change:opacity;transition:opacity .1s linear;}
+        .sidebar-overlay:not(.active){pointer-events:none;}
+        .sidebar-drawer, .sidebar-drawer.active{transition:transform .13s ease-out;}
     </style>
 </head>
 <body>
@@ -1829,7 +1831,7 @@ v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.2';
+        const APP_VERSION = 'v2.9.3';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1893,11 +1895,48 @@ v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
         function openSidebar() {
             document.getElementById('sidebarOverlay').classList.add('active');
             document.getElementById('sidebarDrawer').classList.add('active');
+            window.sbBuka = true;
+            clearTimeout(sbTm);
+            sbTm = setTimeout(sbBekukan, 150);   /* setelah sidebar selesai meluncur */
         }
+
+        /* v2.9.3: animasi tanpa henti di belakang sidebar dijeda, dilanjutkan saat ditutup */
+        let sbTm = 0, sbBeku = [];
+        function sbBekukan() {
+            if (!window.sbBuka || !document.getAnimations) return;
+            const d = document.getElementById('sidebarDrawer');
+            sbBeku = document.getAnimations().filter(function(a) {
+                const el = a.effect && a.effect.target;
+                return el && a.playState === 'running' && a.effect.getTiming().iterations === Infinity && !d.contains(el);
+            });
+            sbBeku.forEach(function(a) { a.pause(); });
+        }
+
+        /* v2.9.3: buka saat jari menyentuh tombol; "klik susulan" tidak boleh mengenai isi sidebar */
+        (function() {
+            const b = document.getElementById('btnOpenMenu');
+            let susulan = false;
+            window.addEventListener('pointerdown', function(e) {
+                susulan = e.button === 0 && b.contains(e.target);
+                if (susulan) openSidebar();
+            }, true);
+            window.addEventListener('click', function(e) {
+                if (!susulan || e.detail === 0) return;
+                susulan = false;
+                if (b.contains(e.target)) return;
+                e.preventDefault();
+                e.stopPropagation();
+                b.click();
+            }, true);
+        })();
 
         function closeSidebar() {
             document.getElementById('sidebarOverlay').classList.remove('active');
             document.getElementById('sidebarDrawer').classList.remove('active');
+            window.sbBuka = false;
+            clearTimeout(sbTm);
+            sbBeku.forEach(function(a) { a.play(); });
+            sbBeku = [];
         }
 
         function pilihMenuSidebar(menu) {
@@ -4234,7 +4273,7 @@ v2.9.1: (Worker tetap v1.2.3, tidak perlu diubah)
         ['touchstart', 'pointerdown', 'scroll', 'wheel', 'keydown'].forEach(function(ev) { window.addEventListener(ev, function() { storSentuh = Date.now(); }, { passive: true, capture: true }); });
         function storLatarBoleh() {
             const hp = !!(window.matchMedia && matchMedia('(pointer:coarse)').matches);
-            return storLatar < (hp ? 2 : 3) && document.visibilityState === 'visible' && (Date.now() - storSentuh) > 900;
+            return storLatar < (hp ? 2 : 3) && document.visibilityState === 'visible' && (Date.now() - storSentuh) > 900 && !window.sbBuka;
         }
         function storPump() {
             if (storBerhenti) return;
