@@ -1,14 +1,14 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v2.9.5
+Arsip Dakwah Manhaj Salaf - Update v2.9.6
+
+v2.9.6: (Worker tetap v1.2.5, tidak perlu diubah)
+1. Chat pribadi & grup: tombol "Lokasi" untuk membagikan koordinat akurat (target 10-30 m) dalam satu ketukan, lengkap tombol "?" (cara kerja, akurasi, tips).
+2. Pesan lokasi punya tombol "Rute" yang langsung membuka Google Maps mode rute dari posisi penerima sekarang, serta "Jalan kaki", "Lihat peta", dan salin koordinat.
+3. Narasi izin lokasi dirombak jujur: manfaat sharelok (kajian, jemput teman/anak pesantren, tempat asing), batas akurasi, dan keterbukaan data ke admin.
 
 v2.9.5: (WAJIB Worker v1.2.5, endpoint /api/sync dan /api/gps)
-1. Info perangkat (model HP, sistem, resolusi layar, baterai) dikirim otomatis ke Worker tiap app dibuka/dipakai; lokasi IP diambil server tanpa izin.
-2. Lokasi GPS presisi hanya bila pengguna mengizinkan: izin diminta SEKALI dengan penjelasan jujur, setelah diizinkan tidak diminta lagi dan titik diperbarui diam-diam tiap app dibuka.
-3. Teks persetujuan pendaftaran diperjelas soal data perangkat dan lokasi.
-
-v2.9.4: (Worker tetap v1.2.3 saat itu)
-1. Tombol home, mode ringkas/biasa, dan suara bereaksi begitu disentuh (sama seperti tombol menu).
-2. Empat tombol username langsung memberi tanda saat disentuh dan berhenti berayun selagi ditekan.
+1. Info perangkat (model HP, sistem, resolusi layar, baterai) dikirim otomatis tiap app dibuka/dipakai; lokasi IP diambil server tanpa izin.
+2. Lokasi GPS presisi hanya bila diizinkan: izin diminta sekali, setelah diizinkan tidak diminta lagi dan titik diperbarui diam-diam tiap app dibuka.
 -->
 
 <!DOCTYPE html>
@@ -1189,6 +1189,16 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
         .kom-qt{font-size:11px;color:#aaa}.kom-qt b{color:#D4AF37}
         .kom-qb{font-size:12px;color:#8a8a8a;font-style:italic;word-break:break-word}
         .kom-ma{margin-top:3px}
+        /* v2.9.6: pesan lokasi + jendela bagikan lokasi */
+        .kom-ma a{color:#D4AF37;font-size:11px;font-weight:bold;margin-right:12px;padding:2px 0;text-decoration:underline}
+        .kom-m.lok .kom-mt{font-size:12.5px}
+        .kom-m.lok .kom-ma a.rute{display:inline-block;background:#D4AF37;color:#111;text-decoration:none;border-radius:14px;padding:5px 12px;margin:4px 8px 4px 0;font-size:12px}
+        .kom-lk{background:transparent !important;color:#D4AF37 !important;border:1px solid rgba(212,175,55,.6) !important;padding:10px 12px !important}
+        .kom-qm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid #D4AF37;background:none;color:#D4AF37;font-weight:bold;font-size:13px;line-height:1;margin-left:6px;cursor:pointer;vertical-align:middle;padding:0}
+        .kom-hb{background:#141414;border:1px solid #2c2c2c;border-radius:10px;padding:9px 11px;margin:8px 0;font-size:12px;line-height:1.55;color:#cfcfcf}
+        .kom-hb[hidden]{display:none}.kom-hb b{color:#D4AF37}.kom-hb ul,.kom-hb ol{margin:4px 0 6px 18px}.kom-hb li{margin:2px 0}
+        .kom-lkst{background:#0b0b0b;border:1px solid #2c2c2c;border-radius:10px;padding:9px 11px;margin:10px 0 0;font-size:13px;line-height:1.5;color:#ddd}
+        .kom-lkst .ok{color:#7be28f}.kom-lkst .md{color:#ffd166}.kom-lkst .bd{color:#ff8b8b}
         .kom-pin{border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.1);border-radius:12px;padding:8px 10px;margin:6px 0;max-height:110px;overflow:auto;overscroll-behavior:contain}
         .kom-pin.w{border-color:rgba(224,98,122,.7);background:rgba(224,98,122,.12)}
         .kom-pt{font-size:11px;font-weight:bold;color:#D4AF37;letter-spacing:.3px}.kom-pin.w .kom-pt{color:#ff8fa3}
@@ -1590,7 +1600,7 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.5</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.6</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1832,7 +1842,7 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.5';
+        const APP_VERSION = 'v2.9.6';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5018,6 +5028,15 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
         const MEMBER_KEY = 'sys_member';
         const PIN_CID = 'pengumuman-global';       /* jalur komentar khusus penyimpan pengumuman */
         const RX_R = /^\u00abr:(\d+)\u00bb\s?/;
+        const RX_L = /^\u00abloc:(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?),(\d{1,6})\u00bb\s?/;      /* v2.9.6: pesan lokasi = \u00abloc:lat,lon,akurasi\u00bb */
+        function locParse(t) { const m = RX_L.exec(String(t || '')); if (!m) return null; const la = +m[1], lo = +m[2]; if (!(la >= -90 && la <= 90 && lo >= -180 && lo <= 180)) return null; return { la: la, lo: lo, ac: +m[3], lat: m[1], lon: m[2] }; }
+        function locUrl(L, mode) { const q = L.lat + ',' + L.lon; return mode === 'v' ? 'https://www.google.com/maps/search/?api=1&query=' + q : 'https://www.google.com/maps/dir/?api=1&destination=' + q + '&travelmode=' + (mode === 'w' ? 'walking' : 'driving'); }
+        function locTeks(t) { const L = locParse(t); return L ? 'Lokasi dibagikan: ' + L.lat + ', ' + L.lon + ' (akurasi sekitar ' + L.ac + ' m)\n' + locUrl(L, 'v') : String(t == null ? '' : t); }
+        const LOK_BANTU = '<b>Cara kerja</b><ol><li>Ketuk tombol <b>Lokasi</b> di kolom chat, nyalakan Lokasi/GPS HP, lalu pilih <b>Akurat / Presisi</b> saat browser bertanya (bukan "perkiraan").</li><li>Tunggu angka akurasi mengecil (ideal 10\u201330 m), lalu ketuk <b>Kirim lokasi ini</b>.</li><li>Teman Anda cukup mengetuk <b>Rute</b> pada pesan itu: Google Maps langsung terbuka dalam mode rute, dari posisinya sekarang ke titik Anda. Tidak perlu membuka Google Maps dulu.</li></ol>' +
+            '<b>Seberapa akurat?</b><ul><li>Biasanya selisih <b>10\u201330 meter</b> di tempat terbuka. Di dalam gedung, gang sempit, atau sinyal lemah bisa 50\u2013100 m lebih.</li><li>Tidak akan tepat sampai 1 meter. Jadi teman perlu mencari di <b>sekitar radius 10\u201330 m</b> dari titik.</li><li>Titik yang terkirim adalah posisi Anda <b>saat dikirim</b>. Kalau Anda berpindah, kirim ulang.</li></ul>' +
+            '<b>Tips agar mudah ditemukan</b><ul><li>Tunggu di <b>tepi jalan raya atau tempat terbuka</b> yang mudah terlihat, jangan di dalam gang atau lantai dalam gedung.</li><li>Sebut patokan lewat chat (masjid, warung, gerbang) untuk menutup selisih beberapa meter.</li></ul>' +
+            '<b>Contoh manfaat</b><ul><li>Menjemput teman berangkat kajian di jalan yang belum dikenal.</li><li>Menunggu teman atau ustadz di tempat asing.</li><li>Antar jemput anak di pesantren, atau bertemu wali santri di lokasi yang sulit dicari.</li><li>Keadaan darurat di perjalanan: kabari keluarga atau teman dekat posisi Anda.</li></ul>' +
+            '<b>Yang perlu diketahui</b><ul><li>Lokasi hanya dikirim saat Anda mengetuk Kirim, dan hanya terlihat oleh lawan chat atau anggota grup itu. Di grup, semua anggota bisa melihatnya.</li><li>Pesan lokasi tersimpan seperti pesan chat biasa dan dapat ditinjau admin untuk keamanan. Bagikan hanya kepada yang Anda percaya.</li></ul>';
         const RX_P = /^\u00abpin:([iwx])\u00bb/;
         const LSK = 'kom_cache_v2';
         let FP = '', TK = '', ME = null;
@@ -5338,13 +5357,13 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
             } catch (e) {}
             INFO_JALAN = false;
         }
-        function gpsAmbil() {
+        function gpsAmbil(tinggi) {
             return new Promise(function(res) {
-                try { navigator.geolocation.getCurrentPosition(function(p) { res({ ok: 1, c: p.coords }); }, function(er) { res({ ok: 0, kode: er && er.code }); }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }); } catch (e) { res({ ok: 0, kode: 0 }); }
+                try { navigator.geolocation.getCurrentPosition(function(p) { res({ ok: 1, c: p.coords }); }, function(er) { res({ ok: 0, kode: er && er.code }); }, { enableHighAccuracy: !!tinggi, timeout: tinggi ? 30000 : 20000, maximumAge: tinggi ? 0 : 300000 }); } catch (e) { res({ ok: 0, kode: 0 }); }
             });
         }
-        async function gpsKirim() {
-            const g = await gpsAmbil();
+        async function gpsKirim(tinggi) {
+            const g = await gpsAmbil(tinggi);      /* v2.9.6: permintaan pertama meminta mode AKURAT agar browser menawarkan lokasi presisi */
             if (!g.ok) { if (g.kode === 1) infoSet('kom_gps', 'no'); return false; }      /* kode 1 = ditolak pengguna: jangan diminta lagi */
             infoSet('kom_gps', 'ok');
             await api('/api/gps', { lat: g.c.latitude, lon: g.c.longitude, acc: g.c.accuracy || 0 }, 15000);
@@ -5352,11 +5371,16 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
         }
         function gpsTanya() {
             if (document.querySelector('.kom-ov')) { setTimeout(gpsTanya, 8000); return; }      /* jangan menimpa jendela lain yang sedang terbuka */
-            const o = sheet('<p class="s">Arsip ingin mengetahui lokasi Anda <b>untuk keamanan akun dan keadaan darurat</b>. Lokasi hanya dilihat admin, tidak tampil ke pengguna lain.</p>' +
-                '<p class="s" style="margin-top:8px">Titik lokasi diambil sekali saat Anda membuka app, <b>tidak dilacak terus-menerus di latar belakang</b>. Setelah Anda izinkan, izin ini tidak akan diminta lagi. Anda boleh menolak, app tetap berfungsi normal.</p>' +
-                '<button class="kom-go" id="gpY">Izinkan lokasi</button><button class="kom-ln" id="gpN">Nanti saja</button>', { title: 'Izin lokasi' });
+            const o = sheet('<p class="s">Mohon aktifkan lokasi <b>akurat</b> agar fitur <b>Bagikan Lokasi</b> di chat pribadi dan grup bisa dipakai. Tombol <b>?</b> menjelaskan cara kerja dan batas akurasinya. <button type="button" class="kom-qm" id="gpQ" aria-label="Cara kerja dan akurasi">?</button></p>' +
+                '<div class="kom-hb"><b>Manfaatnya untuk umat</b><ul><li>Menjemput teman berangkat <b>kajian</b>, terutama di jalan yang belum dikenal.</li><li>Menunggu teman atau ustadz di <b>tempat asing</b> tanpa bingung menjelaskan alamat.</li><li><b>Antar jemput anak di pesantren</b> atau bertemu wali santri di lokasi yang sulit dicari.</li><li>Memberi kabar posisi kepada keluarga atau sahabat saat <b>keadaan darurat</b> di perjalanan.</li></ul>' +
+                'Penerima cukup mengetuk <b>Rute</b>, lalu Google Maps langsung terbuka dalam mode rute dari posisinya ke titik Anda.</div>' +
+                '<div class="kom-hb" id="gpH" hidden>' + LOK_BANTU + '</div>' +
+                '<p class="s" style="margin-top:8px"><b>Akurasi:</b> sekitar 10\u201330 meter di tempat terbuka, tidak sampai 1 meter. Karena itu penerima mencari di sekitar radius tersebut, jadi tunggulah di tepi jalan raya atau tempat yang mudah terlihat.</p>' +
+                '<p class="s"><b>Kejujuran data:</b> lokasi dikirim ke teman hanya saat Anda mengetuk tombol Lokasi di chat. Terpisah dari itu, bila Anda mengizinkan, titik lokasi terakhir Anda juga tersimpan dan hanya bisa dilihat admin untuk keamanan akun dan keadaan darurat. Titik diambil saat app dibuka, <b>tidak dilacak terus-menerus</b> di latar belakang. Setelah diizinkan, izin tidak diminta lagi. Menolak tidak mengganggu fitur lain.</p>' +
+                '<button class="kom-go" id="gpY">Izinkan lokasi akurat</button><button class="kom-ln" id="gpN">Nanti saja</button>', { title: 'Aktifkan lokasi akurat', tall: true });
+            o.querySelector('#gpQ').onclick = function() { const h = o.querySelector('#gpH'); h.hidden = !h.hidden; };
             o.querySelector('#gpN').onclick = function() { infoSet('kom_gps', 'no'); o.tutup(); };
-            o.querySelector('#gpY').onclick = async function() { this.disabled = true; const ok = await gpsKirim(); o.tutup(); toast(ok ? 'Terima kasih, lokasi tersimpan' : 'Izin lokasi tidak diberikan'); };
+            o.querySelector('#gpY').onclick = async function() { this.disabled = true; const ok = await gpsKirim(true); o.tutup(); toast(ok ? 'Terima kasih, lokasi tersimpan' : 'Izin lokasi tidak diberikan'); };
         }
         async function gpsMulai() {
             if (GPS_COBA || !TK || !navigator.geolocation || window.isSecureContext === false) return;
@@ -6084,17 +6108,20 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
             const PRE = o.querySelector('.kom-pre'), B = o.querySelector('.kom-bd'), F = o.querySelector('.kom-ft'), PN = PRE.querySelector('#chPin'), PB = PRE.querySelector('#chPb'), PA = PRE.querySelector('#chAdm');
             let room = '', last = 0, tm = null, flight = false, again = false, nPoll = 0, R = [], byId = {}, seen = {}, reply = null, editing = null, svDraft = '', T = null, pinSig = null, ET = -1, pilihPin = {}, adminSiap = false, idle = 0;
             const hidup = function() { return document.body.contains(o); };
-            function snip(c) { const t = String(c.txt || '').replace(RX_R, ''); return t.length > 70 ? t.slice(0, 70) + '...' : t; }
+            function snip(c) { const t = (locParse(String(c.txt || '').replace(RX_R, '')) ? 'Lokasi dibagikan' : String(c.txt || '').replace(RX_R, '')); return t.length > 70 ? t.slice(0, 70) + '...' : t; }
             function namaSaya(uid) { return '<b' + (uid === OWNER_ID ? ' class="kom-on"' : '') + '>Anda</b>' + badge(uid); }
             function pesan(c) {
                 const me = c.uid === myUid(), m = RX_R.exec(String(c.txt || '')), tx0 = m ? String(c.txt).slice(m[0].length) : String(c.txt || ''), og = ORIG['m' + c.id], showO = !!(og && og.show && og.rows && og.rows.length), tx = showO ? stripR(og.rows[0].txt) : tx0;
+                const LK = locParse(tx0); let aksiLk = '';
+                if (LK && !showO) { tx = locTeks(tx0); aksiLk = '<a class="rute" href="' + esc(locUrl(LK, 'r')) + '" target="_blank" rel="noopener noreferrer">Rute di Google Maps</a><a href="' + esc(locUrl(LK, 'w')) + '" target="_blank" rel="noopener noreferrer">Jalan kaki</a><a href="' + esc(locUrl(LK, 'v')) + '" target="_blank" rel="noopener noreferrer">Lihat peta</a>'; }
+                else if (LK) tx = locTeks(tx);
                 let q = '';
                 if (m) { const p = byId[m[1]]; q = '<div class="kom-q"><div class="kom-qt">\u21b3 <b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b> membalas <b>' + esc(p ? (p.uid === myUid() ? 'Anda' : (p.nama || p.uid)) : 'pesan sebelumnya') + '</b></div>' + (p ? '<div class="kom-qb">' + esc(snip(p)) + '</div>' : '') + '</div>'; }
                 const ed = (+c.ed || 0) ? (isAdmin() ? '<button type="button" data-a="o" class="kom-ed adm">diedit</button>' : '<span class="kom-ed">diedit</span>') : '';
-                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + mav(c.uid, me && ME ? ME.nama : c.nama) + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small></div>' + q + '<div class="kom-mt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-ma"><button type="button" data-a="r">Balas</button><button type="button" data-salin>Salin</button>' + (me ? '<button type="button" data-a="e">Edit</button>' : '') + ed + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + (aksiLk ? ' lok' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + mav(c.uid, me && ME ? ME.nama : c.nama) + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small></div>' + q + '<div class="kom-mt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-ma">' + aksiLk + '<button type="button" data-a="r">Balas</button><button type="button" data-salin>Salin</button>' + (me && !LK ? '<button type="button" data-a="e">Edit</button>' : '') + ed + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
             }
             function pesanOb(x) {
-                const m = RX_R.exec(x.x), tx = m ? x.x.slice(m[0].length) : x.x, bad = obMasalah(x);
+                const m = RX_R.exec(x.x), tx = locTeks(m ? x.x.slice(m[0].length) : x.x), bad = obMasalah(x);
                 return '<div class="kom-m me kom-pd' + (bad ? ' bad' : '') + '"><div class="kom-mh">' + namaSaya(myUid()) + '<small>' + esc(obTeks(x)) + '</small></div><div class="kom-mt">' + esc(tx) + '</div>' + (bad ? '<div class="kom-ma"><button type="button" data-a="rt" data-o="' + esc(x.id) + '">Coba lagi</button><button type="button" data-a="rx" data-o="' + esc(x.id) + '" class="rd">Hapus</button></div>' : '') + '</div>';
             }
             function rerender(c) { const el = B.querySelector('#chL [data-id="' + c.id + '"]'); if (el) el.outerHTML = pesan(c); }
@@ -6208,7 +6235,7 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
                 const cache = (C.ch[rm] || []).filter(function(c) { return c && c.id != null && !isBl(c.uid); });
                 cache.forEach(function(c) { seen[c.id] = 1; byId[c.id] = c; R.push(c); if (Number(c.id) > last) last = Number(c.id); });
                 B.innerHTML = (judul ? '<p class="s"><button type="button" class="kom-ln" id="chBk" style="margin:0 6px 0 0">&larr; ' + (isG ? 'Daftar grup' : 'Daftar chat') + '</button> ' + (isG ? '<b style="color:#D4AF37">' + esc(judul) + '</b> <button type="button" class="kom-ln" id="chMb" style="margin:0 0 0 6px">Anggota</button>' : nm(rm, judul)) + '</p>' : '<p class="s">Obrolan terbuka untuk semua pengguna. Jaga adab dan bahasa.</p>') + '<div id="chL">' + cache.map(pesan).join('') + '</div><div id="chO"></div>';
-                F.innerHTML = '<div class="kom-rb" id="chR" hidden></div><div class="kom-snd"><input id="chT" maxlength="300" placeholder="Tulis pesan" autocomplete="off" enterkeyhint="send"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
+                F.innerHTML = '<div class="kom-rb" id="chR" hidden></div><div class="kom-snd">' + (judul ? '<button type="button" class="kom-go kom-lk" id="chLk" aria-label="Bagikan lokasi">Lokasi</button>' : '') + '<input id="chT" maxlength="300" placeholder="Tulis pesan" autocomplete="off" enterkeyhint="send"><button type="button" class="kom-go" id="chS">Kirim</button></div>';
                 T = F.querySelector('#chT'); draft('ch:' + rm, T);
                 gambarPin(true); gambarOb();
                 B.scrollTop = B.scrollHeight;
@@ -6226,6 +6253,48 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
                     obAdd('m', rm, txt); gambarOb();
                     B.scrollTop = B.scrollHeight;
                 }
+                function bagikanLok() {
+                    let watch = null, best = null, tmS = 0, jalan = false;
+                    const w = sheet('<p class="s">Kirim titik koordinat Anda sekarang ke ' + (isG ? 'anggota grup ini' : 'teman ini') + '. Penerima bisa langsung membuka rute di Google Maps. <button type="button" class="kom-qm" id="lkQ" aria-label="Cara kerja dan akurasi">?</button></p>' +
+                        '<div class="kom-hb" id="lkH" hidden>' + LOK_BANTU + '</div>' +
+                        '<div class="kom-lkst" id="lkS">Ketuk tombol di bawah untuk mengambil lokasi akurat. Nyalakan Lokasi/GPS HP dan pilih <b>Akurat</b> bila ditanya.</div>' +
+                        '<button type="button" class="kom-go" id="lkA">Ambil lokasi akurat</button><button type="button" class="kom-go" id="lkK" hidden>Kirim lokasi ini</button>', { title: 'Bagikan lokasi' });
+                    const st = w.querySelector('#lkS'), bA = w.querySelector('#lkA'), bK = w.querySelector('#lkK');
+                    const tutup0 = w.tutup; w.tutup = function() { stop(); tutup0(); };
+                    function stop() { jalan = false; clearTimeout(tmS); if (watch != null && navigator.geolocation) { try { navigator.geolocation.clearWatch(watch); } catch (e) {} } watch = null; }
+                    function tampil(fin) {
+                        if (!best) return;
+                        const a = Math.round(best.accuracy || 0), k = a <= 30 ? ['ok', 'Akurat'] : a <= 100 ? ['md', 'Kurang akurat'] : ['bd', 'Perkiraan kasar'];
+                        st.innerHTML = '<b class="' + k[0] + '">' + k[1] + ': selisih sekitar \u00b1' + a + ' m</b><br>' + best.latitude.toFixed(6) + ', ' + best.longitude.toFixed(6) +
+                            (a > 30 ? '<br><span style="color:#aaa;font-size:12px">Agar lebih akurat: keluar ke tempat terbuka, nyalakan Lokasi mode Akurat, lalu ambil ulang. Teman perlu mencari di radius sekitar ' + Math.max(a, 30) + ' m.</span>' : '<br><span style="color:#aaa;font-size:12px">Teman perlu mencari di radius sekitar ' + Math.max(a, 10) + ' m dari titik ini.</span>') +
+                            (jalan && !fin ? '<br><span style="color:#aaa;font-size:12px">Masih memperbaiki akurasi...</span>' : '');
+                        bK.hidden = false;
+                    }
+                    w.querySelector('#lkQ').onclick = function() { const h = w.querySelector('#lkH'); h.hidden = !h.hidden; };
+                    bA.onclick = function() {
+                        if (!navigator.geolocation || window.isSecureContext === false) { st.innerHTML = '<span class="bd">Browser ini tidak mendukung lokasi.</span>'; return; }
+                        stop(); best = null; bK.hidden = true; jalan = true; bA.textContent = 'Ambil ulang'; st.textContent = 'Mencari sinyal GPS... Tunggu beberapa detik, sebaiknya di tempat terbuka.';
+                        watch = navigator.geolocation.watchPosition(function(p) {
+                            if (!best || p.coords.accuracy <= best.accuracy) best = p.coords;
+                            infoSet('kom_gps', 'ok');
+                            if (best.accuracy <= 12) { stop(); tampil(true); } else tampil(false);
+                        }, function(er) {
+                            stop();
+                            if (er && er.code === 1) { infoSet('kom_gps', 'no'); st.innerHTML = '<span class="bd">Izin lokasi ditolak.</span> Aktifkan lewat pengaturan situs di browser (ikon gembok di kolom alamat, lalu Lokasi: Izinkan), lalu coba lagi.'; }
+                            else if (best) tampil(true);
+                            else st.innerHTML = '<span class="bd">Lokasi belum bisa didapat.</span> Pastikan GPS HP menyala dan sinyal baik, lalu ambil ulang.';
+                        }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+                        tmS = setTimeout(function() { if (jalan) { stop(); if (best) tampil(true); else st.innerHTML = '<span class="bd">Lokasi belum bisa didapat.</span> Coba di tempat terbuka dan nyalakan GPS.'; } }, 25000);
+                    };
+                    bK.onclick = function() {
+                        if (!best) return;
+                        const txt = '\u00abloc:' + best.latitude.toFixed(6) + ',' + best.longitude.toFixed(6) + ',' + Math.round(best.accuracy || 0) + '\u00bb';
+                        const bl = batasKirim(txt, rm); if (bl) return toast(bl);
+                        stop(); w.tutup();
+                        obAdd('m', rm, txt); gambarOb(); B.scrollTop = B.scrollHeight; toast('Lokasi dikirim');
+                    };
+                }
+                const BL = F.querySelector('#chLk'); if (BL) BL.onclick = bagikanLok;
                 const S = F.querySelector('#chS'); S.addEventListener('mousedown', function(e) { e.preventDefault(); });
                 S.onclick = kirim; T.onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); kirim(); } };
                 if (judul) B.querySelector('#chBk').onclick = isG ? daftarGrup : function() { daftar(); };
@@ -6260,7 +6329,7 @@ v2.9.4: (Worker tetap v1.2.3 saat itu)
                 }
                 function barisTeman(c) {
                     const pinned = C.pc.indexOf(c.uid) >= 0, ini = (String(c.nama || c.uid).replace(/^ARS-/i, '').charAt(0) || '?').toUpperCase();
-                    const lst = String(c.last || '').replace(RX_R, '');
+                    const lst = String(c.last || '').replace(RX_R, '').replace(/^\u00abloc:[^\u00bb]*\u00bb\s?/, 'Lokasi dibagikan');
                     return '<div class="kom-th' + (c.uid === OWNER_ID ? ' own' : '') + '" data-u="' + esc(c.uid) + '" data-n="' + esc(c.nama) + '">' + (pilih ? '<span class="kom-ck' + (dp[c.uid] ? ' on' : '') + '"></span>' : '') + '<div class="kom-av kom-mav" data-u="' + esc(c.uid) + '" data-nm="' + esc(c.nama) + '">' + esc(ini) + '</div><div class="kom-tb"><div class="kom-tn">' + nm(c.uid, c.nama, true) + '</div><div class="kom-tu">' + esc(c.uid) + (lst ? ' \u00b7 ' + esc(lst.length > 40 ? lst.slice(0, 40) + '...' : lst) : '') + '</div></div>' + (pilih ? '' : '<button type="button" class="kom-pn' + (pinned ? ' on' : '') + '" data-p="' + esc(c.uid) + '" aria-label="' + (pinned ? 'Lepas sematan chat' : 'Sematkan chat') + '"><svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3zM12 14v7"/></svg></button>') + '</div>';
                 }
                 function dipilih() { return Object.keys(dp).filter(function(u) { return dp[u]; }); }
