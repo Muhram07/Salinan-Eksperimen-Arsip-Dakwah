@@ -1,12 +1,12 @@
 <!--
-Studio Poster Maker Pro - Update v2.9.0
+Studio Poster Maker Pro - Update v2.9.2
 
-v2.9.0:
-1. PREVIEW LAYAR PENUH: di layar tegak, poster pas selebar layar (mepet kiri-kanan) seperti di feed.
-2. NAMA DI DAFTAR CENTANG: teks panjang dipotong di tengah, huruf depan dan belakang tetap terlihat.
+v2.9.2: (WAJIB pasang Worker v1.2.9)
+1. LANGGANAN MEMAKAI ID KOMUNITAS: ID Perangkat tidak lagi ditampilkan; voucher diikat ke ID Komunitas, sekali pakai, diverifikasi server saat aktivasi (butuh internet).
+2. Lisensi aktif hanya berlaku untuk ID Komunitas pemiliknya, tidak ikut ke akun lain di perangkat yang sama.
 
-v2.8.9:
-1. MONITOR MINI SINKRON: garis warna + nomor elemen tercentang (Lapisan, Pilih Beberapa, Grup, Copy Massal) kini juga tampil di pratinjau mengambang, sama persis dengan kanvas utama.
+v2.9.1: (WAJIB pasang Worker v1.2.8)
+1. VOUCHER SINKRON: masa aktif yang diklaim kini tercatat di profil komunitas dan panel admin; otomatis dicoba ulang bila sedang offline.
 
 -->
 
@@ -2403,11 +2403,11 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
         </div>
         
         <div style="background:#0a0a0a;border:1px solid rgba(255,255,255,0.1);padding:12px;border-radius:8px;font-size:11px;color:#00ff88;text-align:center;word-break:break-all;">
-            <div style="color:#aaa;margin-bottom:6px;font-size:10px;">ID PERANGKAT ANDA (TERKUNCI):</div>
+            <div style="color:#aaa;margin-bottom:6px;font-size:10px;">ID KOMUNITAS ANDA:</div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:4px;">
-                <strong id="deviceIdDisplay" style="font-size:14px;letter-spacing:1px;text-align:center;word-break:break-all;">MEMUAT...</strong>
+                <strong id="komIdDisplay" style="font-size:14px;letter-spacing:1px;text-align:center;word-break:break-all;">MEMUAT...</strong>
                 <div style="display:flex; gap:10px; justify-content:center;">
-                    <button class="btn-sub-action" onclick="copyDeviceId()">
+                    <button class="btn-sub-action" onclick="copyKomId()">
                         <span style="font-size:14px;line-height:1;">📋</span>
                         <span>Copy</span>
                     </button>
@@ -2415,6 +2415,13 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
                         <span style="font-size:14px;line-height:1;">ℹ️</span>
                         <span>Info</span>
                     </button>
+                </div>
+                <div id="komIdIsi" style="display:none;width:100%;flex-direction:column;gap:8px;">
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" id="komIdInput" maxlength="24" placeholder="ARS-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1;min-width:0;background:#222;border:1px solid #D4AF37;color:#fff;padding:10px;border-radius:8px;font-size:12px;text-align:center;outline:none;text-transform:uppercase;">
+                        <button class="btn-sub-action" onclick="simpanKomId()" style="padding:6px 12px;font-size:11px;">Simpan</button>
+                    </div>
+                    <a href="/arsip" style="color:#D4AF37;font-size:11px;">Belum punya ID? Buat / pulihkan di Arsip Dakwah</a>
                 </div>
             </div>
         </div>
@@ -2470,14 +2477,14 @@ body.editing-text-mode .vertical-toolbar{pointer-events:none;opacity:.22;transit
         <div style="border-top:1px dashed rgba(255,255,255,0.2);padding-top:16px;display:flex;flex-direction:column;gap:8px;">
             <label style="font-size:11px;color:#aaa;">Masukkan Kode Voucher (Format: MP-HARI-TGL-SALT-KODE):</label>
             <input type="text" id="voucherInput" placeholder="Contoh: MP-7-190A5F-F4D-A1B2C3" style="background:#222;border:1px solid #D4AF37;color:#fff;padding:12px;border-radius:8px;font-size:12px;text-align:center;outline:none;text-transform:uppercase;">
-            <button class="btn-download" style="width:100%;height:44px;border-radius:8px;font-size:13px;font-weight:bold;" onclick="redeemVoucher()">Aktivasi Perangkat</button>
+            <button class="btn-download" style="width:100%;height:44px;border-radius:8px;font-size:13px;font-weight:bold;" id="btnAktivasi" onclick="redeemVoucher()">Aktivasi Voucher</button>
         </div>
     </div>
 </div>
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.9.0';
+const APP_VERSION = 'v2.9.2';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -23143,13 +23150,51 @@ function getStoredDeviceId() {
     return id;
 }
 
-function copyDeviceId() {
-    const did = document.getElementById('deviceIdDisplay').innerText;
-    navigator.clipboard.writeText(did).then(() => showToast('📋 Device ID disalin!'));
+/* v2.9.2: ID Komunitas = identitas langganan. ID Perangkat hanya dipakai di belakang layar */
+const AB_KOM = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function sahKomId(v) {
+    let t = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (t.indexOf('ARS') === 0 && t.length === 15) t = t.slice(3);
+    if (t.length !== 12) return '';
+    let jml = 0;
+    for (let i = 0; i < 11; i++) { const n = AB_KOM.indexOf(t[i]); if (n < 0) return ''; jml += n * (i + 1); }
+    return AB_KOM[jml % 31] === t[11] ? 'ARS-' + t.slice(0, 4) + '-' + t.slice(4, 8) + '-' + t.slice(8) : '';
+}
+/* akun yang sedang masuk di Arsip Dakwah (satu domain, penyimpanan yang sama) */
+function akunKomId() {
+    try { const c = JSON.parse(localStorage.getItem('kom_cache_v2') || 'null'); return (c && c.me && c.me.uid) || ''; } catch (e) { return ''; }
+}
+function getKomId() {
+    const akun = akunKomId();
+    if (akun) return sahKomId(akun);
+    try { return sahKomId(localStorage.getItem('MAKER_KOM_ID')); } catch (e) { return ''; }
+}
+function tampilKomId() {
+    const el = document.getElementById('komIdDisplay');
+    if (!el) return;
+    const id = getKomId(), akun = akunKomId();
+    el.innerText = id || (akun ? 'BUKA ARSIP DAKWAH SEKALI UNTUK MEMUAT ID BARU' : 'BELUM ADA');
+    document.getElementById('komIdIsi').style.display = (id && akun) ? 'none' : 'flex';
+}
+function simpanKomId() {
+    const id = sahKomId(document.getElementById('komIdInput').value);
+    if (!id) { showToast('⚠️ ID Komunitas salah ketik. Format: ARS-XXXX-XXXX-XXXX'); return; }
+    if (akunKomId()) { showToast('⚠️ Buka Arsip Dakwah sekali agar ID akun Anda dimuat'); return; }
+    localStorage.setItem('MAKER_KOM_ID', id);
+    tampilKomId();
+    showToast('✅ ID Komunitas disimpan');
+}
+window.addEventListener('pageshow', tampilKomId);
+window.addEventListener('storage', tampilKomId);
+
+function copyKomId() {
+    const id = getKomId();
+    if (!id) { showToast('⚠️ Belum ada ID Komunitas'); return; }
+    navigator.clipboard.writeText(id).then(() => showToast('📋 ID Komunitas disalin!'));
 }
 
 function showIdInfo() {
-    alert("INFO DEVICE ID:\n\nID ini unik untuk setiap perangkat dan browser yang Anda gunakan. Jika Anda ingin pindah HP atau menggunakan langganan di perangkat lain, Anda dapat menyalin ID ini dan mengirimkannya ke Admin melalui WhatsApp, Instagram, Telegram, dll.\n\nSetiap ID mewakili 1 lisensi perangkat.");
+    alert("INFO ID KOMUNITAS:\n\nID Komunitas adalah satu identitas untuk langganan, hadiah, pertemanan, dan chat. ID ini dibuat di halaman Arsip Dakwah (Profil Saya).\n\nKirim ID ini ke Admin saat membeli langganan. Kode voucher hanya bisa dipakai oleh ID tersebut, satu kali.\n\nPindah HP? Pulihkan ID yang sama di Arsip Dakwah, lalu hubungi Admin untuk voucher baru.");
 }
 
 async function createSignature(text) {
@@ -23163,18 +23208,6 @@ async function createSignature(text) {
     const hashArray = Array.from(new Uint8Array(signature));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 8).toUpperCase();
 }
-
-window.generateAdminVoucher = async function(days, targetDeviceId) {
-    const now = new Date();
-    now.setDate(now.getDate() + 1); 
-    const deadlineHex = Math.floor(now.getTime() / 1000).toString(16).toUpperCase();
-    const salt = Math.floor(Math.random() * 0xFFFF).toString(16).padStart(4, '0').toUpperCase();
-    const sig = await createSignature(`${days}-${targetDeviceId}-${deadlineHex}-${salt}`);
-    const code = `MP-${days}-${deadlineHex}-${salt}-${sig}`;
-    console.log(`%c[VOUCHER GENERATOR]`, "color: green; font-weight: bold; font-size: 16px;");
-    console.log(`Durasi: ${days} Hari\nTarget Device: ${targetDeviceId}\nKODE VOUCHER:\n${code}`);
-    return code;
-};
 
 async function checkDeadMansSwitch() {
     try {
@@ -23413,12 +23446,21 @@ async function verifyLicenseStatus() {
         try {
             const license = JSON.parse(licenseDataStr);
             if(license.deviceId !== deviceId) {
-                showSubscriptionWall("Lisensi Voucher ini sudah diklaim di perangkat lain! (Terkunci ke Device ID yang berbeda).");
+                showSubscriptionWall("Lisensi ini tersimpan dari perangkat lain! Silakan aktivasi dengan voucher untuk ID Komunitas Anda.");
                 return;
             }
             if(Date.now() > license.expireTime) {
                 showSubscriptionWall("Masa aktif langganan Anda telah habis.");
                 return;
+            }
+            const komId = getKomId();
+            if(komId) {
+                /* lisensi lama (tanpa ID) diikat ke akun pertama yang terlihat setelah pembaruan */
+                if(!license.uid) { license.uid = komId; localStorage.setItem(LIC_KEY, JSON.stringify(license)); }
+                else if(license.uid !== komId) {
+                    showSubscriptionWall("Langganan di sini milik ID Komunitas " + license.uid + ", sedangkan akun Anda sekarang " + komId + ".");
+                    return;
+                }
             }
             return; 
         } catch(e) {
@@ -23453,7 +23495,7 @@ async function verifyLicenseStatus() {
 
 function showSubscriptionWall(msg) {
     const wall = document.getElementById('subscriptionWall');
-    document.getElementById('deviceIdDisplay').innerText = getStoredDeviceId();
+    tampilKomId();
     
     const pwa = document.getElementById('pwaInstallPrompt');
     if(pwa) pwa.style.display = 'none';
@@ -23470,7 +23512,7 @@ function showSubscriptionWall(msg) {
         titleP.innerText = msg;
         btnRetry.style.display = 'none';
     } else {
-        titleH2.innerText = '⏱️ Akses Berakhir';
+        titleH2.innerText = msg.includes('milik ID Komunitas') ? '🔒 Beda ID Komunitas' : '⏱️ Akses Berakhir';
         titleP.innerHTML = msg + '<br>Untuk melanjutkan tanpa batas, aktifkan paket langganan.';
         
         if(trialsLeft > 0) {
@@ -23485,14 +23527,40 @@ function showSubscriptionWall(msg) {
 }
 
 function confirmWhatsApp() {
-    const deviceId = getStoredDeviceId();
+    const komId = getKomId();
+    if(!komId) { alert("ID KOMUNITAS BELUM ADA!\nBuat atau pulihkan ID Komunitas di halaman Arsip Dakwah terlebih dahulu."); return; }
     const pkg = document.getElementById('waPackageSelect').value;
     const waNumber = "6282312428638"; 
-    const msg = encodeURIComponent(`Halo admin Maker Pro,\n\nSaya ingin mengonfirmasi pembayaran paket langganan.\n\n*Pilihan Paket:*\n${pkg}\n\n*ID Perangkat Saya (Penting):*\n${deviceId}\n\nMohon segera buatkan kode voucher nya ya kak,Berikut akan saya lampirkan bukti pembayaran nya,cek dulu⬇️`);
+    const msg = encodeURIComponent(`Halo admin Maker Pro,\n\nSaya ingin mengonfirmasi pembayaran paket langganan.\n\n*Pilihan Paket:*\n${pkg}\n\n*ID Komunitas Saya (Penting):*\n${komId}\n\nMohon segera buatkan kode voucher nya ya kak,Berikut akan saya lampirkan bukti pembayaran nya,cek dulu⬇️`);
     window.open(`https://wa.me/${waNumber}?text=${msg}`, '_blank');
 }
 
+async function syncVoucher() {
+    if(syncVoucher.busy) return;
+    syncVoucher.busy = true;
+    try {
+        const lic = JSON.parse(localStorage.getItem(LIC_KEY) || 'null');
+        if(!lic || !lic.voucher || lic.synced) return;
+        const res = await fetch('https://arsip-users.mnursurisma.workers.dev/api/vredeem', {
+            method: 'POST',
+            body: JSON.stringify({ code: lic.voucher, uid: lic.uid || getKomId(), dev: lic.deviceId, act: lic.activationTime })
+        });
+        const j = await res.json();
+        if(j && j.ok) {
+            lic.synced = 1;
+            localStorage.setItem(LIC_KEY, JSON.stringify(lic));
+        }
+    } catch(e) {
+        /* offline: dicoba lagi saat aplikasi dibuka atau internet tersambung */
+    } finally {
+        syncVoucher.busy = false;
+    }
+}
+window.addEventListener('online', syncVoucher);
+setTimeout(syncVoucher, 3000);
+
 async function redeemVoucher() {
+    if(redeemVoucher.busy) return;
     const input = document.getElementById('voucherInput').value.trim().toUpperCase();
     if(!input) {
         alert("Masukkan kode voucher terlebih dahulu!");
@@ -23521,11 +23589,18 @@ async function redeemVoucher() {
         return;
     }
 
+    const komId = getKomId();
+    if(!komId) {
+        alert("ID KOMUNITAS BELUM ADA!\nBuat atau pulihkan ID Komunitas di halaman Arsip Dakwah, atau isi ID Anda pada kolom di atas.");
+        return;
+    }
     const deviceId = getStoredDeviceId();
-    const expectedSig = await createSignature(`${durationDays}-${deviceId}-${deadlineHex}-${salt}`);
+    /* voucher baru terikat ID Komunitas; voucher terbitan lama (belum dipakai) masih terikat perangkat */
+    let cocok = providedSig === await createSignature(`${durationDays}-${komId}-${deadlineHex}-${salt}`);
+    if(!cocok) cocok = providedSig === await createSignature(`${durationDays}-${deviceId}-${deadlineHex}-${salt}`);
 
-    if(providedSig !== expectedSig) {
-        alert("VOUCHER DITOLAK!\nKode tidak valid, telah dimanipulasi, atau bukan ditujukan untuk perangkat (HP/Browser) ini.");
+    if(!cocok) {
+        alert("VOUCHER DITOLAK!\nKode tidak valid, telah dimanipulasi, atau bukan ditujukan untuk ID Komunitas " + komId + ".");
         return;
     }
 
@@ -23535,21 +23610,54 @@ async function redeemVoucher() {
         return;
     }
     
+    /* klaim dicatat server dulu agar satu kode hanya bisa dipakai satu kali */
+    const tombol = document.getElementById('btnAktivasi');
+    redeemVoucher.busy = true;
+    tombol.textContent = 'Memeriksa voucher...';
+    let j = null;
+    const ctl = new AbortController(), batas = setTimeout(() => ctl.abort(), 20000);
+    try {
+        const res = await fetch('https://arsip-users.mnursurisma.workers.dev/api/vredeem', {
+            method: 'POST',
+            body: JSON.stringify({ code: input, uid: komId, dev: deviceId, act: Date.now() }),
+            signal: ctl.signal
+        });
+        j = await res.json();
+    } catch(e) {}
+    clearTimeout(batas);
+    redeemVoucher.busy = false;
+    tombol.textContent = 'Aktivasi Voucher';
+
+    if(!j || !j.ok) {
+        const PESAN = {
+            kode: "Kode tidak dikenali server.",
+            hangus: "Batas waktu klaim voucher sudah lewat.",
+            milik: "Voucher ini diterbitkan untuk ID Komunitas lain.",
+            terpakai: "Voucher sudah dipakai.",
+            akun: "ID Komunitas tidak ditemukan atau diblokir."
+        };
+        alert("AKTIVASI GAGAL!\n" + ((j && PESAN[j.e]) || "Tidak bisa menghubungi server. Pastikan internet aktif, lalu coba lagi."));
+        return;
+    }
+
     usedVouchers.push(input);
     localStorage.setItem('USED_VOUCHERS_LOG', JSON.stringify(usedVouchers));
 
-    const expireTime = Date.now() + (durationDays * 24 * 60 * 60 * 1000);
+    const mulai = j.act || Date.now();
+    const expireTime = mulai + (durationDays * 24 * 60 * 60 * 1000);
 
     const licenseData = {
         voucher: input,
+        uid: komId,
         deviceId: deviceId,
-        activationTime: Date.now(),
-        expireTime: expireTime
+        activationTime: mulai,
+        expireTime: expireTime,
+        synced: 1
     };
 
     localStorage.setItem(LIC_KEY, JSON.stringify(licenseData));
     
-    alert(`AKTIVASI BERHASIL!\n\nLisensi berhasil diikat ke perangkat ini.\nDurasi Aktif: ${durationDays} Hari.`);
+    alert(`AKTIVASI BERHASIL!\n\nLisensi berhasil diikat ke ID Komunitas ${komId}.\nDurasi Aktif: ${durationDays} Hari.`);
     document.getElementById('subscriptionWall').style.display = 'none';
     
     isTrialMode = false;
