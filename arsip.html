@@ -1,13 +1,13 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.0.3
+Arsip Dakwah Manhaj Salaf - Update v3.0.4
+
+v3.0.4: (WAJIB pasang Worker v1.3.1)
+1. Tombol Beli VIP, daftar harga baru, riwayat hari VIP bisa digulir, tombol segarkan.
+2. Status online A/M khusus owner, jam chat owner disembunyikan, foto profil tidak berkedip.
 
 v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
 1. ID Komunitas baru yang lebih kuat (ARS-XXXX-XXXX-XXXX) menjadi ID utama untuk langganan, hadiah VIP, pertemanan, chat, dan grup. ID lama dimigrasikan otomatis beserta seluruh datanya.
 2. ID Perangkat tidak lagi ditampilkan ke pengguna (hanya panel admin).
-
-v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
-1. Notif izin lokasi awal diberi narasi yakin dan singkat tepat di atas tombol: alasan wajib aktif (jam, tanggal, bagikan lokasi di chat pribadi/grup, fitur baru), pilihan yang benar (Izinkan saat mengunjungi situs, Presisi, Diaktifkan), dan peringatan jangan pilih "Jangan pernah izinkan".
-2. Panduan saat sudah terlanjur diblokir diganti langkah reset Chrome: titik tiga > Kontrol situs > Izin > Reset izin > refresh halaman. Dipakai di notif awal dan di jendela Bagikan Lokasi chat.
 
 -->
 
@@ -1531,6 +1531,10 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
                 <span>Profil Saya</span>
             </div>
+            <div class="sidebar-item" onclick="location.reload()">
+                <span class="item-icon">⟳</span>
+                <span>Segarkan Halaman</span>
+            </div>
             <div class="sidebar-item" onclick="komBukaMasukan()">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg></span>
                 <span>Masukan / Lapor Bug</span>
@@ -1601,7 +1605,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.3</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.4</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1843,7 +1847,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.3';
+        const APP_VERSION = 'v3.0.4';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5239,7 +5243,8 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
         function mav(uid, nama) {
             if (!uid) return '';
             const ini = (String(nama || uid).replace(/^ARS-/i, '').charAt(0) || '?').toUpperCase();
-            return '<span class="kom-mav" data-u="' + esc(uid) + '" data-nm="' + esc(nama || uid) + '" role="button" aria-label="Lihat profil ' + esc(nama || uid) + '">' + esc(ini) + '</span>';
+            const r = AV.get(uid), im = r && r.t ? r.t : '';
+            return '<span class="kom-mav' + (im ? ' has-img" style="background-image:url(&quot;' + esc(im) + '&quot;)' : '') + '" data-u="' + esc(uid) + '" data-nm="' + esc(nama || uid) + '" role="button" aria-label="Lihat profil ' + esc(nama || uid) + '">' + esc(ini) + '</span>';
         }
         function avCat(el, rec) {
             el.dataset.ok = '1'; delete el.dataset.w;
@@ -5650,9 +5655,9 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             let st = '';
             if (n.tmp) { const bad = n.o && obMasalah(n.o); st = '<span class="kom-ps' + (bad ? ' bad' : '') + '">' + esc(n.o ? obTeks(n.o) : 'mengirim...') + '</span>' + (bad ? '<button type="button" data-a="rt">Coba lagi</button><button type="button" data-a="rx" class="rd">Hapus</button>' : ''); }
             const ed = n.ed ? (isAdmin() ? '<button type="button" data-a="o" class="kom-ed adm">diedit</button>' : '<span class="kom-ed">diedit</span>') : '';
-            let h = '<div class="kom-n' + (n.tmp ? ' tmp' : '') + '" data-id="' + esc(n.id) + '"><div class="kom-nb' + (n.uid === OWNER_ID ? ' own' : '') + '"><div class="kom-nh">' + mav(n.uid, n.nama) + nm(n.uid, n.nama) + '<small>' + esc(n.uid) + ' \u00b7 ' + tgl(n.ts) + '</small></div>' +
+            let h = '<div class="kom-n' + (n.tmp ? ' tmp' : '') + '" data-id="' + esc(n.id) + '"><div class="kom-nb' + (n.uid === OWNER_ID ? ' own' : '') + '"><div class="kom-nh">' + mav(n.uid, n.nama) + nm(n.uid, n.nama) + '<small>' + esc(n.uid) + ' \u00b7 ' + jamU(n.uid, n.ts) + '</small></div>' +
                 (par ? '<div class="kom-to">\u21b3 ' + esc(n.nama) + ' membalas ' + esc(par.nama) + '</div>' : '') +
-                '<div class="kom-nt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-na">' + st +
+                '<div class="kom-nt' + (showO ? ' orig' : '') + '">' + esc(tx) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + jamU(n.uid, og.rows[0].ts) + ')</div>' : '') + '<div class="kom-na">' + st +
                 (n.tmp ? '' : '<button type="button" data-a="r">Balas</button><button type="button" data-salin>Salin</button>') +
                 (own && !n.tmp ? '<button type="button" data-a="e">Edit</button>' : '') + ed +
                 (own && !n.tmp ? '<button type="button" data-a="d" class="rd">Hapus</button>' : '') +
@@ -5979,6 +5984,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
         /* ---------- v2.8.6: VIP, hadiah, EXP sedekah, kurma ---------- */
         let SKEW = 0;
         function nowS() { return Date.now() + SKEW; }
+        function jamU(u, ts) { return u === OWNER_ID && myUid() !== OWNER_ID ? '' : tgl(ts); }
         function tglJam(ts) { try { return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
         function hari(x) { x = Math.round((+x || 0) * 100) / 100; return String(x).replace('.', ','); }
         function durasi(ms, detik) {
@@ -5990,7 +5996,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
         function kurmaSvg(px) { return '<svg viewBox="0 0 64 64" width="__PX__" height="__PX__" aria-hidden="true"><defs><radialGradient id="kuB" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#c4793a"/><stop offset=".3" stop-color="#8a4619"/><stop offset=".7" stop-color="#4d230b"/><stop offset="1" stop-color="#241004"/></radialGradient><linearGradient id="kuS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="kuC" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#d6b06a"/><stop offset="1" stop-color="#6b4a1b"/></radialGradient></defs><ellipse cx="34" cy="57" rx="17" ry="3" fill="#000" opacity=".4"/><g transform="translate(3.5 3) scale(.9) rotate(-38 32 32)"><path d="M32 6C44 6 51.5 18 51.5 33C51.5 48 44 58 32 58C20 58 12.5 48 12.5 33C12.5 18 20 6 32 6Z" fill="url(#kuB)" stroke="#1f0c03" stroke-opacity=".7" stroke-width="1"/><g fill="none" stroke="#1d0a02" stroke-opacity=".5" stroke-width="1.1" stroke-linecap="round"><path d="M21 15C18 25 18 38 22 50"/><path d="M27 11C24 24 24 40 27 54"/><path d="M38 10C41 23 41 40 37 55"/><path d="M45 17C48 28 47 40 43 50"/><path d="M19 30C26 28 36 28 45 31" stroke-opacity=".3"/><path d="M18 41C26 39 37 39 46 42" stroke-opacity=".3"/><path d="M23 21C29 19 36 19 42 22" stroke-opacity=".25"/></g><ellipse cx="24.5" cy="23" rx="4" ry="11.5" fill="url(#kuS)" transform="rotate(7 24.5 23)"/><ellipse cx="22.5" cy="16.5" rx="1.9" ry="3.2" fill="#fff" opacity=".7" transform="rotate(10 22.5 16.5)"/><path d="M25 9C26 3.5 38 3.5 39 9C37 12.5 27 12.5 25 9Z" fill="url(#kuC)" stroke="#4a3210" stroke-opacity=".6" stroke-width=".8"/><path d="M32 5.5C32 2.5 34.5 1 37 .6" fill="none" stroke="#6b4a1b" stroke-width="2.2" stroke-linecap="round"/></g></svg>'.replace(/__PX__/g, String(px)); }
         function opCm(key) { if (!C.pg[key]) { C.pg[key] = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); simpan(); } return C.pg[key]; }
         function opSelesai(key) { if (C.pg[key]) { delete C.pg[key]; simpan(); } }
-        const SRC = { admin: 'Aktivasi/penambahan admin', gift_in: 'Hadiah dari teman', gift_out: 'Hadiah dikirim ke teman', kurma: 'Tukar kurma', level: 'Hadiah level sedekah' };
+        const SRC = { gift_fee: 'Potongan biaya kirim', cabut: 'Langganan dicabut', admin: 'Aktivasi/penambahan admin', gift_in: 'Hadiah dari teman', gift_out: 'Hadiah dikirim ke teman', kurma: 'Tukar kurma', level: 'Hadiah level sedekah' };
         function br(l, v) { return '<div class="kom-vr"><span>' + l + '</span><span>' + v + '</span></div>'; }
 
         function vipHtml(v) {
@@ -6002,10 +6008,11 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             } else if (v.manual) h += '<div class="kom-vl">Langganan Anda diaktifkan manual oleh admin (tanpa batas hari yang tercatat).</div>';
             else h += '<div class="kom-vl">Belum ada langganan aktif. Kirim ID Komunitas Anda ke admin untuk berlangganan, atau dapatkan VIP dari hadiah teman, kurma harian, dan hadiah level sedekah.</div>';
             if (v.owner) h += '<div class="kom-vl">Anda owner: mengirim hadiah VIP tidak mengurangi masa Anda.</div>';
-            h += '<div class="kom-hs"><div class="kom-vl"><b>Riwayat tambahan / pengurangan hari</b></div>';
-            if (v.log && v.log.length) h += v.log.map(function(g) { return '<div class="kom-vl">' + (g.d > 0 ? '+' : '') + hari(g.d) + ' hari - ' + esc(SRC[g.src] || g.src) + (g.note ? ' (' + esc(g.note) + ')' : '') + ' pada ' + esc(tglJam(g.ts)) + '</div>'; }).join('');
-            else h += '<div class="kom-vl">Belum ada tambahan hari yang tercatat.</div>';
-            h += '</div><button type="button" class="kom-go sm" data-k="gift">Kirim hadiah VIP ke teman</button></div>';
+            h += '<div class="kom-hs"><div class="kom-vl"><b>Riwayat transaksi hari VIP</b></div><div style="max-height:240px;overflow-y:auto;overscroll-behavior:contain">';
+            if (v.log && v.log.length) h += v.log.map(function(g) { return '<div class="kom-vl" style="border-bottom:1px solid #333;padding:5px 0"><b style="color:' + (g.d > 0 ? '#4ade80' : '#ff8fa3') + '">' + (g.d > 0 ? '+' : '') + hari(g.d) + ' hari</b> ' + esc(SRC[g.src] || g.src) + (g.note ? ' (' + esc(g.note) + ')' : '') + '<br><small>' + esc(tglJam(g.ts)) + '</small></div>'; }).join('');
+            else h += '<div class="kom-vl">Belum ada transaksi.</div>';
+            h += '</div>';
+            h += '</div><button type="button" class="kom-go sm" data-k="beli">Beli VIP</button> <button type="button" class="kom-go sm" data-k="gift">Kirim hadiah VIP ke teman</button></div>';
             /* level sedekah */
             const mx = v.lv >= 100, pct = mx ? 100 : Math.max(0, Math.min(100, (v.exp - v.base) / Math.max(1, v.next - v.base) * 100));
             const bn = v.bonusAt, need = Math.max(0, cumLv(bn) - v.exp);
@@ -6052,7 +6059,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             box.addEventListener('click', function(e) {
                 const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
                 const k = b.dataset.k, v = C.vi || {};
-                if (k === 'vinfo') bukaInfoVip(); else if (k === 'gift') bukaHadiah(); else if (k === 'sinfo') bukaInfoSedekah(); else if (k === 'kinfo') bukaInfoKurma();
+                if (k === 'beli') bukaBeli(); else if (k === 'vinfo') bukaInfoVip(); else if (k === 'gift') bukaHadiah(); else if (k === 'sinfo') bukaInfoSedekah(); else if (k === 'kinfo') bukaInfoKurma();
                 else if (k === 'claim') kurmaKlaim(o, b); else if (k === 'tukar') kurmaTukar(o, b, +b.dataset.t);
             });
             vipSegar(o);
@@ -6075,6 +6082,13 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             toast(r.j && r.j.e === 'kurang' ? 'Kurma belum cukup' : r.j && r.j.e === 'permanen' ? 'VIP Anda sudah permanen (manual)' : 'Gagal menukar, coba lagi'); vipSegar(o);
         }
 
+        function bukaBeli() {
+            const T = [["1 Hari", "5K", ""], ["3 Hari", "10K", ""], ["7 Hari", "20K", ""], ["14 Hari", "35K", ""], ["28 Hari", "55K", "Populer"], ["42 Hari", "75K", ""], ["2 Bulan", "95K", ""], ["3 Bulan", "135K", "Hemat 24%"], ["6 Bulan", "250K", "Hemat 29%"], ["1 Tahun", "450K", "Hemat 37%"]], id = myUid();
+            const o = sheet('<p class="s">Maker Pro VIP: desain tanpa batas. Pilih paket, makin panjang makin hemat (dibanding paket 28 hari).</p>' +
+                T.map(function(t, i) { return '<label style="display:flex;gap:10px;align-items:center;border:1px solid #6b5a1e;border-radius:10px;padding:10px;margin:6px 0"><input type="radio" name="pk" value="' + i + '"' + (i === 4 ? ' checked' : '') + ' style="width:auto;margin:0"><span style="flex:1">' + t[0] + (t[2] ? ' <small style="color:#4ade80">' + t[2] + '</small>' : '') + '</span><b style="color:#D4AF37">Rp' + t[1] + '</b></label>'; }).join('') +
+                '<p class="s"><b>Cara membeli</b><br>1. Transfer ke DANA <b>082312428638</b> atau BSI <b>7181835208</b> (a/n Muhram Nur Surisma).<br>2. Kirim bukti transfer lewat WhatsApp.<br>3. Masukkan kode voucher dari admin di Maker Pro.</p><button type="button" class="kom-go" id="blW">Konfirmasi via WhatsApp</button>', { title: 'Beli VIP', luar: true });
+            o.querySelector('#blW').onclick = function() { const t = T[+o.querySelector('[name=pk]:checked').value]; window.open('https://wa.me/6282312428638?text=' + encodeURIComponent('Halo admin, saya ingin membeli VIP Maker Pro.\nPaket: ' + t[0] + ' (Rp' + t[1] + ')\nID Komunitas: ' + id + '\nBukti transfer saya lampirkan.'), '_blank'); };
+        }
         function bukaInfoVip() {
             sheet('<div style="margin:2px 0 10px">' + vkw('vip', 0, true) + '</div>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Centang biru</b> menandakan pengguna ini <b>member VIP Maker Pro</b>: langganan Studio Poster Maker Pro miliknya sedang aktif.</p>' +
@@ -6189,7 +6203,8 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             } else {
                 html = '<p class="s">Anda belum memiliki ID Komunitas. Buat dulu agar bisa suka, komentar, chat, berlangganan, dan menerima hadiah VIP.</p><button type="button" class="kom-go sm" id="kpD">Buat ID Komunitas</button>';
             }
-            const o = sheet(html, { title: 'Profil Saya', luar: true });
+            const o = sheet('<button type="button" class="kom-go sm" id="kpR">\u27f3 Segarkan</button>' + html, { title: 'Profil Saya', luar: true });
+            o.querySelector('#kpR').onclick = function() { avGagal.clear(); o.tutup(); setTimeout(bukaProfil, 300); };
             o.querySelectorAll('[data-c]').forEach(function(b) { b.onclick = function() { salin(b.dataset.c, b); }; });
             const d = o.querySelector('#kpD'); if (d) d.onclick = function() { o.tutup(); bukaDaftar(); };
             if (ME) { vipPasang(o); profil(o, ME.uid, true); }
@@ -6229,7 +6244,7 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
                 let q = '';
                 if (m) { const p = byId[m[1]]; q = '<div class="kom-q"><div class="kom-qt">\u21b3 <b>' + esc(me ? 'Anda' : (c.nama || c.uid)) + '</b> membalas <b>' + esc(p ? (p.uid === myUid() ? 'Anda' : (p.nama || p.uid)) : 'pesan sebelumnya') + '</b></div>' + (p ? '<div class="kom-qb">' + esc(snip(p)) + '</div>' : '') + '</div>'; }
                 const ed = (+c.ed || 0) ? (isAdmin() ? '<button type="button" data-a="o" class="kom-ed adm">diedit</button>' : '<span class="kom-ed">diedit</span>') : '';
-                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + (aksiLk ? ' lok' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + mav(c.uid, me && ME ? ME.nama : c.nama) + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + tgl(c.ts) + '</small></div>' + q + '<div class="kom-mt' + (showO ? ' orig' : '') + '">' + linkifi(esc(tx)) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + tgl(og.rows[0].ts) + ')</div>' : '') + '<div class="kom-ma">' + aksiLk + '<button type="button" data-a="r">Balas</button><button type="button" data-salin>Salin</button>' + (me && !LK ? '<button type="button" data-a="e">Edit</button>' : '') + ed + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
+                return '<div class="kom-m' + (me ? ' me' : '') + (c.uid === OWNER_ID ? ' own' : '') + (aksiLk ? ' lok' : '') + '" data-id="' + esc(c.id) + '"><div class="kom-mh">' + mav(c.uid, me && ME ? ME.nama : c.nama) + (me ? namaSaya(c.uid) : nm(c.uid, c.nama) + '<small>' + esc(c.uid) + '</small>') + '<small>' + jamU(c.uid, c.ts) + '</small></div>' + q + '<div class="kom-mt' + (showO ? ' orig' : '') + '">' + linkifi(esc(tx)) + '</div>' + (showO ? '<div class="kom-ot">Teks asli sebelum diedit (' + jamU(c.uid, og.rows[0].ts) + ')</div>' : '') + '<div class="kom-ma">' + aksiLk + '<button type="button" data-a="r">Balas</button><button type="button" data-salin>Salin</button>' + (me && !LK ? '<button type="button" data-a="e">Edit</button>' : '') + ed + (isAdmin() ? '<button type="button" data-a="p">Sematkan</button>' : '') + '</div></div>';
             }
             function pesanOb(x) {
                 const m = RX_R.exec(x.x), tx = locTeks(m ? x.x.slice(m[0].length) : x.x), bad = obMasalah(x);
@@ -6586,6 +6601,31 @@ v3.0.2: (Worker tetap v1.2.6, tidak perlu diubah)
             if (target && target.uid) { tab_('p'); ruang(target.uid, target.nama || target.uid); }
             else if (tab === 'p') daftar(); else if (tab === 'r') daftarGrup(); else { tab_('g'); ruang('g', ''); }
         }
+        avInit();
+        /* v3.0.4: detak online + titik status (khusus owner) */
+        function detak() { if (TK && !document.hidden) fpReady.then(function() { try { localStorage.setItem('kom_fp', FP); } catch (e) {} api('/api/ping', { p: 'a' }); }); }
+        setTimeout(detak, 2000); setInterval(detak, 60000); document.addEventListener('visibilitychange', detak);
+        const PR = {}; let prT = 0, prBusy = 0, prSkew = 0;
+        function lalu(t) { const n = Math.floor((Date.now() + prSkew - t) / 60000); return !t ? '' : n < 5 ? 'sedang online' : n < 60 ? n + ' mnt lalu' : n < 1440 ? Math.floor(n / 60) + ' jam lalu' : Math.floor(n / 1440) + ' hari lalu'; }
+        setInterval(async function() {
+            if (myUid() !== OWNER_ID || document.hidden || prBusy) return;
+            const els = document.querySelectorAll('.kom-ov b[data-u], .kom-ov .kom-th .kom-mav[data-u]'); if (!els.length) return;
+            const ids = Array.from(new Set(Array.from(els, function(e) { return e.dataset.u; }))).slice(0, 80);
+            if (Date.now() - prT > 30000 || ids.some(function(u) { return !(u in PR); })) {
+                prBusy = 1; const r = await api('/api/presence?ids=' + ids.join(',')); prBusy = 0; prT = Date.now();
+                if (r.j && r.j.ok) { prSkew = r.j.now - Date.now(); ids.forEach(function(u) { PR[u] = r.j.rows[u] || null; }); }
+            }
+            els.forEach(function(e) {
+                let host = e; if (e.classList.contains('kom-mav')) { const th = e.closest('.kom-th'); host = th && th.querySelector('b'); }
+                const p = PR[e.dataset.u]; if (!host || !p) return;
+                const on = function(t) { return t && Date.now() + prSkew - t < 300000; };
+                const dot = function(x) { return '<i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#22c55e;color:#000;font:800 9px/14px sans-serif;text-align:center;margin-left:3px">' + x + '</i>'; };
+                const last = Math.max(p[0], p[1], p[2]);
+                const h = (on(p[0]) ? dot('A') : '') + (on(p[1]) ? dot('M') : '') + (!on(p[0]) && !on(p[1]) && on(last) ? dot('') : '') + ' <small style="font-weight:400;color:#999">' + lalu(last) + '</small>';
+                let sp = host.querySelector('.kom-pr'); if (!sp) { sp = document.createElement('span'); sp.className = 'kom-pr'; host.appendChild(sp); }
+                if (sp.dataset.h !== h) { sp.dataset.h = h; sp.innerHTML = h; }
+            });
+        }, 3000);
         window.komBukaChat = function(t) { closeSidebar(); bukaChat(t); };
         window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
         window.komBukaProfil = function() { closeSidebar(); bukaProfil(); };
