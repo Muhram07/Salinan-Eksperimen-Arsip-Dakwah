@@ -1,13 +1,13 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.0.4
+Arsip Dakwah Manhaj Salaf - Update v3.0.5
+
+v3.0.5:
+1. Sidebar per kategori (buka-tutup), tombol refresh di sudut, latar tidak ikut tergulir.
+2. Tombol salin DANA/BSI, narasi WhatsApp, dan tombol refresh profil dirapikan.
 
 v3.0.4: (WAJIB pasang Worker v1.3.1)
 1. Tombol Beli VIP, daftar harga baru, riwayat hari VIP bisa digulir, tombol segarkan.
 2. Status online A/M khusus owner, jam chat owner disembunyikan, foto profil tidak berkedip.
-
-v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
-1. ID Komunitas baru yang lebih kuat (ARS-XXXX-XXXX-XXXX) menjadi ID utama untuk langganan, hadiah VIP, pertemanan, chat, dan grup. ID lama dimigrasikan otomatis beserta seluruh datanya.
-2. ID Perangkat tidak lagi ditampilkan ke pengguna (hanya panel admin).
 
 -->
 
@@ -1367,6 +1367,18 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
         #btnOpenMenu, #btnGoHome, #viewToggle, #soundBtn{touch-action:none;}
         .btn-sosmed:active{animation-play-state:paused !important;opacity:.7 !important;}
     </style>
+<style>
+.kom-go.kom-gelap{background:#1b1b1b;color:#d9c27a;border:1px solid rgba(212,175,55,.45);box-shadow:none}
+.sb-rf{position:absolute;top:12px;left:14px;z-index:3;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(212,175,55,.55);background:#141414;color:#D4AF37;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sidebar-nav{overscroll-behavior:contain;min-height:0}.sidebar-nav>*{flex-shrink:0}
+.sb-kh{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;cursor:pointer;border:1px solid rgba(212,175,55,.45);border-left:4px solid #D4AF37;border-radius:6px 14px 6px 14px;background:linear-gradient(100deg,rgba(212,175,55,.28),rgba(212,175,55,.05) 70%);color:#f0d98a;font:800 12px/1.2 inherit;font-family:inherit;letter-spacing:1px;text-transform:uppercase}
+.sb-kh i{width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);transition:transform .18s}
+.sb-kat.buka .sb-kh i{transform:rotate(225deg)}
+.sb-kb{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .18s ease,visibility 0s .18s}
+.sb-kb>div{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:6px}
+.sb-kat.buka .sb-kb{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .18s ease}
+.sb-kb>div>:first-child{margin-top:8px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs>
@@ -1475,6 +1487,7 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
     <!-- SIDEBAR / MENU SAMPING ELEGAN GAYA HIJRAHAPP (EMAS-HITAM) -->
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
     <div class="sidebar-drawer" id="sidebarDrawer">
+        <button type="button" class="sb-rf" title="Refresh halaman" aria-label="Refresh halaman" onclick="try{sessionStorage.setItem('rf','1')}catch(e){}location.reload()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg></button>
         <div class="sidebar-header">
             <button class="sidebar-close-btn" onclick="closeSidebar()" title="Tutup Menu"><svg class="ic" aria-hidden="true"><use href="#ic-close"/></svg></button>
             
@@ -1499,22 +1512,41 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
         </div>
 
         <div class="sidebar-nav">
-            <!-- BARIS MENU 1: PDF / POSTER DAKWAH (HALAMAN UTAMA) -->
+<div class="sb-kat"><button type="button" class="sb-kh" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('buka'))"><span>Aplikasi &amp; Studio</span><i></i></button><div class="sb-kb"><div>
             <div class="sidebar-item active" onclick="pilihMenuSidebar('arsip')">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-docs"/></svg></span>
                 <span>PDF / Poster Dakwah</span>
                 <span class="item-badge">Aktif</span>
             </div>
-
-            <!-- BARIS MENU 2: POSTER MAKER (TERHUBUNG KE MAKER.HTML) -->
             <div class="sidebar-item" onclick="pilihMenuSidebar('maker')">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-palette"/></svg></span>
                 <span>Poster Maker Pro</span>
                 <span class="item-badge" style="background:rgba(212,175,55,0.2);color:#D4AF37;border-color:rgba(212,175,55,0.4);">Studio</span>
             </div>
-
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section-label">Komunitas</div>
+</div></div></div>
+<div class="sb-kat"><button type="button" class="sb-kh" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('buka'))"><span>Akses Cepat</span><i></i></button><div class="sb-kb"><div>
+            <div class="sidebar-item" onclick="tampilkanTerbaru();">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg></span>
+                <span>Riwayat Konten Terbaru</span>
+            </div>
+            <div class="sidebar-item" onclick="keePenanda();">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-paperclip"/></svg></span>
+                <span>Lompat ke Penanda Baca</span>
+            </div>
+            <div class="sidebar-item" onclick="closeSidebar(); switchBerandaMode('fav');">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>
+                <span>Poster Tersimpan</span>
+            </div>
+            <div class="sidebar-item" onclick="closeSidebar(); switchBerandaMode('pdf');">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pdf"/></svg></span>
+                <span>Brosur PDF Dakwah</span>
+            </div>
+            <div class="sidebar-item" onclick="closeSidebar(); toggleView();">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-vcompact"/></svg></span>
+                <span>Ubah Tampilan Mode</span>
+            </div>
+</div></div></div>
+<div class="sb-kat"><button type="button" class="sb-kh" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('buka'))"><span>Komunitas</span><i></i></button><div class="sb-kb"><div>
             <div class="kom-count" id="komCount">
                 <div class="kc-n"><b id="komCountN">&ndash;</b><span>Anggota Komunitas</span></div>
                 <p>Jumlah pengguna yang sudah mengisi data diri, bergabung, dan berpartisipasi dalam komunitas dakwah ini.</p>
@@ -1531,48 +1563,12 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-heart"/></svg></span>
                 <span>Profil Saya</span>
             </div>
-            <div class="sidebar-item" onclick="location.reload()">
-                <span class="item-icon">⟳</span>
-                <span>Segarkan Halaman</span>
-            </div>
             <div class="sidebar-item" onclick="komBukaMasukan()">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pen"/></svg></span>
                 <span>Masukan / Lapor Bug</span>
             </div>
-
-            
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section-label">Akses Cepat</div>
-
-            <!-- v2.6.4: riwayat konten terbaru (urut tanggal unggah, pembatas per hari) -->
-            <div class="sidebar-item" onclick="tampilkanTerbaru();">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg></span>
-                <span>Riwayat Konten Terbaru</span>
-            </div>
-
-            <!-- v2.7.0: lompat ke penanda baca -->
-            <div class="sidebar-item" onclick="keePenanda();">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-paperclip"/></svg></span>
-                <span>Lompat ke Penanda Baca</span>
-            </div>
-
-            <!-- Menu Tambahan Pendukung -->
-            <div class="sidebar-item" onclick="closeSidebar(); switchBerandaMode('fav');">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-bookmark"/></svg></span>
-                <span>Poster Tersimpan</span>
-            </div>
-            <div class="sidebar-item" onclick="closeSidebar(); switchBerandaMode('pdf');">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pdf"/></svg></span>
-                <span>Brosur PDF Dakwah</span>
-            </div>
-            <div class="sidebar-item" onclick="closeSidebar(); toggleView();">
-                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-vcompact"/></svg></span>
-                <span>Ubah Tampilan Mode</span>
-            </div>
-
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section-label">Media Dakwah</div>
-
+</div></div></div>
+<div class="sb-kat"><button type="button" class="sb-kh" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('buka'))"><span>Media Dakwah</span><i></i></button><div class="sb-kb"><div>
             <a href="https://www.instagram.com/tauhidsunnah_id" target="_blank" class="sidebar-item" onclick="closeSidebar()">
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-arrow"/></svg></span>
                 <span>@tauhidsunnah_id</span>
@@ -1581,6 +1577,7 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
                 <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-arrow"/></svg></span>
                 <span>@an.nashiha_daily</span>
             </a>
+</div></div></div>
         </div>
 
         <div class="sidebar-footer">
@@ -1605,7 +1602,7 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.4</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.5</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1847,7 +1844,7 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.4';
+        const APP_VERSION = 'v3.0.5';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -1958,6 +1955,29 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
             sbBeku.forEach(function(a) { a.play(); });
             sbBeku = [];
         }
+
+        /* v3.0.5: gulir di sidebar/lapisan gelap tidak diteruskan ke halaman di belakang */
+        (function() {
+            let y = 0;
+            function tahan(e) {
+                let d = e.deltaY;
+                if (e.touches) { d = y - e.touches[0].clientY; y = e.touches[0].clientY; }
+                const n = e.target.closest && e.target.closest('.sidebar-nav');
+                if (e.cancelable && (!n || (d < 0 && n.scrollTop <= 0) || (d > 0 && n.scrollTop + n.clientHeight >= n.scrollHeight - 1))) e.preventDefault();
+            }
+            document.addEventListener('DOMContentLoaded', pasang);
+            if (document.readyState !== 'loading') pasang();
+            let sudah = false;
+            function pasang() {
+                if (sudah) return; sudah = true;
+                ['sidebarDrawer', 'sidebarOverlay'].forEach(function(id) {
+                    const el = document.getElementById(id);
+                    el.addEventListener('touchstart', function(e) { y = e.touches[0].clientY; }, { passive: true });
+                    el.addEventListener('touchmove', tahan, { passive: false });
+                    el.addEventListener('wheel', tahan, { passive: false });
+                });
+            }
+        })();
 
         function pilihMenuSidebar(menu) {
             closeSidebar();
@@ -6086,8 +6106,9 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
             const T = [["1 Hari", "5K", ""], ["3 Hari", "10K", ""], ["7 Hari", "20K", ""], ["14 Hari", "35K", ""], ["28 Hari", "55K", "Populer"], ["42 Hari", "75K", ""], ["2 Bulan", "95K", ""], ["3 Bulan", "135K", "Hemat 24%"], ["6 Bulan", "250K", "Hemat 29%"], ["1 Tahun", "450K", "Hemat 37%"]], id = myUid();
             const o = sheet('<p class="s">Maker Pro VIP: desain tanpa batas. Pilih paket, makin panjang makin hemat (dibanding paket 28 hari).</p>' +
                 T.map(function(t, i) { return '<label style="display:flex;gap:10px;align-items:center;border:1px solid #6b5a1e;border-radius:10px;padding:10px;margin:6px 0"><input type="radio" name="pk" value="' + i + '"' + (i === 4 ? ' checked' : '') + ' style="width:auto;margin:0"><span style="flex:1">' + t[0] + (t[2] ? ' <small style="color:#4ade80">' + t[2] + '</small>' : '') + '</span><b style="color:#D4AF37">Rp' + t[1] + '</b></label>'; }).join('') +
-                '<p class="s"><b>Cara membeli</b><br>1. Transfer ke DANA <b>082312428638</b> atau BSI <b>7181835208</b> (a/n Muhram Nur Surisma).<br>2. Kirim bukti transfer lewat WhatsApp.<br>3. Masukkan kode voucher dari admin di Maker Pro.</p><button type="button" class="kom-go" id="blW">Konfirmasi via WhatsApp</button>', { title: 'Beli VIP', luar: true });
-            o.querySelector('#blW').onclick = function() { const t = T[+o.querySelector('[name=pk]:checked').value]; window.open('https://wa.me/6282312428638?text=' + encodeURIComponent('Halo admin, saya ingin membeli VIP Maker Pro.\nPaket: ' + t[0] + ' (Rp' + t[1] + ')\nID Komunitas: ' + id + '\nBukti transfer saya lampirkan.'), '_blank'); };
+                '<p class="s"><b>Cara membeli</b><br>1. Transfer ke DANA <b>082312428638</b> atau BSI <b>7181835208</b> (a/n Muhram Nur Surisma).<br>2. Kirim bukti transfer lewat WhatsApp.<br>3. Masukkan kode voucher dari admin di Maker Pro.</p><p><button type="button" class="kom-go sm kom-gelap" data-cp="082312428638">Salin No. DANA</button> <button type="button" class="kom-go sm kom-gelap" data-cp="7181835208">Salin No. BSI</button> </p><button type="button" class="kom-go" id="blW">Konfirmasi via WhatsApp</button>', { title: 'Beli VIP', luar: true });
+            o.querySelectorAll('[data-cp]').forEach(function(b) { b.onclick = function() { navigator.clipboard.writeText(b.dataset.cp).then(function() { toast('Nomor ' + b.dataset.cp + ' disalin'); }, function() { toast('Gagal menyalin, nomor: ' + b.dataset.cp); }); }; });
+            o.querySelector('#blW').onclick = function() { const t = T[+o.querySelector('[name=pk]:checked').value]; window.open('https://wa.me/6282312428638?text=' + encodeURIComponent('Halo admin, saya ingin membeli VIP Maker Pro.\nPaket: ' + t[0] + ' (Rp' + t[1] + ')\nID Komunitas: ' + id + '\n\nSaya sudah transfer ke no DANA 082312428638 atau ke rekening BSI 7181835208 a/n Muhram Nur Surisma. Untuk bukti pembayarannya, silakan lihat di gambar/screenshot di bawah ini ⬇️ Silakan dicek sudah masuk atau belum.'), '_blank'); };
         }
         function bukaInfoVip() {
             sheet('<div style="margin:2px 0 10px">' + vkw('vip', 0, true) + '</div>' +
@@ -6203,8 +6224,8 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
             } else {
                 html = '<p class="s">Anda belum memiliki ID Komunitas. Buat dulu agar bisa suka, komentar, chat, berlangganan, dan menerima hadiah VIP.</p><button type="button" class="kom-go sm" id="kpD">Buat ID Komunitas</button>';
             }
-            const o = sheet('<button type="button" class="kom-go sm" id="kpR">\u27f3 Segarkan</button>' + html, { title: 'Profil Saya', luar: true });
-            o.querySelector('#kpR').onclick = function() { avGagal.clear(); o.tutup(); setTimeout(bukaProfil, 300); };
+            const o = sheet('<div style="display:flex;justify-content:flex-end;margin:0 0 14px"><button type="button" class="kom-go sm kom-gelap" id="kpR">Refresh Halaman Ini</button></div>' + html, { title: 'Profil Saya', luar: true });
+            o.querySelector('#kpR').onclick = function() { avGagal.clear(); o.tutup(); setTimeout(function() { bukaProfil(); toast('Halaman direfresh'); }, 300); };
             o.querySelectorAll('[data-c]').forEach(function(b) { b.onclick = function() { salin(b.dataset.c, b); }; });
             const d = o.querySelector('#kpD'); if (d) d.onclick = function() { o.tutup(); bukaDaftar(); };
             if (ME) { vipPasang(o); profil(o, ME.uid, true); }
@@ -6626,6 +6647,7 @@ v3.0.3: (WAJIB pasang Worker v1.2.9 bersama versi ini)
                 if (sp.dataset.h !== h) { sp.dataset.h = h; sp.innerHTML = h; }
             });
         }, 3000);
+        try { if (sessionStorage.getItem('rf')) { sessionStorage.removeItem('rf'); setTimeout(function() { toast('Halaman direfresh'); }, 600); } } catch (e) {}
         window.komBukaChat = function(t) { closeSidebar(); bukaChat(t); };
         window.komBukaMasukan = function() { closeSidebar(); bukaMasukan(); };
         window.komBukaProfil = function() { closeSidebar(); bukaProfil(); };
