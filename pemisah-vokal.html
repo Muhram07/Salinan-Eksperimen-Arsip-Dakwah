@@ -7,61 +7,196 @@
 <style>
   :root { color-scheme: light dark; }
   body { font-family: system-ui, sans-serif; max-width: 32rem; margin: auto; padding: 1.5rem; line-height: 1.5; }
-  input, progress, audio, button { width: 100%; margin: .4rem 0; }
+  input:not([type=checkbox]), progress, audio, button { width: 100%; margin: .4rem 0; box-sizing: border-box; }
   button { padding: .8rem; font-size: 1rem; }
+  #box { border: 2px solid gray; border-radius: .5rem; padding: 0 1rem; margin: 1rem 0; }
 </style>
 </head>
 <body>
-<!-- Untuk maker HTML: salin bagian dari sini sampai </script> -->
 <h1>Pemisah Vokal</h1>
+
 <h3>1. Unduh video dari link</h3>
 <input id="link" type="url" placeholder="Tempel link Instagram">
 <button id="open">Salin link dan buka pengunduh</button>
-<p>Di situs itu: tempel link, unduh videonya, lalu kembali ke sini. Jangan masukkan password Instagram dan abaikan iklan.</p>
+
 <h3>2. Pilih videonya</h3>
 <input id="file" type="file" accept="audio/*,video/*">
-<button id="run">Simpan dan pisahkan</button>
-<h3>Tersimpan di browser ini</h3>
-<div id="saved"></div>
-<progress id="bar" value="0" max="1"></progress>
-<p id="status">Pilih video atau audio. Pemakaian pertama mengunduh model sekitar 172 MB.</p>
+<label><input id="short" type="checkbox"> Tes cepat: 30 detik pertama saja</label>
+<button id="run">Pisahkan</button>
+
+<div id="box" role="status">
+  <h3 id="state">⚪ Belum berjalan</h3>
+  <p id="step">Pilih file lalu tekan Pisahkan.</p>
+  <progress id="bar" value="0" max="100"></progress>
+  <p>⏱️ <span id="time">00:00</span> <span id="eta"></span></p>
+  <p id="note"></p>
+</div>
+<button id="cancel" hidden>Batalkan</button>
 <div id="out"></div>
 
-<script type="module">
-// Mesin: https://github.com/timcsy/demucs-web (lisensi MIT)
-import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.mjs';
-import { DemucsProcessor, CONSTANTS } from 'https://cdn.jsdelivr.net/npm/demucs-web@1.0.2/src/index.js';
+<h3>Tersimpan di browser ini</h3>
+<div id="saved"></div>
 
-ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
-ort.env.wasm.numThreads = crossOriginIsolated ? (navigator.hardwareConcurrency || 4) : 1;
+<script type="text/plain" id="worker">
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+const MODEL = 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx';
+const send = (stage, pct, note) => postMessage({ type: 'status', stage, pct, note });
+const mb = n => (n / 1048576).toFixed(1);
 
-const $ = id => document.getElementById(id);
-const say = text => $('status').textContent = text;
-let processor;
-
-async function getProcessor() {
-  if (processor) return processor;
-  const p = new DemucsProcessor({
-    ort,
-    onProgress: ({ progress }) => { $('bar').value = progress; say(`Memisahkan ${Math.round(progress * 100)}%`); },
-    onDownloadProgress: (loaded, total) => { $('bar').value = loaded / total; say('Mengunduh model…'); }
-  });
-  await p.loadModel(CONSTANTS.DEFAULT_MODEL_URL);
-  return processor = p;
+async function getModel() {
+  let cache;
+  try {
+    cache = await caches.open('model-demucs');
+    const hit = await cache.match(MODEL);
+    if (hit) { send(2, 100, 'Model sudah tersimpan'); return hit.arrayBuffer(); }
+  } catch {}
+  const res = await fetch(MODEL);
+  if (!res.ok) throw new Error('Unduhan model gagal (' + res.status + ')');
+  const total = +res.headers.get('content-length') || 180e6;
+  const reader = res.body.getReader(), parts = [];
+  let got = 0, last = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    if (Date.now() - last > 500) {
+      last = Date.now();
+      send(2, Math.min(99, got / total * 100), mb(got) + ' dari ' + mb(total) + ' MB');
+    }
+  }
+  const blob = new Blob(parts);
+  try { await cache.put(MODEL, new Response(blob)); } catch {}
+  return blob.arrayBuffer();
 }
 
-// Ubah dua kanal audio menjadi file WAV 16-bit
+onmessage = async ({ data: { left, right } }) => {
+  try {
+    send(2, null, 'Memuat mesin');
+    const ort = await import(ORT + 'ort.webgpu.min.mjs');
+    const { DemucsProcessor } = await import('https://cdn.jsdelivr.net/npm/demucs-web@1.0.2/src/index.js');
+    ort.env.wasm.wasmPaths = ORT;
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    const model = await getModel();
+    const gpu = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
+    const modes = gpu ? ['webgpu', 'wasm'] : ['wasm'];
+
+    for (const mode of modes) {
+      try {
+        const label = mode === 'webgpu' ? 'memakai GPU' : 'memakai CPU (lebih lambat)';
+        send(3, null, label);
+        const processor = new DemucsProcessor({
+          ort,
+          sessionOptions: { executionProviders: [mode], enableCpuMemArena: false, enableMemPattern: false },
+          onProgress: p => send(4, p.progress * 100, `Bagian ${p.currentSegment} dari ${p.totalSegments}, ${label}`)
+        });
+        await processor.loadModel(model);
+        send(4, 0, 'Mengerjakan bagian pertama, ' + label);
+        const r = await processor.separate(left, right);
+        const mix = ch => r.drums[ch].map((v, i) => v + r.bass[ch][i] + r.other[ch][i]);
+        postMessage({ type: 'done', tracks: [
+          ['Vokal', r.vocals.left, r.vocals.right],
+          ['Instrumen', mix('left'), mix('right')]
+        ] });
+        return;
+      } catch (e) {
+        if (mode === modes[modes.length - 1]) throw e;
+      }
+    }
+  } catch (e) {
+    postMessage({ type: 'error', message: String(e.message || e) });
+  }
+};
+</script>
+
+<script>
+const $ = id => document.getElementById(id);
+const STEPS = ['Membaca suara file', 'Mengunduh model', 'Menyiapkan model', 'Memisahkan vokal dan instrumen'];
+let worker, timer, startedAt, stageAt, lastAt, stage, lock;
+
+const clock = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const memory = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch {} };
+
+function status(n, pct, note) {
+  if (n !== stage) { stage = n; stageAt = Date.now(); }
+  lastAt = Date.now();
+  $('step').textContent = `Tahap ${n}/4: ${STEPS[n - 1]}` + (pct == null ? '' : ` (${Math.round(pct)}%)`);
+  pct == null ? $('bar').removeAttribute('value') : $('bar').value = pct;
+  $('note').textContent = note || '';
+  const spent = (Date.now() - stageAt) / 1000;
+  $('eta').textContent = pct > 1 && pct < 100 && spent > 3 ? `, sisa tahap ini sekitar ${clock(spent * (100 - pct) / pct)}` : '';
+}
+
+function tick() {
+  $('time').textContent = clock((Date.now() - startedAt) / 1000);
+  const quiet = Math.round((Date.now() - lastAt) / 1000);
+  $('state').textContent = quiet < 60 ? '🟢 Sedang berjalan' : `🟡 Belum ada kabar ${quiet} detik`;
+}
+
+function finish(title, note) {
+  clearInterval(timer);
+  worker?.terminate();
+  worker = null;
+  lock?.release().catch(() => {});
+  memory('running', null);
+  $('state').textContent = title;
+  $('note').textContent = note || '';
+  $('eta').textContent = '';
+  if ($('bar').position < 0) $('bar').value = 0;
+  $('cancel').hidden = true;
+  document.querySelectorAll('button').forEach(b => b.disabled = false);
+  navigator.vibrate?.(300);
+}
+
+async function start(file) {
+  document.querySelectorAll('button:not(#cancel)').forEach(b => b.disabled = true);
+  $('cancel').hidden = false;
+  $('out').innerHTML = '';
+  startedAt = Date.now();
+  stage = 0;
+  status(1, null, file.name);
+  timer = setInterval(tick, 1000);
+  tick();
+  memory('running', '1');
+  $('box').scrollIntoView();
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  try {
+    const ctx = new AudioContext({ sampleRate: 44100 });
+    let audio;
+    try { audio = await ctx.decodeAudioData(await file.arrayBuffer()); }
+    catch { throw new Error('File ini tidak punya suara yang bisa dibaca'); }
+    finally { ctx.close(); }
+    const length = $('short').checked ? Math.min(audio.length, 30 * 44100) : audio.length;
+    const left = audio.getChannelData(0).slice(0, length);
+    const right = audio.getChannelData(audio.numberOfChannels > 1 ? 1 : 0).slice(0, length);
+    if ($('cancel').hidden) return;
+
+    worker = new Worker(URL.createObjectURL(new Blob([$('worker').textContent], { type: 'text/javascript' })), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'status') return status(data.stage, data.pct, data.note);
+      if (data.type === 'error') return finish('🔴 Gagal', data.message);
+      data.tracks.forEach(t => show(...t));
+      $('bar').value = 100;
+      finish('✅ Selesai', 'Hasilnya ada di bawah kotak ini.');
+    };
+    worker.onerror = e => finish('🔴 Gagal', e.message || 'Mesin berhenti. Kemungkinan memori HP tidak cukup.');
+    worker.postMessage({ left, right }, [left.buffer, right.buffer]);
+  } catch (e) {
+    finish('🔴 Gagal', e.message);
+  }
+}
+
 function toWav(left, right) {
   const n = left.length, view = new DataView(new ArrayBuffer(44 + n * 4));
   const text = (pos, s) => [...s].forEach((c, i) => view.setUint8(pos + i, c.charCodeAt(0)));
   text(0, 'RIFF'); view.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt ');
   view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
-  view.setUint32(24, 44100, true); view.setUint32(28, 44100 * 4, true);
+  view.setUint32(24, 44100, true); view.setUint32(28, 176400, true);
   view.setUint16(32, 4, true); view.setUint16(34, 16, true);
   text(36, 'data'); view.setUint32(40, n * 4, true);
   for (let i = 0; i < n; i++) {
-    [left[i], right[i]].forEach((s, c) =>
-      view.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+    view.setInt16(44 + i * 4, Math.max(-1, Math.min(1, left[i])) * 32767, true);
+    view.setInt16(46 + i * 4, Math.max(-1, Math.min(1, right[i])) * 32767, true);
   }
   return new Blob([view], { type: 'audio/wav' });
 }
@@ -72,41 +207,7 @@ function show(name, left, right) {
     `<h3>${name}</h3><audio controls src="${url}"></audio><a href="${url}" download="${name}.wav">Unduh ${name}</a>`);
 }
 
-const busy = on => document.querySelectorAll('button').forEach(el => el.disabled = on);
-
-// Tahap 1: ambil media (getData), tahap 2: pisahkan suaranya
-async function start(getData) {
-  busy(true);
-  $('out').innerHTML = '';
-  $('bar').value = 0;
-  try {
-    say('Tahap 1/2: mengambil media…');
-    const data = await getData();
-
-    say('Tahap 2/2: membaca suara…');
-    const ctx = new AudioContext({ sampleRate: 44100 });
-    let audio;
-    try { audio = await ctx.decodeAudioData(data); }
-    catch { throw new Error('Media ini tidak punya suara yang bisa dibaca'); }
-    finally { await ctx.close(); }
-
-    const left = audio.getChannelData(0);
-    const right = audio.numberOfChannels > 1 ? audio.getChannelData(1) : left;
-    const r = await (await getProcessor()).separate(left, right);
-
-    // Instrumen = drum + bass + lainnya
-    const mix = ch => r.drums[ch].map((v, i) => v + r.bass[ch][i] + r.other[ch][i]);
-    show('Vokal', r.vocals.left, r.vocals.right);
-    show('Instrumen', mix('left'), mix('right'));
-    say('Selesai.');
-  } catch (err) {
-    say('Gagal: ' + err.message);
-  } finally {
-    busy(false);
-  }
-}
-
-// Penyimpanan IndexedDB
+// Penyimpanan video di IndexedDB
 const dbReady = new Promise((resolve, reject) => {
   const q = indexedDB.open('pemisah-vokal', 1);
   q.onupgradeneeded = () => q.result.createObjectStore('media', { autoIncrement: true });
@@ -125,44 +226,41 @@ async function store(mode, action) {
 
 async function listSaved() {
   const [keys, files] = await Promise.all([
-    store('readonly', s => s.getAllKeys()),
-    store('readonly', s => s.getAll())
+    store('readonly', s => s.getAllKeys()), store('readonly', s => s.getAll())
   ]);
   $('saved').innerHTML = keys.length ? '' : '<p>Belum ada.</p>';
   files.forEach((file, i) => {
-    const row = document.createElement('div');
-    const name = document.createElement('p');
+    const name = document.createElement('p'), run = document.createElement('button'), del = document.createElement('button');
     name.textContent = file.name;
-    const run = document.createElement('button');
     run.textContent = 'Pisahkan';
-    run.onclick = () => start(() => file.arrayBuffer());
-    const del = document.createElement('button');
+    run.onclick = () => start(file);
     del.textContent = 'Hapus';
     del.onclick = async () => { await store('readwrite', s => s.delete(keys[i])); listSaved(); };
-    row.append(name, run, del);
-    $('saved').append(row);
+    $('saved').append(name, run, del);
   });
 }
 
+$('run').onclick = () => {
+  const file = $('file').files[0];
+  if (!file) return $('step').textContent = 'Pilih file dulu.';
+  store('readwrite', s => s.add(file)).then(listSaved).catch(() => {});
+  start(file);
+};
+$('cancel').onclick = () => finish('⚪ Dibatalkan');
 $('open').onclick = () => {
   const link = $('link').value.trim();
-  if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return say('Tempel link Instagram yang diawali https://www.instagram.com/');
+  if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return $('step').textContent = 'Link harus diawali https://www.instagram.com/';
   navigator.clipboard?.writeText(link).catch(() => {});
   window.open('https://sssinstagram.com/en1', '_blank', 'noopener');
 };
 
-$('run').onclick = async () => {
-  const file = $('file').files[0];
-  if (!file) return say('Pilih file dulu.');
-  busy(true);
-  try {
-    await store('readwrite', s => s.add(file));
-    await listSaved();
-  } catch {} // penyimpanan penuh atau diblokir: tetap diproses
-  start(() => file.arrayBuffer());
-};
-
-listSaved().catch(() => say('Penyimpanan browser tidak tersedia, tetapi file tetap bisa dipisahkan.'));
+try {
+  if (localStorage.getItem('running')) {
+    memory('running', null);
+    $('step').textContent = 'Proses sebelumnya terhenti (halaman tertutup atau memori habis). Coba Tes cepat 30 detik.';
+  }
+} catch {}
+listSaved().catch(() => {});
 </script>
 </body>
 </html>
