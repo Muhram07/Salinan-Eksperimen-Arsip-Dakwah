@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pemisah Vokal</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 32rem; margin: auto; padding: 1.5rem; line-height: 1.5; }
+  input, progress, audio, button { width: 100%; margin: .4rem 0; }
+  button { padding: .8rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+<!-- Untuk maker HTML: salin bagian dari sini sampai </script> -->
+<h1>Pemisah Vokal</h1>
+<h3>Dari link Instagram</h3>
+<input id="link" type="url" placeholder="https://www.instagram.com/reel/…">
+<input id="server" type="url" value="http://localhost:9000/" aria-label="Alamat server cobalt">
+<input id="key" type="password" placeholder="API key server (kosongkan jika tidak ada)">
+<button id="fromLink">Ambil dan pisahkan</button>
+<div id="pick"></div>
+<h3>Atau unggah manual</h3>
+<input id="file" type="file" accept="audio/*,video/*">
+<button id="run">Pisahkan file</button>
+<progress id="bar" value="0" max="1"></progress>
+<p id="status">Tempel link atau pilih file. Pemakaian pertama mengunduh model sekitar 172 MB.</p>
+<div id="out"></div>
+
+<script type="module">
+// Mesin: https://github.com/timcsy/demucs-web (lisensi MIT)
+import * as ort from 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.all.min.mjs';
+import { DemucsProcessor, CONSTANTS } from 'https://cdn.jsdelivr.net/npm/demucs-web@1.0.2/src/index.js';
+
+ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+ort.env.wasm.numThreads = crossOriginIsolated ? (navigator.hardwareConcurrency || 4) : 1;
+
+const $ = id => document.getElementById(id);
+const say = text => $('status').textContent = text;
+let processor;
+
+async function getProcessor() {
+  if (processor) return processor;
+  const p = new DemucsProcessor({
+    ort,
+    onProgress: ({ progress }) => { $('bar').value = progress; say(`Memisahkan ${Math.round(progress * 100)}%`); },
+    onDownloadProgress: (loaded, total) => { $('bar').value = loaded / total; say('Mengunduh model…'); }
+  });
+  await p.loadModel(CONSTANTS.DEFAULT_MODEL_URL);
+  return processor = p;
+}
+
+// Ubah dua kanal audio menjadi file WAV 16-bit
+function toWav(left, right) {
+  const n = left.length, view = new DataView(new ArrayBuffer(44 + n * 4));
+  const text = (pos, s) => [...s].forEach((c, i) => view.setUint8(pos + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+  view.setUint32(24, 44100, true); view.setUint32(28, 44100 * 4, true);
+  view.setUint16(32, 4, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) {
+    [left[i], right[i]].forEach((s, c) =>
+      view.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+function show(name, left, right) {
+  const url = URL.createObjectURL(toWav(left, right));
+  $('out').insertAdjacentHTML('beforeend',
+    `<h3>${name}</h3><audio controls src="${url}"></audio><a href="${url}" download="${name}.wav">Unduh ${name}</a>`);
+}
+
+const busy = on => document.querySelectorAll('button').forEach(el => el.disabled = on);
+
+// Tahap 1: ambil media (getData), tahap 2: pisahkan suaranya
+async function start(getData) {
+  busy(true);
+  $('out').innerHTML = '';
+  $('pick').innerHTML = '';
+  $('bar').value = 0;
+  try {
+    say('Tahap 1/2: mengambil media…');
+    const data = await getData();
+    if (!data) return; // menunggu pengguna memilih video
+
+    say('Tahap 2/2: membaca suara…');
+    const ctx = new AudioContext({ sampleRate: 44100 });
+    let audio;
+    try { audio = await ctx.decodeAudioData(data); }
+    catch { throw new Error('Media ini tidak punya suara yang bisa dibaca'); }
+    finally { await ctx.close(); }
+
+    const left = audio.getChannelData(0);
+    const right = audio.numberOfChannels > 1 ? audio.getChannelData(1) : left;
+    const r = await (await getProcessor()).separate(left, right);
+
+    // Instrumen = drum + bass + lainnya
+    const mix = ch => r.drums[ch].map((v, i) => v + r.bass[ch][i] + r.other[ch][i]);
+    show('Vokal', r.vocals.left, r.vocals.right);
+    show('Instrumen', mix('left'), mix('right'));
+    say('Selesai.');
+  } catch (err) {
+    say('Gagal: ' + err.message);
+  } finally {
+    busy(false);
+  }
+}
+
+async function download(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Unduhan gagal (' + res.status + ')');
+  const data = await res.arrayBuffer();
+  if (!data.byteLength) throw new Error('Server mengirim file kosong');
+  return data;
+}
+
+async function fromInstagram(link) {
+  const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
+  const key = $('key').value.trim();
+  if (key) headers.Authorization = 'Api-Key ' + key;
+
+  const res = await fetch($('server').value.trim(), {
+    method: 'POST', headers,
+    body: JSON.stringify({ url: link, downloadMode: 'audio', audioFormat: 'best', alwaysProxy: true })
+  }).catch(() => { throw new Error('Server cobalt tidak bisa dihubungi'); });
+  const info = await res.json();
+
+  if (info.status === 'tunnel' || info.status === 'redirect') return download(info.url);
+  if (info.status !== 'picker') throw new Error(info.error?.code || 'Jawaban server tidak dikenali');
+  if (info.audio) return download(info.audio);
+
+  // Postingan carousel: hanya video yang mungkin punya suara
+  const videos = info.picker.filter(item => item.type === 'video');
+  if (!videos.length) throw new Error('Hanya gambar yang ditemukan, tidak ada suara. Unggah rekamannya secara manual');
+  if (videos.length === 1) return download(videos[0].url);
+
+  videos.forEach((item, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = 'Proses video ' + (i + 1);
+    btn.onclick = () => start(() => download(item.url));
+    $('pick').append(btn);
+  });
+  say('Pilih video yang mau diproses.');
+  return null;
+}
+
+$('fromLink').onclick = () => {
+  const link = $('link').value.trim();
+  if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return say('Tempel link Instagram yang diawali https://www.instagram.com/');
+  start(() => fromInstagram(link));
+};
+
+$('run').onclick = () => {
+  const file = $('file').files[0];
+  if (!file) return say('Pilih file dulu.');
+  start(() => file.arrayBuffer());
+};
+</script>
+</body>
+</html>
