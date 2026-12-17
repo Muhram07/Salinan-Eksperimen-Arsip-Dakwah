@@ -39,70 +39,142 @@
 
 <script type="text/plain" id="worker">
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
-const MODEL = 'https://huggingface.co/timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx';
+const REPOS = ['csukuangfj/sherpa-onnx-spleeter-2stems-fp16', 'ADI98211/spleeter-2stems-onnx-fp16'];
+const N = 4096, HOP = 1024, PAD = N - HOP, T = 512, F = 1024, BINS = 2049;
 const send = (stage, pct, note) => postMessage({ type: 'status', stage, pct, note });
-const mb = n => (n / 1048576).toFixed(1);
 
-async function getModel() {
+async function getModel(name, index) {
   let cache;
+  const key = 'https://model.local/' + name;
   try {
-    cache = await caches.open('model-demucs');
-    const hit = await cache.match(MODEL);
-    if (hit) { send(2, 100, 'Model sudah tersimpan'); return hit.arrayBuffer(); }
+    cache = await caches.open('model-spleeter');
+    const hit = await cache.match(key);
+    if (hit) return hit.arrayBuffer();
   } catch {}
-  const res = await fetch(MODEL);
-  if (!res.ok) throw new Error('Unduhan model gagal (' + res.status + ')');
-  const total = +res.headers.get('content-length') || 180e6;
+  let res;
+  for (const repo of REPOS) {
+    res = await fetch(`https://huggingface.co/${repo}/resolve/main/${name}.fp16.onnx`).catch(() => null);
+    if (res?.ok) break;
+  }
+  if (!res?.ok) throw new Error('Model tidak bisa diunduh, periksa internet');
+  const total = +res.headers.get('content-length') || 19.7e6;
   const reader = res.body.getReader(), parts = [];
-  let got = 0, last = 0;
+  let got = 0;
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     parts.push(value);
     got += value.length;
-    if (Date.now() - last > 500) {
-      last = Date.now();
-      send(2, Math.min(99, got / total * 100), mb(got) + ' dari ' + mb(total) + ' MB');
-    }
+    send(2, (index + Math.min(1, got / total)) * 50, `Model ${index + 1} dari 2: ${(got / 1048576).toFixed(1)} MB`);
   }
   const blob = new Blob(parts);
-  try { await cache.put(MODEL, new Response(blob)); } catch {}
+  try { await cache.put(key, new Response(blob)); } catch {}
   return blob.arrayBuffer();
+}
+
+function fft(re, im) {
+  for (let i = 1, j = 0; i < N; i++) {
+    let bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j |= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= N; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), half = len >> 1;
+    for (let i = 0; i < N; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = i; k < i + half; k++) {
+        const m = k + half, tr = re[m] * cr - im[m] * ci, ti = re[m] * ci + im[m] * cr;
+        re[m] = re[k] - tr; im[m] = im[k] - ti; re[k] += tr; im[k] += ti;
+        const next = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = next;
+      }
+    }
+  }
+}
+
+// run(magnitudo) -> [perkiraan vokal, perkiraan iringan]
+async function separate(input, run, progress) {
+  const length = input[0].length, frames = Math.ceil((PAD + length) / HOP), splits = Math.ceil(frames / T);
+  const total = (frames - 1) * HOP + N;
+  const win = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  const out = [new Float32Array(total), new Float32Array(total)], weight = new Float32Array(total);
+  const re = new Float64Array(N), im = new Float64Array(N);
+
+  for (let s = 0; s < splits; s++) {
+    progress(s, splits);
+    const first = s * T, count = Math.min(T, frames - first);
+    const mag = new Float32Array(2 * T * F);
+    const sr = new Float32Array(2 * T * BINS), si = new Float32Array(2 * T * BINS);
+    for (let c = 0; c < 2; c++) for (let t = 0; t < count; t++) {
+      const at = (first + t) * HOP - PAD;
+      for (let i = 0; i < N; i++) { re[i] = (input[c][at + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      const row = (c * T + t) * BINS;
+      for (let k = 0; k < BINS; k++) { sr[row + k] = re[k]; si[row + k] = im[k]; }
+      for (let k = 0; k < F; k++) mag[(c * T + t) * F + k] = Math.hypot(re[k], im[k]);
+    }
+
+    const [v, a] = await run(mag);
+
+    for (let c = 0; c < 2; c++) for (let t = 0; t < count; t++) {
+      const row = (c * T + t) * BINS, base = (c * T + t) * F, mask = new Float64Array(BINS);
+      let sum = 0;
+      for (let k = 0; k < F; k++) {
+        const v2 = v[base + k] ** 2, a2 = a[base + k] ** 2;
+        mask[k] = (v2 + 5e-11) / (v2 + a2 + 1e-10);
+        sum += mask[k];
+      }
+      mask.fill(sum / F, F);
+      // FFT balik: konjugat, FFT, bagi N
+      for (let k = 0; k < BINS; k++) {
+        re[k] = sr[row + k] * mask[k];
+        im[k] = -si[row + k] * mask[k];
+        if (k > 0 && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+      }
+      fft(re, im);
+      const at = (first + t) * HOP;
+      for (let i = 0; i < N; i++) {
+        out[c][at + i] += re[i] / N * win[i];
+        if (c === 0) weight[at + i] += win[i] * win[i];
+      }
+    }
+  }
+
+  const vocals = out.map(o => o.slice(PAD, PAD + length).map((x, i) => x / (weight[PAD + i] || 1)));
+  const music = vocals.map((o, c) => o.map((x, i) => input[c][i] - x));
+  return { vocals, music };
 }
 
 onmessage = async ({ data: { left, right } }) => {
   try {
     send(2, null, 'Memuat mesin');
     const ort = await import(ORT + 'ort.webgpu.min.mjs');
-    const { DemucsProcessor } = await import('https://cdn.jsdelivr.net/npm/demucs-web@1.0.2/src/index.js');
     ort.env.wasm.wasmPaths = ORT;
     ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-    const model = await getModel();
-    const gpu = navigator.gpu && await navigator.gpu.requestAdapter().catch(() => null);
-    const modes = gpu ? ['webgpu', 'wasm'] : ['wasm'];
+    try { await caches.delete('model-demucs'); } catch {}
 
-    for (const mode of modes) {
-      try {
-        const label = mode === 'webgpu' ? 'memakai GPU' : 'memakai CPU (lebih lambat)';
-        send(3, null, label);
-        const processor = new DemucsProcessor({
-          ort,
-          sessionOptions: { executionProviders: [mode], enableCpuMemArena: false, enableMemPattern: false },
-          onProgress: p => send(4, p.progress * 100, `Bagian ${p.currentSegment} dari ${p.totalSegments}, ${label}`)
-        });
-        await processor.loadModel(model);
-        send(4, 0, 'Mengerjakan bagian pertama, ' + label);
-        const r = await processor.separate(left, right);
-        const mix = ch => r.drums[ch].map((v, i) => v + r.bass[ch][i] + r.other[ch][i]);
-        postMessage({ type: 'done', tracks: [
-          ['Vokal', r.vocals.left, r.vocals.right],
-          ['Instrumen', mix('left'), mix('right')]
-        ] });
-        return;
-      } catch (e) {
-        if (mode === modes[modes.length - 1]) throw e;
-      }
+    const sessions = [];
+    for (const [i, name] of ['vocals', 'accompaniment'].entries()) {
+      const model = await getModel(name, i);
+      send(3, null, `Model ${i + 1} dari 2`);
+      sessions.push(await ort.InferenceSession.create(model, { executionProviders: ['wasm'] }));
     }
+
+    let part = 0, parts = 1;
+    const report = (done, note) => send(4, (part + done) / parts * 100, `Potongan ${part + 1} dari ${parts}: ${note}`);
+    const run = async mag => {
+      const results = [];
+      for (const [i, session] of sessions.entries()) {
+        report(0.1 + i * 0.4, i ? 'menghitung iringan' : 'menghitung vokal');
+        const feed = { [session.inputNames[0]]: new ort.Tensor('float32', mag, [2, 1, T, F]) };
+        results.push((await session.run(feed))[session.outputNames[0]].data);
+      }
+      report(0.9, 'menyusun suara');
+      return results;
+    };
+
+    const r = await separate([left, right], run, (s, n) => { part = s; parts = n; report(0, 'membaca spektrum'); });
+    postMessage({ type: 'done', tracks: [['Vokal', ...r.vocals], ['Instrumen', ...r.music]] });
   } catch (e) {
     postMessage({ type: 'error', message: String(e.message || e) });
   }
