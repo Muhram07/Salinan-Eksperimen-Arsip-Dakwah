@@ -16,6 +16,7 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: 1rem; margin: 0 0 1rem; }
   h2 { margin: 0 0 .7rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); }
   h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  details input { margin-top: .5rem; }
   input[type=url], input[type=file] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: .6rem; padding: .75rem; font-size: 1rem; }
   input[type=file] { border-style: dashed; border-color: var(--gold); }
   input[type=file]::file-selector-button { background: var(--line); color: var(--gold2); border: 0; border-radius: .4rem; padding: .5rem .8rem; margin-right: .6rem; }
@@ -46,7 +47,13 @@
 <section class="card">
   <h2>1 · Unduh video dari link</h2>
   <input id="link" type="url" placeholder="Tempel link Instagram">
-  <button id="open">Salin link dan buka pengunduh</button>
+  <button id="grab" class="gold">⬇ Unduh video</button>
+  <p id="grabinfo" class="muted"></p>
+  <button id="open">Cadangan: buka sssinstagram</button>
+  <details id="setup">
+    <summary class="muted">Pengaturan pengunduh</summary>
+    <input id="api" type="url" placeholder="https://nama.akun.workers.dev">
+  </details>
 </section>
 
 <section class="card">
@@ -486,6 +493,65 @@ $('run').onclick = () => {
   start(file);
 };
 $('cancel').onclick = () => finish('⚪ Dibatalkan');
+// Alamat Cloudflare Worker (isi di sini supaya berlaku untuk semua pengunjung)
+const WORKER = '';
+$('api').value = WORKER;
+try { $('api').value = localStorage.getItem('api') || WORKER; } catch {}
+$('api').onchange = () => memory('api', $('api').value.trim() || null);
+const igLink = () => /^https:\/\/(www\.|m\.)?instagram\.com\//.test($('link').value.trim());
+
+async function grab() {
+  const info = $('grabinfo'), link = $('link').value.trim(), api = $('api').value.trim().replace(/\/+$/, '');
+  if (!igLink()) return info.textContent = 'Link harus diawali https://www.instagram.com/';
+  if (!api) { $('setup').open = true; return info.textContent = 'Isi dulu alamat Worker di Pengaturan pengunduh.'; }
+  const buttons = [...document.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  let direct;
+  try {
+    info.textContent = 'Mencari video…';
+    const res = await fetch(`${api}/?url=${encodeURIComponent(link)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.videos?.length) throw new Error(data.error || 'Alamat Worker salah atau Worker belum aktif.');
+    for (const [i, url] of data.videos.entries()) {
+      direct = url;
+      const video = await fetch(url, { referrerPolicy: 'no-referrer' });
+      if (!video.ok) throw new Error('Video ditolak server Instagram');
+      const total = +video.headers.get('content-length'), reader = video.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        info.textContent = `Mengunduh ${i + 1}/${data.videos.length}: ` + (total ? `${Math.round(got / total * 100)}%` : `${(got / 1048576).toFixed(1)} MB`);
+      }
+      const code = link.match(/\/(?:p|reels?|tv)\/([\w-]+)/)?.[1] || 'video';
+      const file = new File(parts, `Instagram ${code}${i ? ' ' + (i + 1) : ''}.mp4`, { type: 'video/mp4' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      if (!i) {
+        const picked = new DataTransfer();
+        picked.items.add(file);
+        $('file').files = picked.files;
+      }
+    }
+    info.textContent = '✅ Tersimpan di Unduhan Chrome, dan sudah terpilih di langkah 2.';
+  } catch (e) {
+    info.textContent = `🔴 ${e.message === 'Failed to fetch' ? 'Tidak bisa terhubung. Periksa internet dan alamat Worker.' : e.message}`;
+    if (direct) {
+      const a = document.createElement('a');
+      a.href = direct; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = ' Buka videonya langsung';
+      info.append(a);
+    }
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+$('grab').onclick = grab;
+
 $('open').onclick = () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return $('step').textContent = 'Link harus diawali https://www.instagram.com/';
