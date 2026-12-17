@@ -16,7 +16,7 @@
 <h1>Pemisah Vokal</h1>
 <h3>Dari link Instagram</h3>
 <input id="link" type="url" placeholder="https://www.instagram.com/reel/…">
-<input id="server" type="url" value="http://localhost:9000/" aria-label="Alamat server cobalt">
+<input id="server" type="url" placeholder="Alamat server, mis. https://nama.onrender.com/" aria-label="Alamat server cobalt">
 <input id="key" type="password" placeholder="API key server (kosongkan jika tidak ada)">
 <button id="fromLink">Ambil dan pisahkan</button>
 <div id="pick"></div>
@@ -38,6 +38,10 @@ ort.env.wasm.numThreads = crossOriginIsolated ? (navigator.hardwareConcurrency |
 const $ = id => document.getElementById(id);
 const say = text => $('status').textContent = text;
 let processor;
+
+// Ingat alamat server di perangkat ini
+try { $('server').value = localStorage.getItem('server') || ''; } catch {}
+$('server').onchange = () => { try { localStorage.setItem('server', $('server').value.trim()); } catch {} };
 
 async function getProcessor() {
   if (processor) return processor;
@@ -124,8 +128,8 @@ async function fromInstagram(link) {
   const res = await fetch($('server').value.trim(), {
     method: 'POST', headers,
     body: JSON.stringify({ url: link, downloadMode: 'audio', audioFormat: 'best', alwaysProxy: true })
-  }).catch(() => { throw new Error('Server cobalt tidak bisa dihubungi'); });
-  const info = await res.json();
+  }).catch(() => { throw new Error('Server tidak bisa dihubungi. Periksa alamatnya, tunggu 1 menit, lalu coba lagi'); });
+  const info = await res.json().catch(() => { throw new Error('Alamat itu bukan server cobalt yang aktif (kode ' + res.status + ')'); });
 
   if (info.status === 'tunnel' || info.status === 'redirect') return download(info.url);
   if (info.status !== 'picker') throw new Error(info.error?.code || 'Jawaban server tidak dikenali');
@@ -149,6 +153,8 @@ async function fromInstagram(link) {
 $('fromLink').onclick = () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return say('Tempel link Instagram yang diawali https://www.instagram.com/');
+  const server = $('server').value.trim();
+  if (!server.startsWith('https://')) return say('Isi alamat server cobalt yang diawali https://. localhost tidak bisa dipakai di HP.');
   start(() => fromInstagram(link));
 };
 
