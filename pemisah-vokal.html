@@ -3,39 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17181b">
 <title>Pemisah Vokal</title>
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; max-width: 32rem; margin: auto; padding: 1.5rem; line-height: 1.5; }
-  input:not([type=checkbox]), progress, audio, button { width: 100%; margin: .4rem 0; box-sizing: border-box; }
-  button { padding: .8rem; font-size: 1rem; }
-  #box { border: 2px solid gray; border-radius: .5rem; padding: 0 1rem; margin: 1rem 0; }
+  :root { color-scheme: dark; --bg:#17181b; --card:#222428; --line:#3a3d43; --text:#ececee; --muted:#a3a6ad; --gold:#d4af37; --gold2:#f0d77c; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); max-width: 32rem; margin: auto; padding: 1rem; line-height: 1.5; }
+  [hidden] { display: none !important; }
+  header { text-align: center; padding: 1rem 0 .5rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+  h1 { margin: 0; font-size: 1.7rem; letter-spacing: .04em; background: linear-gradient(90deg, var(--gold), var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  header p { margin: .2rem 0 .4rem; color: var(--muted); font-size: .9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: .9rem; padding: 1rem; margin: 0 0 1rem; }
+  h2 { margin: 0 0 .7rem; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); }
+  h3 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  input[type=url], input[type=file] { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: .6rem; padding: .75rem; font-size: 1rem; }
+  input[type=file] { border-style: dashed; border-color: var(--gold); }
+  input[type=file]::file-selector-button { background: var(--line); color: var(--gold2); border: 0; border-radius: .4rem; padding: .5rem .8rem; margin-right: .6rem; }
+  input[type=checkbox] { accent-color: var(--gold); width: 1.1rem; height: 1.1rem; vertical-align: -.2rem; }
+  label { display: block; margin: .7rem 0; }
+  button { width: 100%; min-height: 3rem; margin-top: .6rem; border-radius: .6rem; font-size: 1rem; font-weight: 600; cursor: pointer; background: transparent; color: var(--gold2); border: 1px solid var(--gold); }
+  button.gold { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: #1d1800; border: 0; }
+  button:disabled { opacity: .45; }
+  progress { width: 100%; height: .7rem; accent-color: var(--gold); }
+  audio { width: 100%; }
+  a { color: var(--gold2); }
+  #state { margin-bottom: .3rem; }
+  #step, #note, .muted { color: var(--muted); margin: .3rem 0; font-size: .92rem; }
+  .formats { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .formats button { margin: 0; border-color: var(--line); color: var(--muted); }
+  .formats button[aria-pressed=true] { border-color: var(--gold); color: var(--gold2); background: #d4af3722; }
+  .item { display: flex; gap: .6rem; align-items: center; border-top: 1px solid var(--line); padding: .6rem 0; }
+  .item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+  .item button { width: auto; min-height: 2.4rem; margin: 0; padding: 0 .8rem; font-size: .85rem; }
 </style>
 </head>
 <body>
-<h1>Pemisah Vokal</h1>
+<header>
+  <h1>PEMISAH VOKAL</h1>
+  <p>Vokal dan instrumen dipisah langsung di HP kamu</p>
+</header>
 
-<h3>1. Unduh video dari link</h3>
-<input id="link" type="url" placeholder="Tempel link Instagram">
-<button id="open">Salin link dan buka pengunduh</button>
+<section class="card">
+  <h2>1 · Unduh video dari link</h2>
+  <input id="link" type="url" placeholder="Tempel link Instagram">
+  <button id="open">Salin link dan buka pengunduh</button>
+</section>
 
-<h3>2. Pilih videonya</h3>
-<input id="file" type="file" accept="audio/*,video/*">
-<label><input id="short" type="checkbox"> Tes cepat: 30 detik pertama saja</label>
-<button id="run">Pisahkan</button>
+<section class="card">
+  <h2>2 · Pilih videonya</h2>
+  <input id="file" type="file" accept="audio/*,video/*">
+  <label><input id="short" type="checkbox"> Tes cepat: 30 detik pertama saja</label>
+  <button id="run" class="gold">Pisahkan</button>
+</section>
 
-<div id="box" role="status">
+<section class="card" id="box" role="status">
   <h3 id="state">⚪ Belum berjalan</h3>
   <p id="step">Pilih file lalu tekan Pisahkan.</p>
   <progress id="bar" value="0" max="100"></progress>
-  <p>⏱️ <span id="time">00:00</span> <span id="eta"></span></p>
+  <p class="muted">⏱️ <span id="time">00:00</span> <span id="eta"></span></p>
   <p id="note"></p>
-</div>
-<button id="cancel" hidden>Batalkan</button>
+  <button id="cancel" hidden>Batalkan</button>
+</section>
+
 <div id="out"></div>
 
-<h3>Tersimpan di browser ini</h3>
-<div id="saved"></div>
+<section class="card">
+  <h2>Tersimpan di browser ini</h2>
+  <div id="saved"></div>
+</section>
 
 <script type="text/plain" id="worker">
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
@@ -174,7 +209,8 @@ onmessage = async ({ data: { left, right } }) => {
     };
 
     const r = await separate([left, right], run, (s, n) => { part = s; parts = n; report(0, 'membaca spektrum'); });
-    postMessage({ type: 'done', tracks: [['Vokal', ...r.vocals], ['Instrumen', ...r.music]] });
+    postMessage({ type: 'done', tracks: [['Vokal', ...r.vocals], ['Instrumen', ...r.music]] },
+      [...r.vocals, ...r.music].map(a => a.buffer));
   } catch (e) {
     postMessage({ type: 'error', message: String(e.message || e) });
   }
@@ -185,6 +221,7 @@ onmessage = async ({ data: { left, right } }) => {
 const $ = id => document.getElementById(id);
 const STEPS = ['Membaca suara file', 'Mengunduh model', 'Menyiapkan model', 'Memisahkan vokal dan instrumen'];
 let worker, timer, startedAt, stageAt, lastAt, stage, lock;
+let source, tracks = [], format = 'mp3', urls = [], made = new Map();
 
 const clock = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const memory = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch {} };
@@ -224,6 +261,11 @@ async function start(file) {
   document.querySelectorAll('button:not(#cancel)').forEach(b => b.disabled = true);
   $('cancel').hidden = false;
   $('out').innerHTML = '';
+  urls.forEach(u => URL.revokeObjectURL(u));
+  urls = [];
+  tracks = [];
+  made = new Map();
+  source = file;
   startedAt = Date.now();
   stage = 0;
   status(1, null, file.name);
@@ -247,8 +289,10 @@ async function start(file) {
     worker.onmessage = ({ data }) => {
       if (data.type === 'status') return status(data.stage, data.pct, data.note);
       if (data.type === 'error') return finish('🔴 Gagal', data.message);
-      data.tracks.forEach(t => show(...t));
+      tracks = data.tracks;
+      showResults();
       $('bar').value = 100;
+      $('step').textContent = 'Semua tahap tuntas (100%)';
       finish('✅ Selesai', 'Hasilnya ada di bawah kotak ini.');
     };
     worker.onerror = e => finish('🔴 Gagal', e.message || 'Mesin berhenti. Kemungkinan memori HP tidak cukup.');
@@ -273,10 +317,130 @@ function toWav(left, right) {
   return new Blob([view], { type: 'audio/wav' });
 }
 
-function show(name, left, right) {
-  const url = URL.createObjectURL(toWav(left, right));
-  $('out').insertAdjacentHTML('beforeend',
-    `<h3>${name}</h3><audio controls src="${url}"></audio><a href="${url}" download="${name}.wav">Unduh ${name}</a>`);
+const LAME = 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm';
+const MUXER = 'https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm';
+const pause = () => new Promise(r => setTimeout(r));
+
+function link(blob) {
+  const url = URL.createObjectURL(blob);
+  urls.push(url);
+  return url;
+}
+
+async function toMp3(left, right, progress) {
+  const { Mp3Encoder } = await import(LAME);
+  const encoder = new Mp3Encoder(2, 44100, 192), parts = [], size = 1152 * 40;
+  const pcm = a => Int16Array.from(a, x => Math.max(-1, Math.min(1, x)) * 32767);
+  for (let i = 0; i < left.length; i += size) {
+    const data = encoder.encodeBuffer(pcm(left.subarray(i, i + size)), pcm(right.subarray(i, i + size)));
+    if (data.length) parts.push(new Uint8Array(data));
+    progress(i / left.length);
+    await pause();
+  }
+  parts.push(new Uint8Array(encoder.flush()));
+  return new Blob(parts, { type: 'audio/mpeg' });
+}
+
+// Gambar video disalin apa adanya (tidak di-encode ulang), hanya suaranya yang diganti
+async function toVideo(file, left, right, progress) {
+  const mb = await import(MUXER);
+  const input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
+  const video = await input.getPrimaryVideoTrack();
+  if (!video) throw new Error('File ini tidak punya gambar video');
+
+  const sound = { numberOfChannels: 2, sampleRate: 44100, bitrate: 192000 };
+  let codec = 'aac';
+  if (!await mb.canEncodeAudio(codec, sound)) codec = 'opus';
+  if (!await mb.canEncodeAudio(codec, sound)) throw new Error('Browser ini tidak bisa membuat suara video. Pakai Chrome terbaru.');
+
+  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+  const pictures = new mb.EncodedVideoPacketSource(await video.getCodec());
+  const audio = new mb.AudioBufferSource({ codec, bitrate: sound.bitrate });
+  output.addVideoTrack(pictures, { rotation: await video.getRotation() });
+  output.addAudioTrack(audio);
+  await output.start();
+
+  const buffer = new AudioBuffer({ numberOfChannels: 2, length: left.length, sampleRate: 44100 });
+  buffer.copyToChannel(left, 0);
+  buffer.copyToChannel(right, 1);
+  const seconds = left.length / 44100;
+  const meta = { decoderConfig: await video.getDecoderConfig() };
+  const shift = Math.max(0, -(await video.getFirstTimestamp()));
+
+  const copyPictures = async () => {
+    for await (const packet of new mb.EncodedPacketSink(video).packets()) {
+      if (packet.timestamp >= seconds) break;
+      await pictures.add(shift ? packet.clone({ timestamp: packet.timestamp + shift }) : packet, meta);
+      progress(Math.max(0, packet.timestamp) / seconds);
+    }
+    pictures.close();
+  };
+  const addSound = async () => { await audio.add(buffer); audio.close(); };
+  await Promise.all([copyPictures(), addSound()]);
+  await output.finalize();
+  return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec };
+}
+
+const size = blob => (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+
+async function download(index, kind, card) {
+  const [name, left, right] = tracks[index];
+  const type = kind === 'video' ? 'mp4' : format;
+  const key = index + type;
+  const info = card.querySelector('.info');
+  const buttons = [...document.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  try {
+    let result = made.get(key);
+    if (!result) {
+      const progress = p => info.textContent = `Membuat ${type.toUpperCase()}… ${Math.min(99, Math.round(p * 100))}%`;
+      progress(0);
+      await pause();
+      let blob, warning = '';
+      if (type === 'mp4') {
+        const video = await toVideo(source, left, right, progress);
+        blob = video.blob;
+        if (video.codec !== 'aac') warning = ' Suaranya memakai Opus, sebagian aplikasi galeri tidak bisa memutarnya.';
+      } else blob = type === 'mp3' ? await toMp3(left, right, progress) : toWav(left, right);
+      const base = source.name.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{M}\p{N} _-]+/gu, ' ').trim().slice(0, 40).trim() || 'Hasil';
+      result = { url: link(blob), file: `${base} - ${name}.${type}`, size: size(blob), warning };
+      made.set(key, result);
+    }
+    const a = document.createElement('a');
+    a.href = result.url;
+    a.download = result.file;
+    a.textContent = 'Belum terunduh? Ketuk di sini';
+    info.textContent = `✅ ${type.toUpperCase()} siap (${result.size}).${result.warning} `;
+    info.append(a);
+    a.click();
+  } catch (e) {
+    info.textContent = `🔴 Gagal membuat ${type.toUpperCase()}: ${e.message || e}`;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+function setFormat(value) {
+  format = value;
+  document.querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed', b.dataset.format === value));
+  document.querySelectorAll('[data-audio]').forEach(b => b.textContent = `⬇ Audio saja (${value.toUpperCase()})`);
+}
+
+function showResults() {
+  $('out').innerHTML = `<section class="card"><h2>Format audio</h2><div class="formats">
+    <button data-format="mp3">MP3 · ringan</button><button data-format="wav">WAV · tanpa kompresi</button></div></section>`;
+  document.querySelectorAll('[data-format]').forEach(b => b.onclick = () => setFormat(b.dataset.format));
+  tracks.forEach(([name, left, right], i) => {
+    const card = document.createElement('section');
+    card.className = 'card';
+    card.innerHTML = `<h2>${name}</h2><audio controls src="${link(toWav(left, right))}"></audio>
+      <button class="gold" data-video>⬇ Video + ${name} (MP4)</button><button data-audio></button><p class="info muted"></p>`;
+    card.querySelector('[data-video]').onclick = () => download(i, 'video', card);
+    card.querySelector('[data-video]').hidden = source.type.startsWith('audio/');
+    card.querySelector('[data-audio]').onclick = () => download(i, 'audio', card);
+    $('out').append(card);
+  });
+  setFormat(format);
 }
 
 // Penyimpanan video di IndexedDB
@@ -300,15 +464,18 @@ async function listSaved() {
   const [keys, files] = await Promise.all([
     store('readonly', s => s.getAllKeys()), store('readonly', s => s.getAll())
   ]);
-  $('saved').innerHTML = keys.length ? '' : '<p>Belum ada.</p>';
+  $('saved').innerHTML = keys.length ? '' : '<p class="muted">Belum ada.</p>';
   files.forEach((file, i) => {
-    const name = document.createElement('p'), run = document.createElement('button'), del = document.createElement('button');
+    const row = document.createElement('div'), name = document.createElement('span');
+    const run = document.createElement('button'), del = document.createElement('button');
+    row.className = 'item';
     name.textContent = file.name;
     run.textContent = 'Pisahkan';
     run.onclick = () => start(file);
     del.textContent = 'Hapus';
     del.onclick = async () => { await store('readwrite', s => s.delete(keys[i])); listSaved(); };
-    $('saved').append(name, run, del);
+    row.append(name, run, del);
+    $('saved').append(row);
   });
 }
 
