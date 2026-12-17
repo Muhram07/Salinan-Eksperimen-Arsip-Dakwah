@@ -14,17 +14,17 @@
 <body>
 <!-- Untuk maker HTML: salin bagian dari sini sampai </script> -->
 <h1>Pemisah Vokal</h1>
-<h3>Dari link Instagram</h3>
-<input id="link" type="url" placeholder="https://www.instagram.com/reel/…">
-<input id="server" type="url" placeholder="Alamat server, mis. https://nama.onrender.com/" aria-label="Alamat server cobalt">
-<input id="key" type="password" placeholder="API key server (kosongkan jika tidak ada)">
-<button id="fromLink">Ambil dan pisahkan</button>
-<div id="pick"></div>
-<h3>Atau unggah manual</h3>
+<h3>1. Unduh video dari link</h3>
+<input id="link" type="url" placeholder="Tempel link Instagram">
+<button id="open">Salin link dan buka pengunduh</button>
+<p>Di situs itu: tempel link, unduh videonya, lalu kembali ke sini. Jangan masukkan password Instagram dan abaikan iklan.</p>
+<h3>2. Pilih videonya</h3>
 <input id="file" type="file" accept="audio/*,video/*">
-<button id="run">Pisahkan file</button>
+<button id="run">Simpan dan pisahkan</button>
+<h3>Tersimpan di browser ini</h3>
+<div id="saved"></div>
 <progress id="bar" value="0" max="1"></progress>
-<p id="status">Tempel link atau pilih file. Pemakaian pertama mengunduh model sekitar 172 MB.</p>
+<p id="status">Pilih video atau audio. Pemakaian pertama mengunduh model sekitar 172 MB.</p>
 <div id="out"></div>
 
 <script type="module">
@@ -38,10 +38,6 @@ ort.env.wasm.numThreads = crossOriginIsolated ? (navigator.hardwareConcurrency |
 const $ = id => document.getElementById(id);
 const say = text => $('status').textContent = text;
 let processor;
-
-// Ingat alamat server di perangkat ini
-try { $('server').value = localStorage.getItem('server') || ''; } catch {}
-$('server').onchange = () => { try { localStorage.setItem('server', $('server').value.trim()); } catch {} };
 
 async function getProcessor() {
   if (processor) return processor;
@@ -82,12 +78,10 @@ const busy = on => document.querySelectorAll('button').forEach(el => el.disabled
 async function start(getData) {
   busy(true);
   $('out').innerHTML = '';
-  $('pick').innerHTML = '';
   $('bar').value = 0;
   try {
     say('Tahap 1/2: mengambil media…');
     const data = await getData();
-    if (!data) return; // menunggu pengguna memilih video
 
     say('Tahap 2/2: membaca suara…');
     const ctx = new AudioContext({ sampleRate: 44100 });
@@ -112,57 +106,63 @@ async function start(getData) {
   }
 }
 
-async function download(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Unduhan gagal (' + res.status + ')');
-  const data = await res.arrayBuffer();
-  if (!data.byteLength) throw new Error('Server mengirim file kosong');
-  return data;
-}
+// Penyimpanan IndexedDB
+const dbReady = new Promise((resolve, reject) => {
+  const q = indexedDB.open('pemisah-vokal', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('media', { autoIncrement: true });
+  q.onsuccess = () => resolve(q.result);
+  q.onerror = () => reject(q.error);
+});
 
-async function fromInstagram(link) {
-  const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
-  const key = $('key').value.trim();
-  if (key) headers.Authorization = 'Api-Key ' + key;
-
-  const res = await fetch($('server').value.trim(), {
-    method: 'POST', headers,
-    body: JSON.stringify({ url: link, downloadMode: 'audio', audioFormat: 'best', alwaysProxy: true })
-  }).catch(() => { throw new Error('Server tidak bisa dihubungi. Periksa alamatnya, tunggu 1 menit, lalu coba lagi'); });
-  const info = await res.json().catch(() => { throw new Error('Alamat itu bukan server cobalt yang aktif (kode ' + res.status + ')'); });
-
-  if (info.status === 'tunnel' || info.status === 'redirect') return download(info.url);
-  if (info.status !== 'picker') throw new Error(info.error?.code || 'Jawaban server tidak dikenali');
-  if (info.audio) return download(info.audio);
-
-  // Postingan carousel: hanya video yang mungkin punya suara
-  const videos = info.picker.filter(item => item.type === 'video');
-  if (!videos.length) throw new Error('Hanya gambar yang ditemukan, tidak ada suara. Unggah rekamannya secara manual');
-  if (videos.length === 1) return download(videos[0].url);
-
-  videos.forEach((item, i) => {
-    const btn = document.createElement('button');
-    btn.textContent = 'Proses video ' + (i + 1);
-    btn.onclick = () => start(() => download(item.url));
-    $('pick').append(btn);
+async function store(mode, action) {
+  const tx = (await dbReady).transaction('media', mode);
+  const request = action(tx.objectStore('media'));
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve(request.result);
+    tx.onabort = () => reject(tx.error);
   });
-  say('Pilih video yang mau diproses.');
-  return null;
 }
 
-$('fromLink').onclick = () => {
+async function listSaved() {
+  const [keys, files] = await Promise.all([
+    store('readonly', s => s.getAllKeys()),
+    store('readonly', s => s.getAll())
+  ]);
+  $('saved').innerHTML = keys.length ? '' : '<p>Belum ada.</p>';
+  files.forEach((file, i) => {
+    const row = document.createElement('div');
+    const name = document.createElement('p');
+    name.textContent = file.name;
+    const run = document.createElement('button');
+    run.textContent = 'Pisahkan';
+    run.onclick = () => start(() => file.arrayBuffer());
+    const del = document.createElement('button');
+    del.textContent = 'Hapus';
+    del.onclick = async () => { await store('readwrite', s => s.delete(keys[i])); listSaved(); };
+    row.append(name, run, del);
+    $('saved').append(row);
+  });
+}
+
+$('open').onclick = () => {
   const link = $('link').value.trim();
   if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return say('Tempel link Instagram yang diawali https://www.instagram.com/');
-  const server = $('server').value.trim();
-  if (!server.startsWith('https://')) return say('Isi alamat server cobalt yang diawali https://. localhost tidak bisa dipakai di HP.');
-  start(() => fromInstagram(link));
+  navigator.clipboard?.writeText(link).catch(() => {});
+  window.open('https://sssinstagram.com/en1', '_blank', 'noopener');
 };
 
-$('run').onclick = () => {
+$('run').onclick = async () => {
   const file = $('file').files[0];
   if (!file) return say('Pilih file dulu.');
+  busy(true);
+  try {
+    await store('readwrite', s => s.add(file));
+    await listSaved();
+  } catch {} // penyimpanan penuh atau diblokir: tetap diproses
   start(() => file.arrayBuffer());
 };
+
+listSaved().catch(() => say('Penyimpanan browser tidak tersedia, tetapi file tetap bisa dipisahkan.'));
 </script>
 </body>
 </html>
