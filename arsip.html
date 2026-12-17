@@ -1,5 +1,8 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.0.5
+Arsip Dakwah Manhaj Salaf - Update v3.0.6
+
+v3.0.6:
+1. Menu baru Pemisah Vokal di sidebar (Aplikasi & Studio): unduh video Instagram, pisahkan vokal/instrumen di HP, simpan MP3/WAV/MP4. Gratis; memakai Worker Arsip yang sudah ada.
 
 v3.0.5:
 1. Sidebar per kategori (buka-tutup), tombol refresh di sudut, latar tidak ikut tergulir.
@@ -1368,6 +1371,47 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
         .btn-sosmed:active{animation-play-state:paused !important;opacity:.7 !important;}
     </style>
 <style>
+/* v3.0.6: PEMISAH VOKAL (semua selektor dibatasi ke #pvOverlay) */
+#pvOverlay{--pv-line:#3a3d43;--pv-card:#1c1d20;--pv-muted:#a3a6ad;--pv-gold:#D4AF37;--pv-gold2:#F0D77C;position:fixed;inset:0;z-index:20500;display:none;flex-direction:column;background:radial-gradient(circle at 50% 0%,#181818 0%,#0b0b0b 70%) #0b0b0b;color:#ececee;font-family:'Segoe UI',Arial,sans-serif;overscroll-behavior:contain}
+#pvOverlay.open{display:flex;animation:pvIn .22s ease-out}
+@keyframes pvIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#pvOverlay [hidden]{display:none !important}
+#pvOverlay .pv-top{display:flex;align-items:center;gap:12px;flex-shrink:0;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid rgba(212,175,55,.3);background:rgba(20,20,20,.9)}
+#pvOverlay .pv-ic{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.08)}
+#pvOverlay .pv-ic .ic{width:22px;height:22px;vertical-align:0}
+#pvOverlay .pv-tt{flex:1;min-width:0}
+#pvOverlay .pv-title{font-size:17px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,#D4AF37,#F0D77C,#D4AF37);-webkit-background-clip:text;background-clip:text;color:transparent}
+#pvOverlay .pv-sub{color:var(--pv-muted);font-size:11.5px;line-height:1.35;margin-top:2px}
+#pvOverlay .pv-free{flex-shrink:0;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#111;background:#D4AF37;padding:3px 9px;border-radius:999px}
+#pvOverlay .pv-x{flex-shrink:0;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid #D4AF37;background:rgba(212,175,55,.08);color:#D4AF37;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#pvOverlay .pv-x .ic{width:16px;height:16px;vertical-align:0}
+#pvOverlay .pv-x:hover{background:#D4AF37}
+#pvRoot{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:32rem;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px));line-height:1.5}
+#pvRoot .pv-card{background:var(--pv-card);border:1px solid var(--pv-line);border-radius:.9rem;padding:1rem;margin:0 0 1rem}
+#pvRoot h2{margin:0 0 .7rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:var(--pv-gold)}
+#pvRoot h3{margin:0 0 .5rem;font-size:1.05rem;color:#ececee;text-align:left}
+#pvRoot input[type=url],#pvRoot input[type=file]{width:100%;background:#111214;color:#ececee;border:1px solid var(--pv-line);border-radius:.6rem;padding:.75rem;font-size:16px;font-family:inherit}
+#pvRoot input[type=file]{border-style:dashed;border-color:var(--pv-gold)}
+#pvRoot input[type=file]::file-selector-button{background:var(--pv-line);color:var(--pv-gold2);border:0;border-radius:.4rem;padding:.5rem .8rem;margin-right:.6rem}
+#pvRoot input[type=checkbox]{accent-color:var(--pv-gold);width:1.1rem;height:1.1rem;vertical-align:-.2rem}
+#pvRoot label{display:block;margin:.7rem 0;font-size:.92rem}
+#pvRoot button{width:100%;min-height:3rem;margin-top:.6rem;border-radius:.6rem;font-size:1rem;font-weight:600;font-family:inherit;cursor:pointer;background:transparent;color:var(--pv-gold2);border:1px solid var(--pv-gold)}
+#pvRoot button.pv-gold{background:linear-gradient(135deg,var(--pv-gold2),var(--pv-gold));color:#1d1800;border:0}
+#pvRoot button:disabled{opacity:.45}
+#pvRoot progress{width:100%;height:.7rem;accent-color:var(--pv-gold)}
+#pvRoot audio{width:100%}
+#pvRoot a{color:var(--pv-gold2)}
+#pvRoot #pv-state{margin-bottom:.3rem}
+#pvRoot #pv-step,#pvRoot #pv-note,#pvRoot .pv-muted{color:var(--pv-muted);margin:.3rem 0;font-size:.92rem}
+#pvRoot .pv-tip{color:var(--pv-muted);font-size:.82rem;margin:.6rem 0 0}
+#pvRoot .pv-formats{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#pvRoot .pv-formats button{margin:0;border-color:var(--pv-line);color:var(--pv-muted)}
+#pvRoot .pv-formats button[aria-pressed=true]{border-color:var(--pv-gold);color:var(--pv-gold2);background:#d4af3722}
+#pvRoot .pv-item{display:flex;gap:.6rem;align-items:center;border-top:1px solid var(--pv-line);padding:.6rem 0}
+#pvRoot .pv-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+#pvRoot .pv-item button{width:auto;min-height:2.4rem;margin:0;padding:0 .8rem;font-size:.85rem}
+</style>
+<style>
 .kom-go.kom-gelap{background:#1b1b1b;color:#d9c27a;border:1px solid rgba(212,175,55,.45);box-shadow:none}
 .sb-rf{position:absolute;top:12px;left:14px;z-index:3;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(212,175,55,.55);background:#141414;color:#D4AF37;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sidebar-nav{overscroll-behavior:contain;min-height:0}.sidebar-nav>*{flex-shrink:0}
@@ -1523,6 +1567,11 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
                 <span>Poster Maker Pro</span>
                 <span class="item-badge" style="background:rgba(212,175,55,0.2);color:#D4AF37;border-color:rgba(212,175,55,0.4);">Studio</span>
             </div>
+            <div class="sidebar-item" onclick="bukaPemisahVokal()">
+                <span class="item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-mic"/></svg></span>
+                <span>Pemisah Vokal</span>
+                <span class="item-badge" style="background:rgba(63,185,122,0.18);color:#3fb97a;border-color:rgba(63,185,122,0.45);">Gratis</span>
+            </div>
 </div></div></div>
 <div class="sb-kat"><button type="button" class="sb-kh" aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.parentNode.classList.toggle('buka'))"><span>Akses Cepat</span><i></i></button><div class="sb-kb"><div>
             <div class="sidebar-item" onclick="tampilkanTerbaru();">
@@ -1602,7 +1651,7 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.5</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.6</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -1840,11 +1889,198 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
         </div>
     </div>
 
+    <!-- v3.0.6: PEMISAH VOKAL -->
+    <div id="pvOverlay" role="dialog" aria-modal="true" aria-labelledby="pvTitle" aria-hidden="true">
+        <div class="pv-top">
+            <span class="pv-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#ic-mic"/></svg></span>
+            <div class="pv-tt"><div class="pv-title" id="pvTitle">Pemisah Vokal</div><div class="pv-sub">Vokal dan instrumen dipisah langsung di HP kamu</div></div>
+            <span class="pv-free">Gratis</span>
+            <button type="button" class="pv-x" id="pvClose" aria-label="Tutup"><svg class="ic" aria-hidden="true"><use href="#ic-close"/></svg></button>
+        </div>
+        <div id="pvRoot">
+            <section class="pv-card">
+                <h2>1 · Unduh video dari link</h2>
+                <input id="pv-link" type="url" placeholder="Tempel link Instagram" autocomplete="off">
+                <button id="pv-grab" class="pv-gold" type="button">⬇ Unduh video</button>
+                <p id="pv-grabinfo" class="pv-muted"></p>
+                <button id="pv-open" type="button">Cadangan: buka sssinstagram</button>
+            </section>
+
+            <section class="pv-card">
+                <h2>2 · Pilih videonya</h2>
+                <input id="pv-file" type="file" accept="audio/*,video/*">
+                <label><input id="pv-short" type="checkbox"> Tes cepat: 30 detik pertama saja</label>
+                <button id="pv-run" class="pv-gold" type="button">Pisahkan</button>
+                <p class="pv-tip">Pertama kali, model pemisah (sekitar 40 MB) diunduh sekali lalu tersimpan di perangkat. Proses berjalan di HP kamu, file tidak dikirim ke server. Biarkan layar menyala sampai selesai.</p>
+            </section>
+
+            <section class="pv-card" id="pv-box" role="status">
+                <h3 id="pv-state">⚪ Belum berjalan</h3>
+                <p id="pv-step">Pilih file lalu tekan Pisahkan.</p>
+                <progress id="pv-bar" value="0" max="100"></progress>
+                <p class="pv-muted">⏱️ <span id="pv-time">00:00</span> <span id="pv-eta"></span></p>
+                <p id="pv-note"></p>
+                <button id="pv-cancel" type="button" hidden>Batalkan</button>
+            </section>
+
+            <div id="pv-out"></div>
+
+            <section class="pv-card">
+                <h2>Tersimpan di browser ini</h2>
+                <div id="pv-saved"></div>
+            </section>
+        </div>
+        <script type="text/plain" id="pv-worker">
+const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+const REPOS = ['csukuangfj/sherpa-onnx-spleeter-2stems-fp16', 'ADI98211/spleeter-2stems-onnx-fp16'];
+const N = 4096, HOP = 1024, PAD = N - HOP, T = 512, F = 1024, BINS = 2049;
+const send = (stage, pct, note) => postMessage({ type: 'status', stage, pct, note });
+
+async function getModel(name, index) {
+  let cache;
+  const key = 'https://model.local/' + name;
+  try {
+    cache = await caches.open('model-spleeter');
+    const hit = await cache.match(key);
+    if (hit) return hit.arrayBuffer();
+  } catch {}
+  let res;
+  for (const repo of REPOS) {
+    res = await fetch(`https://huggingface.co/${repo}/resolve/main/${name}.fp16.onnx`).catch(() => null);
+    if (res?.ok) break;
+  }
+  if (!res?.ok) throw new Error('Model tidak bisa diunduh, periksa internet');
+  const total = +res.headers.get('content-length') || 19.7e6;
+  const reader = res.body.getReader(), parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    send(2, (index + Math.min(1, got / total)) * 50, `Model ${index + 1} dari 2: ${(got / 1048576).toFixed(1)} MB`);
+  }
+  const blob = new Blob(parts);
+  try { await cache.put(key, new Response(blob)); } catch {}
+  return blob.arrayBuffer();
+}
+
+function fft(re, im) {
+  for (let i = 1, j = 0; i < N; i++) {
+    let bit = N >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j |= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= N; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a), half = len >> 1;
+    for (let i = 0; i < N; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = i; k < i + half; k++) {
+        const m = k + half, tr = re[m] * cr - im[m] * ci, ti = re[m] * ci + im[m] * cr;
+        re[m] = re[k] - tr; im[m] = im[k] - ti; re[k] += tr; im[k] += ti;
+        const next = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = next;
+      }
+    }
+  }
+}
+
+// run(magnitudo) -> [perkiraan vokal, perkiraan iringan]
+async function separate(input, run, progress) {
+  const length = input[0].length, frames = Math.ceil((PAD + length) / HOP), splits = Math.ceil(frames / T);
+  const total = (frames - 1) * HOP + N;
+  const win = Float64Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+  const out = [new Float32Array(total), new Float32Array(total)], weight = new Float32Array(total);
+  const re = new Float64Array(N), im = new Float64Array(N);
+
+  for (let s = 0; s < splits; s++) {
+    progress(s, splits);
+    const first = s * T, count = Math.min(T, frames - first);
+    const mag = new Float32Array(2 * T * F);
+    const sr = new Float32Array(2 * T * BINS), si = new Float32Array(2 * T * BINS);
+    for (let c = 0; c < 2; c++) for (let t = 0; t < count; t++) {
+      const at = (first + t) * HOP - PAD;
+      for (let i = 0; i < N; i++) { re[i] = (input[c][at + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      const row = (c * T + t) * BINS;
+      for (let k = 0; k < BINS; k++) { sr[row + k] = re[k]; si[row + k] = im[k]; }
+      for (let k = 0; k < F; k++) mag[(c * T + t) * F + k] = Math.hypot(re[k], im[k]);
+    }
+
+    const [v, a] = await run(mag);
+
+    for (let c = 0; c < 2; c++) for (let t = 0; t < count; t++) {
+      const row = (c * T + t) * BINS, base = (c * T + t) * F, mask = new Float64Array(BINS);
+      let sum = 0;
+      for (let k = 0; k < F; k++) {
+        const v2 = v[base + k] ** 2, a2 = a[base + k] ** 2;
+        mask[k] = (v2 + 5e-11) / (v2 + a2 + 1e-10);
+        sum += mask[k];
+      }
+      mask.fill(sum / F, F);
+      // FFT balik: konjugat, FFT, bagi N
+      for (let k = 0; k < BINS; k++) {
+        re[k] = sr[row + k] * mask[k];
+        im[k] = -si[row + k] * mask[k];
+        if (k > 0 && k < N / 2) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+      }
+      fft(re, im);
+      const at = (first + t) * HOP;
+      for (let i = 0; i < N; i++) {
+        out[c][at + i] += re[i] / N * win[i];
+        if (c === 0) weight[at + i] += win[i] * win[i];
+      }
+    }
+  }
+
+  const vocals = out.map(o => o.slice(PAD, PAD + length).map((x, i) => x / (weight[PAD + i] || 1)));
+  const music = vocals.map((o, c) => o.map((x, i) => input[c][i] - x));
+  return { vocals, music };
+}
+
+onmessage = async ({ data: { left, right } }) => {
+  try {
+    send(2, null, 'Memuat mesin');
+    const ort = await import(ORT + 'ort.webgpu.min.mjs');
+    ort.env.wasm.wasmPaths = ORT;
+    ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    try { await caches.delete('model-demucs'); } catch {}
+
+    const sessions = [];
+    for (const [i, name] of ['vocals', 'accompaniment'].entries()) {
+      const model = await getModel(name, i);
+      send(3, null, `Model ${i + 1} dari 2`);
+      sessions.push(await ort.InferenceSession.create(model, { executionProviders: ['wasm'] }));
+    }
+
+    let part = 0, parts = 1;
+    const report = (done, note) => send(4, (part + done) / parts * 100, `Potongan ${part + 1} dari ${parts}: ${note}`);
+    const run = async mag => {
+      const results = [];
+      for (const [i, session] of sessions.entries()) {
+        report(0.1 + i * 0.4, i ? 'menghitung iringan' : 'menghitung vokal');
+        const feed = { [session.inputNames[0]]: new ort.Tensor('float32', mag, [2, 1, T, F]) };
+        results.push((await session.run(feed))[session.outputNames[0]].data);
+      }
+      report(0.9, 'menyusun suara');
+      return results;
+    };
+
+    const r = await separate([left, right], run, (s, n) => { part = s; parts = n; report(0, 'membaca spektrum'); });
+    postMessage({ type: 'done', tracks: [['Vokal', ...r.vocals], ['Instrumen', ...r.music]] },
+      [...r.vocals, ...r.music].map(a => a.buffer));
+  } catch (e) {
+    postMessage({ type: 'error', message: String(e.message || e) });
+  }
+};
+</script>
+    </div>
+
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.5';
+        const APP_VERSION = 'v3.0.6';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -5046,7 +5282,7 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
     <script>
     /* v2.8.6: KOMUNITAS (VIP, hadiah, kurma) - suka/komentar/chat tersimpan di perangkat (tidak hilang saat refresh), respons instan, balasan berbagan, pengumuman admin, ID perangkat */
     (function(){
-        const API = 'https://arsip-users.mnursurisma.workers.dev';
+        const API = 'https://arsip-users.mnursurisma.workers.dev'; window.ARSIP_API = API;
         const OWNER_ID = 'ARS-J3HM-BWKP-SMCB';             /* OWNER utama (pemilik) */
         const ADMIN_LIST = [];                      /* admin lain yang diizinkan: isi ID di sini, urutannya menjadi ADMIN 1, ADMIN 2, ... */
         const ADMIN_IDS = [OWNER_ID].concat(ADMIN_LIST);   /* yang berhak menyematkan pengumuman */
@@ -6795,6 +7031,370 @@ v3.0.4: (WAJIB pasang Worker v1.3.1)
             };
         })();
     })();
+    </script>
+    <script>
+/* v3.0.6: PEMISAH VOKAL (vokal & instrumen dipisah di perangkat, gratis) */
+(function () {
+const PV_GRATIS = true; /* nanti untuk berbayar: ubah ke false lalu cek status VIP sebelum membuka (lihat pvBuka) */
+const WORKER = window.ARSIP_API || ''; /* alamat Worker diambil dari Arsip, tidak ditulis ulang di sini */
+const ov = document.getElementById('pvOverlay'), root = document.getElementById('pvRoot');
+
+const $ = id => document.getElementById('pv-' + id);
+const STEPS = ['Membaca suara file', 'Mengunduh model', 'Menyiapkan model', 'Memisahkan vokal dan instrumen'];
+let worker, timer, startedAt, stageAt, lastAt, stage, lock;
+let source, tracks = [], format = 'mp3', urls = [], made = new Map();
+
+const clock = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const memory = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch {} };
+
+function status(n, pct, note) {
+  if (n !== stage) { stage = n; stageAt = Date.now(); }
+  lastAt = Date.now();
+  $('step').textContent = `Tahap ${n}/4: ${STEPS[n - 1]}` + (pct == null ? '' : ` (${Math.round(pct)}%)`);
+  pct == null ? $('bar').removeAttribute('value') : $('bar').value = pct;
+  $('note').textContent = note || '';
+  const spent = (Date.now() - stageAt) / 1000;
+  $('eta').textContent = pct > 1 && pct < 100 && spent > 3 ? `, sisa tahap ini sekitar ${clock(spent * (100 - pct) / pct)}` : '';
+}
+
+function tick() {
+  $('time').textContent = clock((Date.now() - startedAt) / 1000);
+  const quiet = Math.round((Date.now() - lastAt) / 1000);
+  $('state').textContent = quiet < 60 ? '🟢 Sedang berjalan' : `🟡 Belum ada kabar ${quiet} detik`;
+}
+
+function finish(title, note) {
+  clearInterval(timer);
+  worker?.terminate();
+  worker = null;
+  lock?.release().catch(() => {});
+  memory('pv_running', null);
+  $('state').textContent = title;
+  $('note').textContent = note || '';
+  $('eta').textContent = '';
+  if ($('bar').position < 0) $('bar').value = 0;
+  $('cancel').hidden = true;
+  root.querySelectorAll('button').forEach(b => b.disabled = false);
+  navigator.vibrate?.(300);
+}
+
+async function start(file) {
+  root.querySelectorAll('button:not(#pv-cancel)').forEach(b => b.disabled = true);
+  $('cancel').hidden = false;
+  $('out').innerHTML = '';
+  urls.forEach(u => URL.revokeObjectURL(u));
+  urls = [];
+  tracks = [];
+  made = new Map();
+  source = file;
+  startedAt = Date.now();
+  stage = 0;
+  status(1, null, file.name);
+  timer = setInterval(tick, 1000);
+  tick();
+  memory('pv_running', '1');
+  $('box').scrollIntoView();
+  try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  try {
+    const ctx = new AudioContext({ sampleRate: 44100 });
+    let audio;
+    try { audio = await ctx.decodeAudioData(await file.arrayBuffer()); }
+    catch { throw new Error('File ini tidak punya suara yang bisa dibaca'); }
+    finally { ctx.close(); }
+    const length = $('short').checked ? Math.min(audio.length, 30 * 44100) : audio.length;
+    const left = audio.getChannelData(0).slice(0, length);
+    const right = audio.getChannelData(audio.numberOfChannels > 1 ? 1 : 0).slice(0, length);
+    if ($('cancel').hidden) return;
+
+    worker = new Worker(URL.createObjectURL(new Blob([$('worker').textContent], { type: 'text/javascript' })), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'status') return status(data.stage, data.pct, data.note);
+      if (data.type === 'error') return finish('🔴 Gagal', data.message);
+      tracks = data.tracks;
+      showResults();
+      $('bar').value = 100;
+      $('step').textContent = 'Semua tahap tuntas (100%)';
+      finish('✅ Selesai', 'Hasilnya ada di bawah kotak ini.');
+    };
+    worker.onerror = e => finish('🔴 Gagal', e.message || 'Mesin berhenti. Kemungkinan memori HP tidak cukup.');
+    worker.postMessage({ left, right }, [left.buffer, right.buffer]);
+  } catch (e) {
+    finish('🔴 Gagal', e.message);
+  }
+}
+
+function toWav(left, right) {
+  const n = left.length, view = new DataView(new ArrayBuffer(44 + n * 4));
+  const text = (pos, s) => [...s].forEach((c, i) => view.setUint8(pos + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + n * 4, true); text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
+  view.setUint32(24, 44100, true); view.setUint32(28, 176400, true);
+  view.setUint16(32, 4, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) {
+    view.setInt16(44 + i * 4, Math.max(-1, Math.min(1, left[i])) * 32767, true);
+    view.setInt16(46 + i * 4, Math.max(-1, Math.min(1, right[i])) * 32767, true);
+  }
+  return new Blob([view], { type: 'audio/wav' });
+}
+
+const LAME = 'https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm';
+const MUXER = 'https://cdn.jsdelivr.net/npm/mediabunny@1.46.0/+esm';
+const pause = () => new Promise(r => setTimeout(r));
+
+function link(blob) {
+  const url = URL.createObjectURL(blob);
+  urls.push(url);
+  return url;
+}
+
+async function toMp3(left, right, progress) {
+  const { Mp3Encoder } = await import(LAME);
+  const encoder = new Mp3Encoder(2, 44100, 192), parts = [], size = 1152 * 40;
+  const pcm = a => Int16Array.from(a, x => Math.max(-1, Math.min(1, x)) * 32767);
+  for (let i = 0; i < left.length; i += size) {
+    const data = encoder.encodeBuffer(pcm(left.subarray(i, i + size)), pcm(right.subarray(i, i + size)));
+    if (data.length) parts.push(new Uint8Array(data));
+    progress(i / left.length);
+    await pause();
+  }
+  parts.push(new Uint8Array(encoder.flush()));
+  return new Blob(parts, { type: 'audio/mpeg' });
+}
+
+// Gambar video disalin apa adanya (tidak di-encode ulang), hanya suaranya yang diganti
+async function toVideo(file, left, right, progress) {
+  const mb = await import(MUXER);
+  const input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
+  const video = await input.getPrimaryVideoTrack();
+  if (!video) throw new Error('File ini tidak punya gambar video');
+
+  const sound = { numberOfChannels: 2, sampleRate: 44100, bitrate: 192000 };
+  let codec = 'aac';
+  if (!await mb.canEncodeAudio(codec, sound)) codec = 'opus';
+  if (!await mb.canEncodeAudio(codec, sound)) throw new Error('Browser ini tidak bisa membuat suara video. Pakai Chrome terbaru.');
+
+  const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+  const pictures = new mb.EncodedVideoPacketSource(await video.getCodec());
+  const audio = new mb.AudioBufferSource({ codec, bitrate: sound.bitrate });
+  output.addVideoTrack(pictures, { rotation: await video.getRotation() });
+  output.addAudioTrack(audio);
+  await output.start();
+
+  const buffer = new AudioBuffer({ numberOfChannels: 2, length: left.length, sampleRate: 44100 });
+  buffer.copyToChannel(left, 0);
+  buffer.copyToChannel(right, 1);
+  const seconds = left.length / 44100;
+  const meta = { decoderConfig: await video.getDecoderConfig() };
+  const shift = Math.max(0, -(await video.getFirstTimestamp()));
+
+  const copyPictures = async () => {
+    for await (const packet of new mb.EncodedPacketSink(video).packets()) {
+      if (packet.timestamp >= seconds) break;
+      await pictures.add(shift ? packet.clone({ timestamp: packet.timestamp + shift }) : packet, meta);
+      progress(Math.max(0, packet.timestamp) / seconds);
+    }
+    pictures.close();
+  };
+  const addSound = async () => { await audio.add(buffer); audio.close(); };
+  await Promise.all([copyPictures(), addSound()]);
+  await output.finalize();
+  return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), codec };
+}
+
+const size = blob => (blob.size / 1048576).toFixed(1).replace('.', ',') + ' MB';
+
+async function download(index, kind, card) {
+  const [name, left, right] = tracks[index];
+  const type = kind === 'video' ? 'mp4' : format;
+  const key = index + type;
+  const info = card.querySelector('.pv-info');
+  const buttons = [...root.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  try {
+    let result = made.get(key);
+    if (!result) {
+      const progress = p => info.textContent = `Membuat ${type.toUpperCase()}… ${Math.min(99, Math.round(p * 100))}%`;
+      progress(0);
+      await pause();
+      let blob, warning = '';
+      if (type === 'mp4') {
+        const video = await toVideo(source, left, right, progress);
+        blob = video.blob;
+        if (video.codec !== 'aac') warning = ' Suaranya memakai Opus, sebagian aplikasi galeri tidak bisa memutarnya.';
+      } else blob = type === 'mp3' ? await toMp3(left, right, progress) : toWav(left, right);
+      const base = source.name.replace(/\.[^.]*$/, '').replace(/[^\p{L}\p{M}\p{N} _-]+/gu, ' ').trim().slice(0, 40).trim() || 'Hasil';
+      result = { url: link(blob), file: `${base} - ${name}.${type}`, size: size(blob), warning };
+      made.set(key, result);
+    }
+    const a = document.createElement('a');
+    a.href = result.url;
+    a.download = result.file;
+    a.textContent = 'Belum terunduh? Ketuk di sini';
+    info.textContent = `✅ ${type.toUpperCase()} siap (${result.size}).${result.warning} `;
+    info.append(a);
+    a.click();
+  } catch (e) {
+    info.textContent = `🔴 Gagal membuat ${type.toUpperCase()}: ${e.message || e}`;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+function setFormat(value) {
+  format = value;
+  root.querySelectorAll('[data-format]').forEach(b => b.setAttribute('aria-pressed', b.dataset.format === value));
+  root.querySelectorAll('[data-audio]').forEach(b => b.textContent = `⬇ Audio saja (${value.toUpperCase()})`);
+}
+
+function showResults() {
+  $('out').innerHTML = `<section class="pv-card"><h2>Format audio</h2><div class="pv-formats">
+    <button data-format="mp3">MP3 · ringan</button><button data-format="wav">WAV · tanpa kompresi</button></div></section>`;
+  root.querySelectorAll('[data-format]').forEach(b => b.onclick = () => setFormat(b.dataset.format));
+  tracks.forEach(([name, left, right], i) => {
+    const card = document.createElement('section');
+    card.className = 'pv-card';
+    card.innerHTML = `<h2>${name}</h2><audio controls src="${link(toWav(left, right))}"></audio>
+      <button class="pv-gold" data-video>⬇ Video + ${name} (MP4)</button><button data-audio></button><p class="pv-info pv-muted"></p>`;
+    card.querySelector('[data-video]').onclick = () => download(i, 'video', card);
+    card.querySelector('[data-video]').hidden = source.type.startsWith('audio/');
+    card.querySelector('[data-audio]').onclick = () => download(i, 'audio', card);
+    $('out').append(card);
+  });
+  setFormat(format);
+}
+
+// Penyimpanan video di IndexedDB
+const dbReady = new Promise((resolve, reject) => {
+  const q = indexedDB.open('pemisah-vokal', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('media', { autoIncrement: true });
+  q.onsuccess = () => resolve(q.result);
+  q.onerror = () => reject(q.error);
+});
+
+async function store(mode, action) {
+  const tx = (await dbReady).transaction('media', mode);
+  const request = action(tx.objectStore('media'));
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve(request.result);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+async function listSaved() {
+  const [keys, files] = await Promise.all([
+    store('readonly', s => s.getAllKeys()), store('readonly', s => s.getAll())
+  ]);
+  $('saved').innerHTML = keys.length ? '' : '<p class="pv-muted">Belum ada.</p>';
+  files.forEach((file, i) => {
+    const row = document.createElement('div'), name = document.createElement('span');
+    const run = document.createElement('button'), del = document.createElement('button');
+    row.className = 'pv-item';
+    name.textContent = file.name;
+    run.textContent = 'Pisahkan';
+    run.onclick = () => start(file);
+    del.textContent = 'Hapus';
+    del.onclick = async () => { await store('readwrite', s => s.delete(keys[i])); listSaved(); };
+    row.append(name, run, del);
+    $('saved').append(row);
+  });
+}
+
+$('run').onclick = () => {
+  const file = $('file').files[0];
+  if (!file) return $('step').textContent = 'Pilih file dulu.';
+  store('readwrite', s => s.add(file)).then(listSaved).catch(() => {});
+  start(file);
+};
+$('cancel').onclick = () => finish('⚪ Dibatalkan');
+const igLink = () => /^https:\/\/(www\.|m\.)?instagram\.com\//.test($('link').value.trim());
+
+async function grab() {
+  const info = $('grabinfo'), link = $('link').value.trim(), api = WORKER;
+  if (!igLink()) return info.textContent = 'Link harus diawali https://www.instagram.com/';
+  const buttons = [...root.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  let direct;
+  try {
+    info.textContent = 'Mencari video…';
+    const res = await fetch(`${api}/?url=${encodeURIComponent(link)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.videos?.length) throw new Error(data.error || 'Alamat Worker salah atau Worker belum aktif.');
+    for (const [i, url] of data.videos.entries()) {
+      direct = url;
+      const video = await fetch(url, { referrerPolicy: 'no-referrer' });
+      if (!video.ok) throw new Error('Video ditolak server Instagram');
+      const total = +video.headers.get('content-length'), reader = video.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        info.textContent = `Mengunduh ${i + 1}/${data.videos.length}: ` + (total ? `${Math.round(got / total * 100)}%` : `${(got / 1048576).toFixed(1)} MB`);
+      }
+      const code = link.match(/\/(?:p|reels?|tv)\/([\w-]+)/)?.[1] || 'video';
+      const file = new File(parts, `Instagram ${code}${i ? ' ' + (i + 1) : ''}.mp4`, { type: 'video/mp4' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = file.name;
+      a.click();
+      if (!i) {
+        const picked = new DataTransfer();
+        picked.items.add(file);
+        $('file').files = picked.files;
+      }
+    }
+    info.textContent = '✅ Tersimpan di Unduhan Chrome, dan sudah terpilih di langkah 2.';
+  } catch (e) {
+    info.textContent = `🔴 ${e.message === 'Failed to fetch' ? 'Tidak bisa terhubung. Periksa internet dan alamat Worker.' : e.message}`;
+    if (direct) {
+      const a = document.createElement('a');
+      a.href = direct; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = ' Buka videonya langsung';
+      info.append(a);
+    }
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+$('grab').onclick = grab;
+
+$('open').onclick = () => {
+  const link = $('link').value.trim();
+  if (!/^https:\/\/(www\.)?instagram\.com\//.test(link)) return $('step').textContent = 'Link harus diawali https://www.instagram.com/';
+  navigator.clipboard?.writeText(link).catch(() => {});
+  window.open('https://sssinstagram.com/en1', '_blank', 'noopener');
+};
+
+try {
+  if (localStorage.getItem('pv_running')) {
+    memory('pv_running', null);
+    $('step').textContent = 'Proses sebelumnya terhenti (halaman tertutup atau memori habis). Coba Tes cepat 30 detik.';
+  }
+} catch {}
+listSaved().catch(() => {});
+
+/* ---------- buka / tutup jendela (proses tetap jalan walau jendela ditutup) ---------- */
+function pvBuka() {
+  /* if (!PV_GRATIS && !punyaVip()) { ...tampilkan ajakan berlangganan...; return; } */
+  ov.classList.add('open');
+  ov.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('hj-lock');
+}
+function pvTutup() {
+  if (!ov.classList.contains('open')) return;
+  ov.classList.remove('open');
+  ov.setAttribute('aria-hidden', 'true');
+  if (!document.querySelector('.hj-overlay.open')) document.body.classList.remove('hj-lock');
+  if (worker && typeof feedToast === 'function') feedToast('Pemisah Vokal masih berjalan di latar belakang. Buka lagi dari menu Aplikasi & Studio.');
+}
+document.getElementById('pvClose').onclick = pvTutup;
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && ov.classList.contains('open') && !document.querySelector('.kom-ov')) pvTutup();
+});
+window.bukaPemisahVokal = function () { if (typeof closeSidebar === 'function') closeSidebar(); pvBuka(); };
+})();
     </script>
 </body>
 </html>
