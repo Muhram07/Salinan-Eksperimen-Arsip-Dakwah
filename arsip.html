@@ -1,11 +1,11 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.1.2
+Arsip Dakwah Manhaj Salaf - Update v3.1.3
+
+v3.1.3:
+1. Studio Video: alat lengkap untuk musik, stiker, subtitle dan teks (geser kiri/kanan, waktu, gaya, animasi, posisi, putar, transparansi, lapis depan/belakang, bisukan, ulang musik, gabung subtitle) dan geser langsung item di garis waktu.
 
 v3.1.2:
 1. Studio Video: draf proyek (maks 11) saat menekan Baru, alat Gabung klip kiri/kanan, transisi masuk & keluar bernama, CC otomatis dengan Gemini API, lapisan terpisah per jenis (video tetap), stiker ala CapCut, thumbnail klip lebih tajam, rapikan UI emas-hitam.
-
-v3.1.1:
-1. Studio Video: ekspor jauh lebih cepat (dekode berurutan) dan file lebih kecil, subtitle Mode Cerdas (Whisper large-v3) untuk suara bernada, volume langsung terdengar saat digeser.
 -->
 
 <!DOCTYPE html>
@@ -1466,7 +1466,7 @@ v3.1.1:
 #evOverlay .ev-sub{background:#6b5514;color:#fff3c0;border-color:#8a6f1c}
 #evOverlay .ev-stk{background:#3a2a16;color:#f0c78a;border-color:#5c4226}
 #evOverlay .ev-aud{background:#262626;color:#d9d9de;border-color:#444}
-#evOverlay .ev-in .sel{border-color:#F0D77C;z-index:2}
+#evOverlay .ev-in .sel{border-color:#F0D77C;z-index:2;touch-action:none;cursor:grab}
 #evOverlay .ev-h{position:absolute;width:20px;background:#F0D77C;color:#111;z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;cursor:ew-resize}
 #evOverlay .ev-tools{display:flex;gap:2px;flex-shrink:0;overflow-x:auto;scrollbar-width:none;background:#141414;border-top:1px solid rgba(212,175,55,.3);padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px))}
 #evOverlay .ev-tool{flex:0 0 62px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:8px;font-size:10px;color:#d4d4d8}
@@ -1756,7 +1756,7 @@ v3.1.1:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.2</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.3</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -2227,7 +2227,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.1.2';
+        const APP_VERSION = 'v3.1.3';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -7666,7 +7666,7 @@ const TRANSISI = ['Tanpa', 'Pudar hitam', 'Pudar putih', 'Perbesar', 'Geser'];
 const STK = new Map(), TW = 'https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/', MAKS_DRAF = 11, KD = 'd:';
 const baru = () => ({ rasio: '9:16', latar: 'blur', warna: '#000000', clips: [], texts: [], audios: [] });
 let P = baru(), media = new Map(), urungan = [], ulangan = [], rekam = JSON.stringify(P);
-let drafAsal = '';
+let drafAsal = '', abaikanKlik = 0;
 let t = 0, main = false, sel = null, pps = 50, raf = 0, jam = 0, uid = Date.now(), abaikanGulir = 0, sibuk = false, batal = false, noteT = 0, dbP = null, simpanT = 0;
 
 /* ---------- util ---------- */
@@ -7925,9 +7925,9 @@ function gambarTeks(o, x) {
   };
   efek(o.anim, batas((x - o.at) / .3, 0, 1));
   efek(o.animOut || (o.anim === 'Pudar' ? 'Pudar' : ''), batas((o.at + o.dur - x) / .3, 0, 1));
-  cx.globalAlpha = al;
+  cx.globalAlpha = al * (o.opa == null ? 1 : o.opa);
   kotak.set(o.id, o.st ? [o.x * W, ny, px * 1.4, px * 1.4] : [o.x * W, ny, Math.max(...baris.map(b => cx.measureText(b).width)) + px, baris.length * px * 1.3 + px]);
-  cx.translate(o.x * W, ny); cx.scale(skala, skala);
+  cx.translate(o.x * W, ny); cx.scale(skala, skala); if (o.rot) cx.rotate(o.rot * Math.PI / 180); if (o.flip === -1) cx.scale(-1, 1);
   const tinggi = px * 1.3, atas = -(baris.length - 1) * tinggi / 2;
   baris.forEach((b, i) => {
     const y = atas + i * tinggi;
@@ -8023,6 +8023,7 @@ function susun() {
     el.dataset.k = k; el.dataset.id = o.id;
     if (!sel || sel.id !== o.id) return;
     el.classList.add('sel');
+    if (k !== 'clips') el.onpointerdown = e => geserItem(e, k, o.id);
     for (const sisiH of ['kiri', 'kanan']) {
       const h = buat('ev-h', sisiH === 'kiri' ? x - 20 : x + w, 20, sisiH === 'kiri' ? '‹' : '›', el.parentNode);
       h.style.top = el.offsetTop + 'px'; h.style.height = el.offsetHeight + 'px'; h.style.width = '20px';
@@ -8073,6 +8074,7 @@ function tarik(e, k, oid, sisi) {
 tl.addEventListener('scroll', () => { const x = tl.scrollLeft, sama = x === tl._x; tl._x = x; if (sama || main || performance.now() < abaikanGulir) return; lompat(x / pps); });
 tl.addEventListener('pointerdown', () => { abaikanGulir = 0; if (main) jeda(); });
 inner.addEventListener('click', e => {
+  if (performance.now() < abaikanKlik) return;
   const el = e.target.closest('[data-id]');
   const lamaId = sel && sel.id;
   sel = el && el.dataset.id !== lamaId ? { k: el.dataset.k, id: el.dataset.id } : null;
@@ -8220,8 +8222,9 @@ function mainkanSingkat() {          /* pratinjau transisi 1 detik tanpa menutup
 }
 function alat() {
   const k = sel && sel.k;
-  const d = k === 'texts' ? [['✎', pilihan() && pilihan().st ? 'Edit stiker' : 'Edit teks', editTeks], ['✂', 'Potong', potong], ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
-    : k === 'audios' ? [['🔊', 'Volume', PANEL.suara], ['✂', 'Potong', potong], ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
+  const o0 = k === 'texts' ? pilihan() : null, adaSt = o0 && o0.st, adaSub = o0 && o0.sub;
+  const d = k === 'texts' ? [['✎', adaSt ? 'Edit stiker' : 'Edit teks', editTeks], ['Aa', 'Gaya', gayaT], ['✦', 'Animasi', animT], ['✥', 'Posisi', posisiT], ['◷', 'Waktu', panelWaktu], ['‹', 'Geser kiri', () => nudge(-1)], ['›', 'Geser kanan', () => nudge(1)], ['✂', 'Potong', potong], ...(adaSub ? [['⊕', 'Gabung', gabungSub]] : []), ['▲', 'Ke depan', () => lapis(1)], ['▼', 'Ke belakang', () => lapis(-1)], ...(adaSt ? [['⇋', 'Cermin', cerminT]] : []), ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
+    : k === 'audios' ? [['🔊', 'Volume', PANEL.suara], ['🔇', 'Bisukan', bisukan], ['◷', 'Waktu', panelWaktu], ['‹', 'Geser kiri', () => nudge(-1)], ['›', 'Geser kanan', () => nudge(1)], ['✂', 'Potong', potong], ['↻', 'Ulang', ulangAudio], ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
     : [['＋', 'Media', () => $('evFile').click()], ['✂', 'Potong', potong], ['⊕', 'Gabung', PANEL.gabung], ['T', 'Teks', () => teksBaru()], ['CC', 'Subtitle', panelSub], ['♪', 'Musik', () => $('evMusic').click()], ['☺', 'Stiker', stiker], ['⏩', 'Kecepatan', PANEL.kecepatan], ['🔊', 'Volume', PANEL.suara], ['◐', 'Filter', PANEL.filter], ['☼', 'Warna', PANEL.warna], ['⤢', 'Ukuran', PANEL.ubah], ['⇄', 'Transisi', PANEL.transisi], ['↻', 'Putar', () => ubahKlip(c => c.rot = (c.rot + 90) % 360)], ['⇋', 'Cermin', () => ubahKlip(c => c.flip *= -1)], ['▭', 'Rasio', PANEL.rasio], ['▦', 'Latar', PANEL.latar], ['◀', 'Geser kiri', () => pindah(-1)], ['▶', 'Geser kanan', () => pindah(1)], ['⧉', 'Gandakan', () => { if (klipAktif()) gandakan(); }], ['🗑', 'Hapus', () => { if (klipAktif()) hapus(); }]];
   if (k === 'clips' || k === 'texts' || k === 'audios') d.unshift(['‹', 'Selesai', () => { sel = null; tutupLembar(); susun(); alat(); }]);
   const box = $('evTools'); box.textContent = ''; box.scrollLeft = 0;
@@ -8230,6 +8233,83 @@ function alat() {
     if (nama === 'Selesai') b.classList.add('ev-done');
     b.onclick = () => { jeda(); fn(); }; box.append(b);
   });
+}
+/* ---------- v3.1.3: alat untuk teks, stiker, subtitle, musik ---------- */
+function geserItem(e, k, oid) {
+  e.stopPropagation(); jeda();
+  const a0 = P[k].find(q => q.id === oid).at, x0 = e.clientX; let gerak = false;
+  const jalan = ev => { if (!gerak && Math.abs(ev.clientX - x0) < 6) return; gerak = true; const o = P[k].find(q => q.id === oid); if (o) { o.at = Math.max(0, a0 + (ev.clientX - x0) / pps); susun(); } };
+  const lepas = () => {
+    removeEventListener('pointermove', jalan); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas);
+    if (!gerak) return;
+    abaikanKlik = performance.now() + 300; const o = P[k].find(q => q.id === oid); if (o) { o.at = +o.at.toFixed(2); t = batas(o.at + .05, 0, total()); }
+    susun(); gulir(); selaraskan(false); gambar(); simpanLangkah();
+  };
+  addEventListener('pointermove', jalan); addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
+}
+function nudge(a) {
+  const o = pilihan(); if (!o || sel.k === 'clips') return;
+  const st = batas(Math.round(15 / pps * 10) / 10, .1, 2);
+  o.at = Math.max(0, +(o.at + a * st).toFixed(2)); t = batas(o.at + .05, 0, total());
+  susun(); gulir(); selaraskan(false); gambar(); simpanLangkah(); catat('Mulai di ' + o.at.toFixed(1) + ' dtk (langkah ' + st + ' dtk)');
+}
+function lapis(a) {
+  const o = pilihan(), i = P.texts.indexOf(o), j = i + a;
+  if (!o || j < 0 || j >= P.texts.length) return catat(a > 0 ? 'Sudah paling depan.' : 'Sudah paling belakang.');
+  P.texts.splice(i, 1); P.texts.splice(j, 0, o); gambar(); simpanLangkah(); catat(a > 0 ? 'Dipindah ke depan.' : 'Dipindah ke belakang.');
+}
+function cerminT() { const o = pilihan(); if (!o) return; o.flip = o.flip === -1 ? 1 : -1; gambar(); simpanLangkah(); }
+function bisukan() {
+  const o = pilihan(); if (!o || sel.k !== 'audios') return;
+  if (o.vol > 0) { o.vsm = o.vol; o.vol = 0; } else o.vol = o.vsm || 1;
+  selaraskan(false); simpanLangkah(); catat(o.vol > 0 ? 'Suara dihidupkan.' : 'Musik dibisukan.');
+}
+function ulangAudio() {
+  const o = pilihan(); if (!o || sel.k !== 'audios') return;
+  const len = o.out - o.in, akhir = total(); let at = o.at + len, n = 0;
+  while (len >= .3 && at < akhir - .05 && n < 30) { const c = { ...o, id: id(), at }; if (at + len > akhir) c.out = o.in + (akhir - at); P.audios.push(c); at += len; n++; }
+  segarkan(); simpanLangkah(); catat(n ? 'Musik diulang ' + n + 'x sampai akhir video.' : 'Musik sudah sampai akhir video.');
+}
+function gabungSub() {
+  const o = pilihan(); if (!o || !o.sub) return;
+  const n = P.texts.filter(q => q.sub && q !== o && q.at >= o.at).sort((a, b) => a.at - b.at)[0];
+  if (!n) return catat('Tidak ada subtitle sesudahnya.');
+  o.isi = (o.isi + ' ' + n.isi).trim(); o.dur = Math.max(o.dur, n.at + n.dur - o.at); P.texts = P.texts.filter(q => q !== n);
+  segarkan(); simpanLangkah(); catat('Subtitle digabung dengan yang berikutnya.');
+}
+function gayaT() {
+  const o = pilihan(); if (!o) return; if (o.opa == null) o.opa = 1;
+  lembar(o.st ? 'Tampilan stiker' : 'Gaya teks');
+  geser('Ukuran', o, 'ukuran', o.st ? 60 : 25, o.st ? 700 : 200, 1); geser('Transparan', o, 'opa', .1, 1, .05);
+  if (!o.st) { warna('Warna', o, 'warna'); pilih(['Garis', 'Kotak', 'Bayang', 'Polos'], o.gaya, v => o.gaya = v); }
+  if (o.sub) semuaSub(o);
+}
+function animT() {
+  const o = pilihan(); if (!o) return;
+  lembar('Animasi');
+  label('Animasi masuk'); pilih(ANIM, o.anim || 'Diam', v => { grup(o).forEach(q => q.anim = v); t = o.at; setTimeout(mainkanSingkat, 50); });
+  label('Animasi keluar'); pilih(ANIM, o.animOut || (o.anim === 'Pudar' ? 'Pudar' : 'Diam'), v => { grup(o).forEach(q => q.animOut = v); t = Math.max(o.at, o.at + o.dur - .75); setTimeout(mainkanSingkat, 50); });
+}
+function posisiT() {
+  const o = pilihan(); if (!o) return; if (o.rot == null) o.rot = 0;
+  lembar('Posisi dan putar');
+  geser('Putar (°)', o, 'rot', -180, 180, 1);
+  tombol('Tengah layar', () => { grup(o).forEach(q => { q.x = .5; q.y = .5; }); gambar(); simpanLangkah(); });
+  joystick(o);
+}
+function panelWaktu() {
+  const o = pilihan(); if (!o || sel.k === 'clips') return;
+  const au = sel.k === 'audios', m = au ? media.get(o.mid) : null, maks = Math.max(1, Math.ceil(total()));
+  const lagi = () => { susun(); gambar(); simpanLangkah(); panelWaktu(); };
+  lembar(au ? 'Waktu musik' : 'Waktu');
+  geser('Mulai (dtk)', o, 'at', 0, maks, .1);
+  if (au) geser('Lama (dtk)', { get d() { return o.out - o.in; }, set d(v) { o.out = Math.min(m.dur, o.in + v); } }, 'd', .3, Math.max(1, Math.ceil(m.dur)), .1);
+  else geser('Lama (dtk)', o, 'dur', .3, Math.max(10, maks), .1);
+  const setLama = d => { if (d < .3) return catat('Geser garis putih ke kanan awal item dulu.'); if (au) o.out = Math.min(m.dur, o.in + d); else o.dur = d; lagi(); };
+  tombol('Mulai di garis putih', () => { o.at = +t.toFixed(2); lagi(); });
+  tombol('Akhir di garis putih', () => setLama(t - o.at));
+  tombol('Sampai akhir video', () => setLama(total() - o.at));
+  tombol('Mulai dari 0', () => { o.at = 0; lagi(); });
 }
 function gabungKe(j) {
   const c = klipAktif(), q = P.clips.indexOf(c), n = P.clips[j]; if (!c || !n) return;
@@ -8459,10 +8539,20 @@ Object.assign(IKON, {
   'Geser kiri': '<path d="M14 6 8 12l6 6"/><path class="a" d="M19 6v12"/>',
   'Geser kanan': '<path d="m10 6 6 6-6 6"/><path class="a" d="M5 6v12"/>'
 });
+Object.assign(IKON, {
+  Gaya: '<path d="M5 18 12 5l7 13"/><path class="a" d="M8 13h8"/>',
+  Animasi: '<path d="m12 3 2.500 6 6.500.8-5 4 1.500 6.700L12 17.500 6.500 20.500 8 13.800l-5-4L9.500 9z"/>',
+  Posisi: '<path d="M12 3v18M3 12h18"/><path class="a" d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+  Waktu: '<circle cx="12" cy="12" r="9"/><path class="a" d="M12 7v5l3 2"/>',
+  'Ke depan': '<rect x="5" y="11" width="14" height="9" rx="2"/><path class="a" d="M12 3v5M9.500 5.500 12 3l2.500 2.500"/>',
+  'Ke belakang': '<rect x="5" y="4" width="14" height="9" rx="2"/><path class="a" d="M12 21v-5M9.500 18.500 12 21l2.500-2.500"/>',
+  Bisukan: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path class="a" d="m16 9 5 6M21 9l-5 6"/>',
+  Ulang: '<path d="M4 12a6 6 0 0 1 6-6h8l-3-3"/><path class="a" d="M20 12a6 6 0 0 1-6 6H6l3 3"/>'
+});
 IKON['Edit teks'] = IKON.Teks; IKON['Edit stiker'] = IKON.Stiker;
 function label(n) { const h = document.createElement('label'); h.textContent = n; sheet.append(h); }
 function tombol(n, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ev-mini'; b.textContent = n; b.onclick = fn; sheet.append(b); return b; }
-function semuaSub(o) { tombol('Samakan gaya semua subtitle', () => { grup(o).forEach(q => ['ukuran', 'warna', 'gaya', 'x', 'y', 'anim', 'animOut'].forEach(k => q[k] = o[k])); gambar(); simpanLangkah(); }); }
+function semuaSub(o) { tombol('Samakan gaya semua subtitle', () => { grup(o).forEach(q => ['ukuran', 'warna', 'gaya', 'x', 'y', 'anim', 'animOut', 'opa'].forEach(k => q[k] = o[k])); gambar(); simpanLangkah(); }); }
 function joystick(o) {
   const set = { peka: 10 }; label('Posisi (joystick, atau geser teks di layar)');
   const pad = document.createElement('div'); pad.className = 'ev-pad'; sheet.append(pad);
