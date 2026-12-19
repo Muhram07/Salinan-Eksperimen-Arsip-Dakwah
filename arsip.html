@@ -1,11 +1,12 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.1.6
+Arsip Dakwah Manhaj Salaf - Update v3.1.7
+
+v3.1.7:
+1. Video Maker Pro: tombol Thumbnail baru. Pilih klip, geser untuk memilih bingkai, lalu pasang. Thumbnail itu dipakai sebagai gambar draf dan ikut ke video hasil ekspor (disematkan di file dan, bila diaktifkan, jadi bingkai pertama supaya tampil di galeri). Bisa diganti kapan saja, dari gambar, atau dikembalikan otomatis.
 
 v3.1.6:
 1. Video Maker Pro: nama studio diganti jadi Video Maker Pro (judul, menu samping, teks bawaan). Tiap baris garis waktu diberi label lapis di sisi kiri (L1 Video paling belakang, lalu Musik, Stiker, Teks, CC Subtitle sampai paling depan). Tombol Ke depan/Ke belakang kini memindahkan lapis di antara jenisnya (mis. Stiker di depan CC Subtitle) dan urutan baris selalu sama dengan urutan tumpuk di layar; video (L1) tetap terkunci paling belakang.
 
-v3.1.5:
-1. Studio Video: thumbnail klip muncul hampir seketika (lintasan kasar cepat dulu, lalu dihaluskan bertahap di latar belakang dengan jeda singkat agar RAM tidak melonjak), skala detik tegak/langsing di HP potret sehingga tombol putar/urungkan/ulangi tetap di tengah, skala garis waktu bisa di bawah 1 detik (0,1 / 0,2 / 0,3 / 0,4 / 0,5 dtk) dan sinkron dengan lebar klip.
 -->
 
 <!DOCTYPE html>
@@ -1519,6 +1520,11 @@ v3.1.5:
 #evOverlay .ev-draf img,#evOverlay .ev-draf .ph{width:40px;height:52px;flex:0 0 40px;border-radius:6px;object-fit:cover;background:#26231a}
 #evOverlay .ev-draf .tx{flex:1;min-width:0;font-size:12px;color:#ececee}
 #evOverlay .ev-draf .tx small{display:block;margin-top:2px;color:#9a9a9a}
+#evOverlay .ev-tpick{display:flex;gap:6px;overflow-x:auto;margin:6px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+#evOverlay .ev-tpick button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:66px;padding:4px;border:1px solid rgba(212,175,55,.3);border-radius:8px;background:#101010;color:#ececee;font-size:10px;cursor:pointer}
+#evOverlay .ev-tpick button img{width:56px;height:56px;object-fit:cover;border-radius:5px;background:#26231a}
+#evOverlay .ev-tpick button.on{border-color:#D4AF37;background:#2a2410;color:#F0D77C;font-weight:700}
+#evOverlay .ev-row .ev-mini{flex:0 0 auto;min-width:34px}
 #evOverlay .ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin:8px 0}
 #evOverlay .ev-grid button{height:46px;border-radius:10px;border:1px solid rgba(212,175,55,.22);background:#101010;font-size:26px;line-height:1}
 #evOverlay .ev-grid button.tk{grid-column:span 3;font-size:14px;color:#F0D77C}
@@ -1769,7 +1775,7 @@ v3.1.5:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.6</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.7</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -2245,7 +2251,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.1.6';
+        const APP_VERSION = 'v3.1.7';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -7731,7 +7737,7 @@ async function muatDraf() {
   try {
     const s = await toko('draf', 'readonly', o => o.get('aktif'));
     if (!s || P.clips.length) return;
-    const d = JSON.parse(s), perlu = new Set([...d.clips, ...d.audios].map(o => o.mid));
+    const d = JSON.parse(s), perlu = midDari(d);
     for (const mid of perlu) { const f = await toko('media', 'readonly', o => o.get(mid)); if (f) await buatMedia(f, mid); }
     d.clips = d.clips.filter(c => media.has(c.mid)); d.audios = d.audios.filter(a => media.has(a.mid));
     if (P.clips.length) return;
@@ -7742,7 +7748,7 @@ async function muatDraf() {
 
 /* ---------- v3.1.2: draf proyek (maks 11, di IndexedDB) ---------- */
 const adaIsi = () => P.clips.length > 0 || P.audios.length > 0;
-const midDari = d => new Set([...(d.clips || []), ...(d.audios || [])].map(o => o.mid));
+const midDari = d => new Set([...(d.clips || []), ...(d.audios || []), ...(d.sampulRef ? [d.sampulRef.c] : [])].map(o => o.mid));
 const daftarDraf = async () => (await toko('draf', 'readonly', o => o.getAll(IDBKeyRange.bound(KD, KD + '\uffff')))).sort((a, b) => b.waktu - a.waktu);
 function mini(m) {
   if (!m) return '';
@@ -7810,21 +7816,91 @@ function kecil(src, sw, sh) {
   const sk = Math.max(w / sw, h / sh), g = k.getContext('2d'); g.drawImage(src, (w - sw * sk) / 2, (h - sh * sk) / 2, sw * sk, sh * sk);
   return k.toDataURL('image/jpeg', .7);
 }
+/* v3.1.7: sampul = rujukan bingkai (klip + posisi) agar saat ekspor dirender tajam; gambar kecil P.sampul untuk daftar draf */
+function lepasMediaSampul(r) {
+  if (!r || !r.g) return;
+  const mid = r.c.mid;
+  if (P.clips.some(c => c.mid === mid) || P.audios.some(a => a.mid === mid)) return;
+  const m = media.get(mid); if (m) { URL.revokeObjectURL(m.url); media.delete(mid); }
+}
+function lukisSampulKecil(r) {
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); gambarKlip(r.c, r.lokal);
+  const k = kecil(cv, cv.width, cv.height); gambar(); return k;
+}
+async function terapkanSampul(i, lokal) {
+  const c = P.clips[i]; if (!c) { catat('Tambahkan video dulu.'); return false; }
+  const m = media.get(c.mid), el = m && m.el;
+  if (el && el.seeking) await new Promise(r => { el.addEventListener('seeked', r, { once: true }); setTimeout(r, 1000); });
+  const r = { lokal: +(+lokal || 0).toFixed(3), c: { ...c, transisi: 'Tanpa', keluar: 'Tanpa' } };
+  lepasMediaSampul(P.sampulRef); P.sampulRef = r; P.sampul = lukisSampulKecil(r);
+  simpanLangkah(); return true;
+}
+function hapusSampul() { lepasMediaSampul(P.sampulRef); P.sampulRef = null; P.sampul = ''; simpanLangkah(); }
 async function sampulKlip() {
   const k0 = klipPada(t); if (!k0) return catat('Tambahkan video dulu.');
-  const el = media.get(k0.c.mid)?.el;
-  if (el && el.seeking) await new Promise(r => { el.addEventListener('seeked', r, { once: true }); setTimeout(r, 1000); });
-  cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); gambarKlip(k0.c, k0.lokal);
-  P.sampul = kecil(cv, cv.width, cv.height); gambar(); simpanLangkah(); panelNama(); catat('Sampul diambil dari klip.');
+  if (!await terapkanSampul(k0.i, k0.lokal)) return;
+  panelNama(); catat('Sampul diambil dari klip.');
 }
-function sampulGambar() {
+function sampulGambar(balik) {
   const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.hidden = true; ov.append(f);
   f.onchange = async () => {
     const b = f.files[0]; f.remove(); if (!b) return;
-    try { const bm = await createImageBitmap(b); P.sampul = kecil(bm, bm.width, bm.height); bm.close(); simpanLangkah(); panelNama(); catat('Sampul dari gambar dipasang.'); }
+    try {
+      const mid = id(); await buatMedia(b, mid);
+      toko('media', 'readwrite', s => s.put(b, mid)).catch(() => catat('Penyimpanan penuh: draf tidak tersimpan.'));
+      const r = { g: 1, lokal: 0, c: { id: id(), mid, in: 0, out: 4, speed: 1, vol: 0, fit: 'penuh', zoom: 1, x: 0, y: 0, rot: 0, flip: 1, filter: 'Asli', terang: 100, kontras: 100, jenuh: 100, transisi: 'Tanpa', keluar: 'Tanpa' } };
+      lepasMediaSampul(P.sampulRef); P.sampulRef = r; P.sampul = lukisSampulKecil(r);
+      simpanLangkah(); (balik || panelNama)(); catat('Sampul dari gambar dipasang.');
+    }
     catch (e) { catat('Gambar tidak bisa dibaca.'); }
   };
   f.addEventListener('cancel', () => f.remove()); f.click();
+}
+/* v3.1.7: pemilih thumbnail: pilih klip, geser bingkai, pasang */
+function panelSampul(ik, lokal) {
+  if (sibuk) return;
+  if (!P.clips.length) return catat('Tambahkan video dulu.');
+  if (ik == null) { const k = klipPada(t); ik = k.i; lokal = k.lokal; }
+  ik = batas(ik, 0, P.clips.length - 1);
+  const c = P.clips[ik], m = media.get(c.mid), foto = !m || m.jenis === 'foto', maks = foto ? 0 : Math.max(0, lama(c) - .04);
+  lokal = batas(lokal || 0, 0, maks);
+  lembar('Thumbnail video'); lompat(mulai(ik) + lokal); gulir();
+  const pr = document.createElement('div'); pr.className = 'ev-draf';
+  if (P.sampul) { const g = document.createElement('img'); g.src = P.sampul; g.alt = ''; pr.append(g); } else { const g = document.createElement('div'); g.className = 'ph'; pr.append(g); }
+  const tx = document.createElement('div'), nb = document.createElement('b'), ks = document.createElement('small'); tx.className = 'tx';
+  nb.textContent = P.sampul ? 'Thumbnail terpasang' : 'Belum dipilih (otomatis klip pertama)'; ks.textContent = 'Dipakai di daftar draf dan di video hasil ekspor'; tx.append(nb, ks); pr.append(tx); sheet.append(pr);
+  label('1. Pilih klip');
+  const rk = document.createElement('div'); rk.className = 'ev-tpick'; sheet.append(rk);
+  P.clips.forEach((q, j) => {
+    const mm = media.get(q.mid), b = document.createElement('button'), sp = document.createElement('span'); b.type = 'button'; if (j === ik) b.className = 'on';
+    if (mm && mm.thumb) { const g = document.createElement('img'); g.src = mm.thumb; g.alt = ''; b.append(g); }
+    sp.textContent = 'Klip ' + (j + 1) + ' · ' + waktu(lama(q)).replace('.0', ''); b.append(sp);
+    b.onclick = () => panelSampul(j, 0); rk.append(b);
+  });
+  const aktifB = rk.children[ik]; if (aktifB) rk.scrollLeft = aktifB.offsetLeft - rk.clientWidth / 2 + aktifB.offsetWidth / 2;
+  label(foto ? '2. Foto hanya punya satu bingkai' : '2. Geser untuk memilih bingkai');
+  const d = baris('Bingkai'), kr = document.createElement('input'), out = document.createElement('output'), mn = document.createElement('button'), pl = document.createElement('button');
+  kr.type = 'range'; kr.min = 0; kr.max = maks; kr.step = .01; kr.value = lokal; kr.disabled = foto; out.textContent = lokal.toFixed(2);
+  mn.type = pl.type = 'button'; mn.className = pl.className = 'ev-mini'; mn.textContent = '‹'; pl.textContent = '›'; mn.disabled = pl.disabled = foto;
+  mn.setAttribute('aria-label', 'Mundur satu bingkai'); pl.setAttribute('aria-label', 'Maju satu bingkai');
+  const atur = v => { lokal = batas(+(+v).toFixed(2), 0, maks); kr.value = lokal; out.textContent = lokal.toFixed(2); lompat(mulai(ik) + lokal); gulir(); };
+  kr.oninput = () => atur(kr.value); mn.onclick = () => atur(lokal - .04); pl.onclick = () => atur(lokal + .04);
+  d.append(mn, kr, pl, out);
+  tombol('✓ Pasang thumbnail dari bingkai ini', async () => { if (await terapkanSampul(ik, lokal)) { panelSampul(ik, lokal); catat('Thumbnail dipasang.'); } });
+  tombol('Dari gambar…', () => sampulGambar(() => panelSampul(ik, lokal)));
+  if (P.sampul) {
+    tombol('Kembali otomatis', () => { hapusSampul(); panelSampul(ik, lokal); catat('Thumbnail kembali otomatis.'); });
+    label('Di video hasil ekspor');
+    const A = 'Jadi bingkai pertama (tampil di galeri)', B = 'Hanya tertanam di file';
+    pilih([A, B], P.sampulAwal === false ? B : A, v => { P.sampulAwal = v === A; });
+    tombol('Simpan ke draf sekarang', async () => {
+      try {
+        if (!await simpanSbgDraf()) return catat('Draf penuh (maks ' + MAKS_DRAF + '). Hapus salah satu dulu.');
+        if (!drafAsal) { const l = await daftarDraf(); if (l[0]) drafAsal = l[0].id; }
+        catat('Tersimpan ke draf dengan thumbnail ini.');
+      } catch (e) { catat('Draf gagal disimpan.'); }
+    });
+  }
 }
 function panelNama() {
   if (sibuk) return;
@@ -7836,9 +7912,10 @@ function panelNama() {
   const pr = document.createElement('div'); pr.className = 'ev-draf';
   if (P.sampul) { const g = document.createElement('img'); g.src = P.sampul; g.alt = ''; pr.append(g); } else { const g = document.createElement('div'); g.className = 'ph'; pr.append(g); }
   const tx = document.createElement('div'); tx.className = 'tx'; tx.textContent = P.sampul ? 'Sampul khusus dipakai' : 'Otomatis dari klip pertama'; pr.append(tx); sheet.append(pr);
+  tombol('Pilih thumbnail (klip + geser)…', () => { sim(); panelSampul(); });
   tombol('Dari klip (di garis putih)', () => { sim(); sampulKlip(); });
   tombol('Dari gambar…', () => { sim(); sampulGambar(); });
-  if (P.sampul) tombol('Kembali otomatis', () => { sim(); P.sampul = ''; simpanLangkah(); panelNama(); });
+  if (P.sampul) tombol('Kembali otomatis', () => { sim(); hapusSampul(); panelNama(); });
 }
 function namaDraf(d) {
   lembar('Nama draf');
@@ -8327,6 +8404,7 @@ const PANEL = {
       if (alasan) { b.disabled = true; label(alasan); }
     });
   },
+  thumbnail() { panelSampul(); },
   rasio() { lembar('Rasio layar'); pilih(Object.keys(RASIO), P.rasio, v => { P.rasio = v; aturKanvas(...ukuran(432)); }); },
   latar() { lembar('Latar belakang'); pilih(['Buram', 'Warna'], P.latar === 'blur' ? 'Buram' : 'Warna', v => P.latar = v === 'Buram' ? 'blur' : 'warna'); warna('Warna latar', P, 'warna'); }
 };
@@ -8340,7 +8418,7 @@ function alat() {
   const o0 = k === 'texts' ? pilihan() : null, adaSt = o0 && o0.st, adaSub = o0 && o0.sub;
   const d = k === 'texts' ? [['✎', adaSt ? 'Edit stiker' : 'Edit teks', editTeks], ['Aa', 'Gaya', gayaT], ['✦', 'Animasi', animT], ['✥', 'Posisi', posisiT], ['◷', 'Waktu', panelWaktu], ['‹', 'Geser kiri', () => nudge(-1)], ['›', 'Geser kanan', () => nudge(1)], ['✂', 'Potong', potong], ...(adaSub ? [['⊕', 'Gabung', gabungSub]] : []), ['▲', 'Ke depan', () => lapis(1)], ['▼', 'Ke belakang', () => lapis(-1)], ...(adaSt ? [['⇋', 'Cermin', cerminT]] : []), ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
     : k === 'audios' ? [['🔊', 'Volume', PANEL.suara], ['🔇', 'Bisukan', bisukan], ['◷', 'Waktu', panelWaktu], ['‹', 'Geser kiri', () => nudge(-1)], ['›', 'Geser kanan', () => nudge(1)], ['✂', 'Potong', potong], ['↻', 'Ulang', ulangAudio], ['⧉', 'Gandakan', gandakan], ['🗑', 'Hapus', hapus]]
-    : [['＋', 'Media', () => $('evFile').click()], ['✂', 'Potong', potong], ['⊕', 'Gabung', PANEL.gabung], ['T', 'Teks', () => teksBaru()], ['CC', 'Subtitle', panelSub], ['♪', 'Musik', () => $('evMusic').click()], ['☺', 'Stiker', stiker], ['⏩', 'Kecepatan', PANEL.kecepatan], ['🔊', 'Volume', PANEL.suara], ['◐', 'Filter', PANEL.filter], ['☼', 'Warna', PANEL.warna], ['⤢', 'Ukuran', PANEL.ubah], ['⇄', 'Transisi', PANEL.transisi], ['↻', 'Putar', () => ubahKlip(c => c.rot = (c.rot + 90) % 360)], ['⇋', 'Cermin', () => ubahKlip(c => c.flip *= -1)], ['▭', 'Rasio', PANEL.rasio], ['▦', 'Latar', PANEL.latar], ['◀', 'Geser kiri', () => pindah(-1)], ['▶', 'Geser kanan', () => pindah(1)], ['⧉', 'Gandakan', () => { if (klipAktif()) gandakan(); }], ['🗑', 'Hapus', () => { if (klipAktif()) hapus(); }]];
+    : [['＋', 'Media', () => $('evFile').click()], ['✂', 'Potong', potong], ['⊕', 'Gabung', PANEL.gabung], ['T', 'Teks', () => teksBaru()], ['CC', 'Subtitle', panelSub], ['♪', 'Musik', () => $('evMusic').click()], ['☺', 'Stiker', stiker], ['⏩', 'Kecepatan', PANEL.kecepatan], ['🔊', 'Volume', PANEL.suara], ['◐', 'Filter', PANEL.filter], ['☼', 'Warna', PANEL.warna], ['⤢', 'Ukuran', PANEL.ubah], ['⇄', 'Transisi', PANEL.transisi], ['↻', 'Putar', () => ubahKlip(c => c.rot = (c.rot + 90) % 360)], ['⇋', 'Cermin', () => ubahKlip(c => c.flip *= -1)], ['▭', 'Rasio', PANEL.rasio], ['▦', 'Latar', PANEL.latar], ['▣', 'Thumbnail', PANEL.thumbnail], ['◀', 'Geser kiri', () => pindah(-1)], ['▶', 'Geser kanan', () => pindah(1)], ['⧉', 'Gandakan', () => { if (klipAktif()) gandakan(); }], ['🗑', 'Hapus', () => { if (klipAktif()) hapus(); }]];
   if (k === 'clips' || k === 'texts' || k === 'audios') d.unshift(['‹', 'Selesai', () => { sel = null; tutupLembar(); susun(); alat(); }]);
   const box = $('evTools'); box.textContent = ''; box.scrollLeft = 0;
   d.forEach(([ik, nama, fn]) => {
@@ -8537,12 +8615,24 @@ async function campurSuara(dur, rate = 44100, ch = 2, musik = true) {
   return { buffer: ada ? await ac.startRendering() : null, gagal };
 }
 let hasilUrl = '';
+async function gambarSampulPenuh() {             /* v3.1.7: gambar thumbnail pada ukuran ekspor (kanvas sudah diatur) */
+  const r = P.sampulRef, m = r && media.get(r.c.mid), W = cv.width, H = cv.height;
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
+  if (m) {
+    if (m.jenis === 'video') await geserKe(m.el, Math.max(0, Math.min(r.c.in + r.lokal * r.c.speed, m.dur - .03)));
+    delete m.sumber; gambarKlip(r.c, r.lokal); return true;
+  }
+  if (!P.sampul) return false;
+  const im = new Image(); im.src = P.sampul; await im.decode();
+  const k = Math.max(W / im.width, H / im.height); cx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+  return true;
+}
 async function ekspor(pendek) {
   if (sibuk || !P.clips.length) return;
   jeda(); tutupLembar(); sibuk = true; batal = false;
   const teks = $('evBusyText'), bar = $('evBar'), tutup = $('evCancel');
   $('evBusy').hidden = false; bar.hidden = false; bar.value = 0; tutup.textContent = 'Batal'; teks.textContent = 'Menyiapkan…';
-  let kunci = null, output = null, it = null, aktif = null;
+  let kunci = null, output = null, it = null, aktif = null, sampulBm = null, sampulJpg = null;
   const sumber = new Map(), mulaiJam = Date.now();
   try {
     try { kunci = await navigator.wakeLock?.request('screen'); } catch (e) { /* boleh gagal */ }
@@ -8557,6 +8647,18 @@ async function ekspor(pendek) {
     const suara = await campurSuara(dur);
     if (suara.buffer && ext === 'mp4' && !await mb.canEncodeAudio(acd, { numberOfChannels: 2, sampleRate: 44100, bitrate: 128000 })) acd = 'opus';
     output = new mb.Output({ format, target: new mb.BufferTarget() });
+    if (P.sampul || P.sampulRef) {                 /* v3.1.7: thumbnail proyek: disematkan di file dan (opsional) jadi bingkai pertama */
+      try {
+        teks.textContent = 'Menyiapkan thumbnail…';
+        if (await gambarSampulPenuh()) {
+          sampulBm = await createImageBitmap(cv);
+          const jb = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+          if (jb) sampulJpg = new Uint8Array(await jb.arrayBuffer());
+        }
+      } catch (e) { if (sampulBm) sampulBm.close(); sampulBm = null; sampulJpg = null; }
+      if (sampulJpg) { try { output.setMetadataTags({ images: [{ data: sampulJpg, mimeType: 'image/jpeg', kind: 'coverFront' }] }); } catch (e) { /* format tidak mendukung sampul tertanam */ } }
+      sampulJpg = null;
+    }
     const vs = new mb.CanvasSource(cv, { codec: vc, bitrate, ...(await mb.canEncodeVideo(vc, { width: W, height: H, bitrate, hardwareAcceleration: 'prefer-hardware' }) ? { hardwareAcceleration: 'prefer-hardware' } : {}) }); output.addVideoTrack(vs, { frameRate: fps });
     let as = null;
     if (suara.buffer) { as = new mb.AudioBufferSource({ codec: acd, bitrate: 128000 }); output.addAudioTrack(as); }
@@ -8593,7 +8695,8 @@ async function ekspor(pendek) {
         }
         if (!it) await geserKe(m.el, posisi(k));
       }
-      gambar(); await vs.add(t, 1 / fps);
+      if (f === 0 && sampulBm && P.sampulAwal !== false) { cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(sampulBm, 0, 0); } else gambar();
+      await vs.add(t, 1 / fps);
       if (f % 15 === 0) { bar.value = f / n; const sisa = f ? Math.ceil((Date.now() - mulaiJam) / f * (n - f) / 1000) : 0; teks.textContent = `Membuat video… ${Math.round(f / n * 100)}%${sisa ? ' · sisa ±' + waktu(sisa).replace('.0', '') : ''} (biarkan layar tetap terbuka)`; await new Promise(r => setTimeout(r)); }
     }
     vs.close(); await output.finalize();
@@ -8609,6 +8712,7 @@ async function ekspor(pendek) {
     else { teks.textContent = '🔴 Gagal ekspor: ' + (e.message || e); bar.hidden = true; tutup.textContent = 'Tutup'; }
   } finally {
     if (it) it.return().catch(() => {});
+    if (sampulBm) { sampulBm.close(); sampulBm = null; }
     for (const [m, sb] of sumber) { delete m.sumber; if (sb && sb.input.dispose) sb.input.dispose(); }
     sibuk = false; t = 0; aturKanvas(...ukuran(432)); gulir(); lompat(0);
     if (kunci) kunci.release().catch(() => {});
@@ -8696,6 +8800,7 @@ Object.assign(IKON, {
   Cermin: '<path d="M12 4v16"/><path class="a" d="M8 7 3 12l5 5zM16 7l5 5-5 5z"/>',
   Rasio: '<rect x="6" y="3" width="12" height="18" rx="2"/><path class="a" d="M9 9V7h2M15 15v2h-2"/>',
   Latar: '<rect x="3" y="4" width="18" height="16" rx="3"/><path class="a" d="M3 15l5-4 4 3 3-2 6 4"/>',
+  Thumbnail: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle class="a" cx="9" cy="10" r="1.6"/><path class="a" d="m4 17 5-4 4 3 3-2 4 3"/>',
   'Geser kiri': '<path d="M14 6 8 12l6 6"/><path class="a" d="M19 6v12"/>',
   'Geser kanan': '<path d="m10 6 6 6-6 6"/><path class="a" d="M5 6v12"/>'
 });
