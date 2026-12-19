@@ -1,11 +1,11 @@
 <!--
-Arsip Dakwah Manhaj Salaf - Update v3.1.8
+Arsip Dakwah Manhaj Salaf - Update v3.1.9
+
+v3.1.9:
+1. Video Maker Pro: tiap panel alat punya tombol batal (x) di samping centang untuk membatalkan perubahan yang tidak sengaja, dan centang memunculkan notifikasi (mis. "Thumbnail sudah dipasang"). Draf yang sedang dibuka diberi garis emas. Judul proyek di kiri atas berjalan berulang (loop), bisa digeser dan ditahan jari. Opsi Tetapkan thumbnail ada di menu edit draf; thumbnail yang disetujui langsung masuk ke thumbnail draf dan ke video hasil ekspor (disematkan di file dan jadi 3 bingkai pertama agar tampil di galeri).
 
 v3.1.8:
 1. Video Maker Pro: thumbnail draf tidak lagi hitam (bingkai diambil setelah video benar-benar selesai geser, ada pemeriksaan gelap dan cadangan; draf tanpa thumbnail khusus kini otomatis memakai bingkai nyata, draf lama yang hitam diperbaiki sendiri saat daftar Draf dibuka). Label lapis L1, L2, dst. tidak lagi muncul di atas panel alat.
-
-v3.1.7:
-1. Video Maker Pro: tombol Thumbnail baru. Pilih klip, geser untuk memilih bingkai, lalu pasang. Thumbnail itu dipakai sebagai gambar draf dan ikut ke video hasil ekspor (disematkan di file dan, bila diaktifkan, jadi bingkai pertama supaya tampil di galeri). Bisa diganti kapan saja, dari gambar, atau dikembalikan otomatis.
 
 -->
 
@@ -1503,7 +1503,14 @@ v3.1.7:
 #evOverlay .ev-lb{position:absolute;left:3px;height:18px;line-height:16px;padding:0 6px;font-size:9px;font-weight:700;letter-spacing:.2px;color:#F0D77C;background:rgba(10,10,10,.8);border:1px solid rgba(212,175,55,.45);border-radius:9px;white-space:nowrap;pointer-events:none}
 #evOverlay .ev-lbv{z-index:7}
 #evOverlay .ev-title{cursor:pointer}
-#evOverlay .ev-title::after{content:' ✎';font-size:11px;color:#9a9a9a}
+#evOverlay .ev-title::after{content:none}
+#evOverlay .ev-title{overflow-x:auto;overflow-y:hidden;text-overflow:clip;scrollbar-width:none;touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#evOverlay .ev-title::-webkit-scrollbar{display:none}
+#evOverlay .ev-tt{display:inline-block;padding-right:34px}
+#evOverlay .ev-tt::after{content:' ✎';font-size:11px;color:#9a9a9a}
+#evOverlay .ev-shb{display:flex;align-items:center;gap:8px}
+#evOverlay .ev-draf.on{border-color:#D4AF37;background:#17140a;box-shadow:inset 4px 0 0 #D4AF37,0 0 10px rgba(212,175,55,.35)}
+#evOverlay .ev-pv{display:block;margin:8px auto;border-radius:8px;background:#000;border:1px solid rgba(212,175,55,.35)}
 #evOverlay .ev-tool{white-space:nowrap}
 #evOverlay .ev-tool.ev-done{background:rgba(212,175,55,.16);color:#F0D77C}
 #evOverlay .ev-sheet>label{display:block;margin:12px 0 4px;font-size:11.5px;line-height:1.45;color:#b9bbc1}
@@ -1775,7 +1782,7 @@ v3.1.7:
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.8</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.1.9</span></div>
     </div>
     
     <!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -2251,7 +2258,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.1.8';
+        const APP_VERSION = 'v3.1.9';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -7691,6 +7698,9 @@ const STK = new Map(), TW = 'https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/',
 const baru = () => ({ nama: '', sampul: '', rasio: '9:16', latar: 'blur', warna: '#000000', clips: [], texts: [], audios: [] });
 let P = baru(), media = new Map(), urungan = [], ulangan = [], rekam = JSON.stringify(P);
 let drafAsal = '', abaikanKlik = 0;
+const TJ = $('evTitle');
+let tjPos = 0, tjPer = 0, tjJeda = 0, tjRaf = 0, tjT0 = 0, tjL = 0, tjSentuh = false, tjGerak = false, tjTeks = '';
+let snapL = '', nUrung = 0, bersihLembar = null;
 let t = 0, main = false, sel = null, pps = 50, raf = 0, jam = 0, uid = Date.now(), abaikanGulir = 0, sibuk = false, batal = false, noteT = 0, dbP = null, simpanT = 0;
 
 /* ---------- util ---------- */
@@ -7956,7 +7966,7 @@ function panelNama() {
   if (sibuk) return;
   lembar('Nama dan sampul proyek');
   const i = document.createElement('input'); i.type = 'text'; i.maxLength = 60; i.placeholder = 'Nama proyek'; i.value = P.nama || ''; i.autocomplete = 'off'; sheet.append(i);
-  const sim = () => { const v = i.value.trim().slice(0, 60); if (v === (P.nama || '')) return; P.nama = v; $('evTitle').textContent = v || 'Video Maker Pro'; simpanLangkah(); };
+  const sim = () => { const v = i.value.trim().slice(0, 60); if (v === (P.nama || '')) return; P.nama = v; setJudul(v || 'Video Maker Pro'); simpanLangkah(); };
   i.onchange = sim; tombol('Simpan nama', () => { sim(); catat('Nama disimpan.'); });
   label('Sampul proyek (gambar kecil di daftar draf)');
   const pr = document.createElement('div'); pr.className = 'ev-draf';
@@ -7970,16 +7980,76 @@ function panelNama() {
 function namaDraf(d) {
   lembar('Nama draf');
   const i = document.createElement('input'); i.type = 'text'; i.maxLength = 60; i.placeholder = 'Nama draf'; i.value = d.nama || ''; i.autocomplete = 'off'; sheet.append(i);
+  tombol('Tetapkan thumbnail…', () => d.id === drafAsal ? panelSampul() : panelThumbDraf(d));
   tombol('Simpan', async () => {
     const v = i.value.trim().slice(0, 60);
     try {
       const j = JSON.parse(d.json); j.nama = v; d.json = JSON.stringify(j); d.nama = v;
       await toko('draf', 'readwrite', o => o.put(d, KD + d.id));
-      if (d.id === drafAsal) { P.nama = v; $('evTitle').textContent = v || 'Video Maker Pro'; simpanLangkah(); }
+      if (d.id === drafAsal) { P.nama = v; setJudul(v || 'Video Maker Pro'); simpanLangkah(); }
     } catch (e) { catat('Nama gagal disimpan.'); }
     panelDraf();
   });
   tombol('Batal', panelDraf);
+}
+/* v3.1.9: tetapkan thumbnail untuk draf yang tidak sedang dibuka (video sementara, tanpa memuat ke editor) */
+async function panelThumbDraf(d, ik) {
+  if (sibuk) return;
+  let j; try { j = JSON.parse(d.json); } catch (e) { return catat('Draf tidak bisa dibaca.'); }
+  const klip = j.clips || []; if (!klip.length) return catat('Draf ini belum punya klip.');
+  ik = batas(ik || 0, 0, klip.length - 1);
+  const c = klip[ik], sp = c.speed || 1, [ra, rb] = RASIO[j.rasio] || RASIO['9:16'], ph = 150, pw = Math.min(280, Math.round(ph * ra / rb));
+  const maks = Math.max(0, (c.out - c.in) / sp - .04);
+  let v = null, im = null, url = '', lokal = 0, usai = false;
+  lembar('Thumbnail draf'); const kepala = sheet.firstChild;
+  bersihLembar = () => { usai = true; if (v) { v.onseeked = null; v.removeAttribute('src'); v.load(); v = null; } if (url) { URL.revokeObjectURL(url); url = ''; } };
+  label('Draf: ' + (d.nama || 'tanpa nama') + '. Pilih klip, lalu geser bingkai.');
+  const ch = document.createElement('div'); ch.className = 'ev-chips'; sheet.append(ch);
+  klip.forEach((q, n) => { const b = document.createElement('button'); b.type = 'button'; if (n === ik) b.className = 'on'; b.textContent = 'Klip ' + (n + 1) + ' · ' + waktu((q.out - q.in) / (q.speed || 1)).replace('.0', ''); b.onclick = () => panelThumbDraf(d, n); ch.append(b); });
+  const pv = document.createElement('canvas'); pv.width = pw * 2; pv.height = ph * 2; pv.className = 'ev-pv'; pv.style.width = pw + 'px'; pv.style.height = ph + 'px'; sheet.append(pv);
+  const g = pv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, pv.width, pv.height);
+  const lukis = () => {
+    const el = v || im; if (!el) return;
+    const sw = el.videoWidth || el.naturalWidth, sh = el.videoHeight || el.naturalHeight; if (!sw || !sh) return;
+    const W = pv.width, H = pv.height, putar = (c.rot || 0) % 180 !== 0, rw = putar ? sh : sw, rh = putar ? sw : sh, k = (c.fit === 'pas' ? Math.min : Math.max)(W / rw, H / rh) * (c.zoom || 1);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.save(); g.translate(W / 2 + (c.x || 0) * W, H / 2 + (c.y || 0) * H); g.rotate((c.rot || 0) * Math.PI / 180); g.scale(c.flip || 1, 1);
+    if (FILTER[c.filter]) g.filter = FILTER[c.filter];
+    g.drawImage(el, -sw * k / 2, -sh * k / 2, sw * k, sh * k); g.restore();
+  };
+  const dr = baris('Bingkai'), kr = document.createElement('input'), out = document.createElement('output'), mn = document.createElement('button'), pl = document.createElement('button');
+  kr.type = 'range'; kr.min = 0; kr.max = maks; kr.step = .01; kr.value = 0; kr.disabled = true; out.textContent = '0.00';
+  mn.type = pl.type = 'button'; mn.className = pl.className = 'ev-mini'; mn.textContent = '‹'; pl.textContent = '›'; mn.disabled = pl.disabled = true;
+  const atur = x => {
+    lokal = batas(+(+x).toFixed(2), 0, maks); kr.value = lokal; out.textContent = lokal.toFixed(2);
+    if (v) v.currentTime = Math.max(.1, Math.min(c.in + lokal * sp, (v.duration || 1e9) - .05)); else lukis();
+  };
+  kr.oninput = () => atur(kr.value); mn.onclick = () => atur(lokal - .04); pl.onclick = () => atur(lokal + .04);
+  dr.append(mn, kr, pl, out);
+  const ok = tombol('✓ Tetapkan sebagai thumbnail draf', async () => {
+    if (!v && !im) return;
+    if (v && v.seeking) await new Promise(r => { v.addEventListener('seeked', r, { once: true }); setTimeout(r, 1000); });
+    lukis(); let k = kecilK(pv, pv.width, pv.height);
+    if (gelap(k) && url && v) { const f2 = await bingkaiLepas(url, c.in + lokal * sp); if (f2 && !gelap(f2)) k = f2; }
+    j.sampul = k.toDataURL('image/jpeg', .7); j.sampulRef = { lokal: +lokal.toFixed(3), c: { ...c, transisi: 'Tanpa', keluar: 'Tanpa' } };
+    d.json = JSON.stringify(j); d.thumb = j.sampul;
+    try { await toko('draf', 'readwrite', o => o.put(d, KD + d.id)); } catch (e) { return catat('Thumbnail gagal disimpan.'); }
+    panelDraf(); catat('Thumbnail draf sudah dipasang.');
+  });
+  ok.disabled = true;
+  tombol('Batal', () => namaDraf(d));
+  try {
+    const f = await toko('media', 'readonly', o => o.get(c.mid));
+    if (usai || sheet.firstChild !== kepala) return;
+    if (!f) return label('File klip ini sudah tidak ada di perangkat.');
+    url = URL.createObjectURL(f);
+    if (f.type.startsWith('image/')) { im = new Image(); im.src = url; await im.decode(); if (usai) return; lukis(); }
+    else {
+      v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+      const siap = tunggu(v, 'loadeddata'); v.src = url; await siap; if (usai || !v) return;
+      v.onseeked = lukis; kr.disabled = mn.disabled = pl.disabled = false; atur(0);
+    }
+    ok.disabled = false;
+  } catch (e) { if (!usai) label('Video tidak bisa dibaca.'); }
 }
 async function panelDraf() {
   if (sibuk) return;
@@ -7992,7 +8062,7 @@ async function panelDraf() {
   const gelapDraf = [];
   ls.forEach(d => {
     const r = document.createElement('div'), x = document.createElement('div'), n = document.createElement('b'), k = document.createElement('small');
-    r.className = 'ev-draf';
+    r.className = 'ev-draf' + (d.id === drafAsal ? ' on' : '');
     if (d.thumb) { const g = document.createElement('img'); g.src = d.thumb; g.alt = ''; r.append(g); gelapDraf.push([d, g]); } else { const g = document.createElement('div'); g.className = 'ph'; r.append(g); }
     x.className = 'tx'; const tgl = new Date(d.waktu).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); n.textContent = d.nama || tgl;
     k.textContent = (d.nama ? tgl + ' · ' : '') + d.klip + ' klip · ' + waktu(d.dur).replace('.0', '') + (d.id === drafAsal ? ' · sedang dibuka' : ''); x.append(n, k);
@@ -8343,11 +8413,51 @@ cv.addEventListener('pointerdown', e => {
 });
 
 /* ---------- lembar pengaturan ---------- */
-function tutupLembar() { if (sheet.dataset.vol) { delete sheet.dataset.vol; jeda(); } sheet.hidden = true; sheet.textContent = ''; }
+function tutupLembar() {
+  if (sheet.dataset.vol) { delete sheet.dataset.vol; jeda(); }
+  if (bersihLembar) { const f = bersihLembar; bersihLembar = null; f(); }
+  sheet.hidden = true; sheet.textContent = '';
+}
+/* v3.1.9: x = batalkan perubahan sejak panel dibuka; centang = terapkan + notifikasi */
+function batalLembar() {
+  if (snapL && JSON.stringify(P) !== snapL) {
+    jeda(); P = JSON.parse(snapL); if (urungan.length > nUrung) urungan.length = nUrung; ulangan = []; rekam = snapL;
+    if (sel && !pilihan()) sel = null;
+    tutupLembar(); segarkan(); simpanDraf(); tombolRiwayat(); return catat('Perubahan dibatalkan.');
+  }
+  tutupLembar();
+}
+async function terimaLembar(jd) {
+  let lama = null; try { lama = snapL ? JSON.parse(snapL) : null; } catch (e) { /* abaikan */ }
+  const ber = lama && JSON.stringify(P) !== snapL, sBer = lama && (lama.sampul || '') !== (P.sampul || '');
+  tutupLembar();
+  if (!ber) return;
+  if (sBer) {
+    const sk = await sinkronThumbDraf();
+    return catat(P.sampul ? 'Thumbnail sudah dipasang' + (sk ? ' di draf dan video hasil ekspor.' : ' untuk video hasil ekspor. Masuk ke draf saat disimpan.') : 'Thumbnail kembali otomatis.');
+  }
+  catat(jd + ' diterapkan.');
+}
+async function sinkronThumbDraf() {              /* hanya field thumbnail draf yang sedang dibuka yang diperbarui */
+  if (!drafAsal) return false;
+  try {
+    const d = await toko('draf', 'readonly', o => o.get(KD + drafAsal)); if (!d) return false;
+    const j = JSON.parse(d.json); j.sampul = P.sampul; j.sampulRef = P.sampulRef; j.sampulAwal = P.sampulAwal;
+    d.json = JSON.stringify(j); d.thumb = P.sampul || await thumbOtomatis();
+    await toko('draf', 'readwrite', o => o.put(d, KD + d.id)); return true;
+  } catch (e) { return false; }
+}
 function lembar(judul) {
+  if (bersihLembar) { const f = bersihLembar; bersihLembar = null; f(); }
+  const sama = !sheet.hidden && sheet.dataset.jd === judul;
   jeda(); delete sheet.dataset.vol; sheet.textContent = ''; sheet.hidden = false;
-  const h = document.createElement('div'), x = document.createElement('button');
-  h.className = 'ev-sh'; h.textContent = judul; x.type = 'button'; x.className = 'ev-mini'; x.textContent = '✓'; x.onclick = tutupLembar; h.append(x); sheet.append(h);
+  if (!sama) { snapL = JSON.stringify(P); nUrung = urungan.length; } sheet.dataset.jd = judul;
+  const h = document.createElement('div'), tj = document.createElement('span'), g = document.createElement('span'), x = document.createElement('button'), b = document.createElement('button');
+  h.className = 'ev-sh'; tj.textContent = judul; g.className = 'ev-shb';
+  x.type = b.type = 'button'; x.className = b.className = 'ev-mini'; x.textContent = '✓'; b.textContent = '×';
+  x.setAttribute('aria-label', 'Terapkan'); b.setAttribute('aria-label', 'Batalkan perubahan');
+  x.onclick = () => terimaLembar(judul); b.onclick = batalLembar;
+  g.append(b, x); h.append(tj, g); sheet.append(h);
 }
 const baris = (label) => { const d = document.createElement('div'), l = document.createElement('label'); d.className = 'ev-row'; l.textContent = label; d.append(l); sheet.append(d); return d; };
 function geser(label, o, kunci, min, max, step, akhir) {
@@ -8627,7 +8737,7 @@ function segarkan() {
   aturKanvas(...ukuran(432));
   t = batas(t, 0, total());
   $('evEmpty').hidden = P.clips.length > 0; $('evExport').disabled = !P.clips.length;
-  $('evTitle').textContent = P.nama || 'Video Maker Pro';
+  setJudul(P.nama || 'Video Maker Pro');
   susun(); tampakkanPilihan(); gulir(); alat(); selaraskan(false); gambar(); tombolRiwayat();
 }
 
@@ -8747,7 +8857,7 @@ async function ekspor(pendek) {
         }
         if (!it) await geserKe(m.el, posisi(k));
       }
-      if (f === 0 && sampulBm && P.sampulAwal !== false) { cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(sampulBm, 0, 0); } else gambar();
+      if (f < 3 && sampulBm && P.sampulAwal !== false) { cx.fillStyle = '#000'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(sampulBm, 0, 0); } else gambar();
       await vs.add(t, 1 / fps);
       if (f % 15 === 0) { bar.value = f / n; const sisa = f ? Math.ceil((Date.now() - mulaiJam) / f * (n - f) / 1000) : 0; teks.textContent = `Membuat video… ${Math.round(f / n * 100)}%${sisa ? ' · sisa ±' + waktu(sisa).replace('.0', '') : ''} (biarkan layar tetap terbuka)`; await new Promise(r => setTimeout(r)); }
     }
@@ -9053,10 +9163,44 @@ $('evFirst').onclick = () => $('evFile').click();
 $('evFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; tambahFile(f, false); };
 $('evMusic').onchange = e => { const f = [...e.target.files]; e.target.value = ''; tambahFile(f, true); };
 $('evCancel').onclick = () => { if (sibuk) batal = true; else $('evBusy').hidden = true; };
-$('evExport').onclick = () => { lembar('Ekspor'); sheet.querySelector('.ev-sh button').textContent = '×'; pilih(['720p cepat', '1080p tajam', 'MP3 saja', 'WAV saja'], '', v => setTimeout(() => /saja/.test(v) ? eksporAudio(v.slice(0, 3)) : ekspor(parseInt(v, 10)), 0)); };
+$('evExport').onclick = () => { lembar('Ekspor'); pilih(['720p cepat', '1080p tajam', 'MP3 saja', 'WAV saja'], '', v => setTimeout(() => /saja/.test(v) ? eksporAudio(v.slice(0, 3)) : ekspor(parseInt(v, 10)), 0)); };
 $('evBusyX').onclick = () => { if (sibuk) batal = true; $('evBusy').hidden = true; };
 $('evDraf').onclick = () => panelDraf();
 $('evTitle').onclick = panelNama;
+/* ---------- v3.1.9: judul berjalan (loop), bisa digeser dan ditahan jari ---------- */
+function setJudul(v) {
+  tjTeks = v; TJ.textContent = ''; tjPer = 0; tjPos = 0; TJ.scrollLeft = 0;
+  const a = document.createElement('span'); a.className = 'ev-tt'; a.textContent = v; TJ.append(a);
+  cancelAnimationFrame(tjRaf); tjRaf = requestAnimationFrame(aturJudul);
+}
+function aturJudul() {
+  tjRaf = 0;
+  const a = TJ.firstChild; if (!a || !ov.classList.contains('open')) return;
+  if (TJ.children.length === 1 && a.offsetWidth > TJ.clientWidth + 1) { const b = a.cloneNode(true); b.setAttribute('aria-hidden', 'true'); TJ.append(b); tjPer = a.offsetWidth; }
+  if (tjPer) { tjT0 = tjL = performance.now(); tjRaf = requestAnimationFrame(putarJudul); }
+}
+function putarJudul(kini) {
+  tjRaf = 0;
+  if (!tjPer || !ov.classList.contains('open')) return;
+  if (kini - tjL < 30) { tjRaf = requestAnimationFrame(putarJudul); return; }
+  const dt = Math.min(.1, (kini - tjT0) / 1000); tjT0 = tjL = kini;
+  if (main || sibuk || document.hidden || tjSentuh || kini < tjJeda) tjPos = TJ.scrollLeft;
+  else { tjPos += 38 * dt; if (tjPos >= tjPer) tjPos -= tjPer; TJ.scrollLeft = tjPos; }
+  tjRaf = requestAnimationFrame(putarJudul);
+}
+const lepasJudul = () => { tjSentuh = false; tjJeda = performance.now() + 1800; };
+TJ.addEventListener('scroll', () => { if (!tjPer) return; if (TJ.scrollLeft >= tjPer) TJ.scrollLeft -= tjPer; else if (TJ.scrollLeft <= 0 && tjSentuh) TJ.scrollLeft += tjPer; });
+TJ.addEventListener('touchstart', () => { tjSentuh = true; }, { passive: true });
+TJ.addEventListener('touchend', lepasJudul); TJ.addEventListener('touchcancel', lepasJudul);
+TJ.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse') return;
+  tjSentuh = true; tjGerak = false; const x0 = e.clientX, s0 = TJ.scrollLeft; TJ.setPointerCapture(e.pointerId);
+  const mv = ev => { const dx = ev.clientX - x0; if (Math.abs(dx) > 4) tjGerak = true; TJ.scrollLeft = s0 - dx; };
+  const up = () => { TJ.removeEventListener('pointermove', mv); TJ.removeEventListener('pointerup', up); TJ.removeEventListener('pointercancel', up); lepasJudul(); };
+  TJ.addEventListener('pointermove', mv); TJ.addEventListener('pointerup', up); TJ.addEventListener('pointercancel', up);
+});
+TJ.addEventListener('click', e => { if (tjGerak) { e.stopImmediatePropagation(); e.preventDefault(); tjGerak = false; } }, true);
+addEventListener('resize', () => { if (ov.classList.contains('open') && tjTeks) setJudul(tjTeks); });
 $('evNew').onclick = () => {
   if (sibuk) return;
   if (!adaIsi()) return catat('Proyek masih kosong. Tombol Draf membuka daftar draf.');
