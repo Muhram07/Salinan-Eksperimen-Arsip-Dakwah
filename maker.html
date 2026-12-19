@@ -1,12 +1,12 @@
 <!--
-Studio Poster Maker Pro - Update v2.9.7
+Studio Poster Maker Pro - Update v2.9.8
+
+v2.9.8: (tetap Worker v1.3.2)
+1. Alamat /arsip dimatikan: file arsip.html dihapus dari root repo sehingga /arsip menjadi 404, dan bila alamat itu masih sampai ke file ini (misalnya lewat aturan pengalihan lama) pengunjung diarahkan ke /maker. Arsip hanya dibuka dari dalam Maker (tombol "Arsip", alamat maker#arsip).
+2. Pengguna dengan cache lama: kenaikan versi ke v2.9.8 otomatis memicu sinkronisasi cache (hapus cache lama + daftar ulang service worker + muat ulang) saat /maker dibuka, sehingga sisa cache Arsip lama ikut terbarukan.
 
 v2.9.7: (tetap Worker v1.3.2)
-1. File root arsip.html kini boleh dihapus: Arsip sepenuhnya berjalan dari file Maker ini. Tautan "Arsip" (Maker) dan tautan bagikan poster Arsip kini menuju maker#arsip, bukan /arsip.
-2. Alamat lama /arsip tetap bisa membuka Arsip bila dialihkan (aturan _redirects "/arsip /maker 200" atau "/arsip /maker?buka=arsip 302"); alamat ?buka=arsip dan #arsip juga membuka Arsip langsung.
-
-v2.9.6: (Worker v1.3.2)
-1. Arsip Dakwah (Arsip v3.2.1) menyatu di file Maker; nomor versi mengikuti Maker. Tombol "Arsip" dan "Poster Maker Pro" berpindah seketika tanpa memuat ulang, tombol Kembali HP ikut bekerja, Arsip dimuat hanya saat dibuka dan dilepas saat kembali ke Maker.
+1. File root arsip.html boleh dihapus: Arsip berjalan dari file Maker ini. Tautan "Arsip" (Maker) dan tautan bagikan poster Arsip menuju maker#arsip.
 
 -->
 
@@ -1122,7 +1122,7 @@ html.spm-arsip{background:#0b0b0b}
 html.spm-arsip body{visibility:hidden!important}
 html.spm-arsip #spmArsipHost{display:block}
 </style>
-<script>try{if(/\/arsip(\.html)?\/?$/i.test(location.pathname)||location.hash==='#arsip'||/[?&]buka=arsip(&|$)/.test(location.search))document.documentElement.classList.add('spm-arsip')}catch(e){}</script>
+<script>try{if(/\/arsip(\.html)?\/?$/i.test(location.pathname))location.replace('/maker');else if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip')}catch(e){}</script>
 </head>
 <body>
 <div id="spmArsipHost"></div>
@@ -2489,7 +2489,7 @@ html.spm-arsip #spmArsipHost{display:block}
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.9.7';
+const APP_VERSION = 'v2.9.8';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -29994,7 +29994,7 @@ function _qmToggle(){
     if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
 })();
 </script>
-<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v2.9.7 (riwayat versi ada di komentar paling atas file) -->
+<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v2.9.8 (riwayat versi ada di komentar paling atas file) -->
 
 <!DOCTYPE html>
 <html lang="id">
@@ -31799,7 +31799,7 @@ function _qmToggle(){
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.7</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.8</span></div>
     </div>
     
     <⁣!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -32279,7 +32279,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><⁣/script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.7';
+        const APP_VERSION = 'v2.9.8';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -39277,11 +39277,10 @@ window.bukaEditorVideo = function () { if (typeof closeSidebar === 'function') c
 <script>
 /* v2.9.6: penyambung Maker <-> Arsip (Arsip disematkan utuh, dimuat hanya saat dibuka) */
 (function(){
-    try{if(/[?&]buka=arsip(&|$)/.test(location.search))history.replaceState(null,'',location.pathname+'#arsip');}catch(e){}
     var host=document.getElementById('spmArsipHost'),vm=document.querySelector('meta[name="viewport"]'),vOri=vm?vm.getAttribute('content'):'',tOri=document.title,frame=null;
     function mount(){
         if(frame||!host)return;
-        var src=document.getElementById('spmArsipSrc').textContent.replace(/\u2063/g,''),url=location.origin+(/\/arsip(\.html)?\/?$/i.test(location.pathname)?'/maker':location.pathname)+'#arsip';
+        var src=document.getElementById('spmArsipSrc').textContent.replace(/\u2063/g,''),url=location.origin+location.pathname+'#arsip';
         src=src.replace('<head>',function(){return '<head><script>window.ARSIP_URL='+JSON.stringify(url)+';<\/script>';});
         frame=document.createElement('iframe');
         frame.title='Arsip Dakwah Manhaj Salaf';
