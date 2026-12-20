@@ -1,5 +1,9 @@
 <!--
-Studio Poster Maker Pro - Update v2.9.8
+Studio Poster Maker Pro - Update v2.9.9
+
+v2.9.9: (tetap Worker v1.3.2)
+1. Pemblokir /arsip kini ada di dalam file Maker ini: bila alamat /arsip, /arsip.html, atau /arsip/... sampai ke Maker, halaman langsung berubah menjadi 404 dan Maker tidak dimuat. Syarat di luar file ini hanya satu: _redirects memuat aturan "/arsip /maker 200" (lihat berkas _redirects). File 404.html, folder functions, dan perubahan sw-arsip.js tidak diperlukan lagi.
+2. Salinan cache lama /arsip dibuang dari semua cache setiap kali alamat itu terbuka. Kenaikan versi ke v2.9.9 juga memicu sinkronisasi cache otomatis di /maker.
 
 v2.9.8: (tetap Worker v1.3.2)
 1. Alamat /arsip dimatikan: file arsip.html dihapus dari root repo sehingga /arsip menjadi 404, dan bila alamat itu masih sampai ke file ini (misalnya lewat aturan pengalihan lama) pengunjung diarahkan ke /maker. Arsip hanya dibuka dari dalam Maker (tombol "Arsip", alamat maker#arsip).
@@ -1122,7 +1126,16 @@ html.spm-arsip{background:#0b0b0b}
 html.spm-arsip body{visibility:hidden!important}
 html.spm-arsip #spmArsipHost{display:block}
 </style>
-<script>try{if(/\/arsip(\.html)?\/?$/i.test(location.pathname))location.replace('/maker');else if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip')}catch(e){}</script>
+<script>/* v2.9.9: PEMBLOKIR /arsip - bila alamat ini sampai ke Maker (lewat aturan _redirects), tampilkan 404 dan hentikan pemuatan Maker */
+try{(function(){
+if(/^\/arsip(\.html)?(\/.*)?$/i.test(location.pathname)){
+try{if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.open(k).then(function(c){['/arsip','/arsip.html','/arsip/'].forEach(function(u){c.delete(u,{ignoreSearch:true});});});});});}catch(e){}
+document.open();
+document.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>404 - Halaman tidak ditemukan</title></head><body style="margin:0;background:#0b0b0b;color:#eee;font-family:sans-serif;text-align:center;padding:20vh 20px"><h1 style="font-size:56px;margin:0 0 8px;color:#D4AF37">404</h1><p>Halaman tidak ditemukan.</p><p><a href="/maker" style="color:#D4AF37">Buka Maker</a></p></body></html>');
+document.close();
+return;}
+if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip');
+})()}catch(e){}</script>
 </head>
 <body>
 <div id="spmArsipHost"></div>
@@ -2489,7 +2502,7 @@ html.spm-arsip #spmArsipHost{display:block}
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v2.9.8';
+const APP_VERSION = 'v2.9.9';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -29994,7 +30007,7 @@ function _qmToggle(){
     if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
 })();
 </script>
-<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v2.9.8 (riwayat versi ada di komentar paling atas file) -->
+<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v2.9.9 (riwayat versi ada di komentar paling atas file) -->
 
 <!DOCTYPE html>
 <html lang="id">
@@ -31799,7 +31812,7 @@ function _qmToggle(){
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.8</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v2.9.9</span></div>
     </div>
     
     <⁣!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -32279,7 +32292,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><⁣/script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v2.9.8';
+        const APP_VERSION = 'v2.9.9';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
