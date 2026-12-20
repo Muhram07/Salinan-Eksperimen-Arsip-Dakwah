@@ -1,5 +1,5 @@
-// sw-arsip.js v1.0.2 - MILIK /arsip: bersihkan cache UI lama + arahkan "/" ke /arsip
-// Riwayat: v1.0.2 cegah bentrok dengan fetch handler Maker Pro | v1.0.1 pindah ke folder arsip-sw/
+// sw-arsip.js v1.0.3 - MILIK /arsip: bersihkan cache UI lama + arahkan "/" ke /maker
+// Riwayat: v1.0.3 salinan lama /arsip dan /arsip.html ikut dibuang dari semua cache, pengalihan "/" kini ke /maker (alamat /arsip sudah dimatikan) | v1.0.2 cegah bentrok dengan fetch handler Maker Pro
 // Dipanggil dari sw.js lewat: importScripts('/arsip-sw/sw-arsip.js');  (kode Maker Pro tidak diubah)
 
 (function () {
@@ -7,7 +7,7 @@
   var AWALAN_CACHE_LAMA_ARSIP = [];
 
   // Halaman beranda lama yang harus dibuang dari SEMUA cache (Maker Pro memakai /maker.html, jadi aman)
-  var HALAMAN_LAMA = ['/', '/index.html', '/index'];
+  var HALAMAN_LAMA = ['/', '/index.html', '/index', '/arsip', '/arsip.html'];
 
   self.addEventListener('install', function () { self.skipWaiting(); });
 
@@ -28,7 +28,7 @@
       var wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       wins.forEach(function (w) {
         var p = new URL(w.url).pathname;
-        if (p === '/' || p === '/index.html') w.navigate('/arsip');
+        if (p === '/' || p === '/index.html') w.navigate('/maker');
       });
     })());
   });
@@ -39,7 +39,7 @@
     var p = new URL(req.url).pathname;
     if (p === '/' || p === '/index.html') {
       event.stopImmediatePropagation(); // handler Maker Pro tidak ikut jalan untuk "/"
-      event.respondWith(Response.redirect('/arsip', 302));
+      event.respondWith(Response.redirect('/maker', 302));
     }
   });
 })();
