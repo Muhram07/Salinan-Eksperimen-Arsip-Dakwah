@@ -1,13 +1,14 @@
 <!--
-Studio Poster Maker Pro - Update v3.0.0
+Studio Poster Maker Pro - Update v3.0.1
+
+v3.0.1: (butuh Worker v1.3.3)
+1. Daftar ID: kolom baru link akun dakwah Instagram (opsional), bisa dipajang/disembunyikan di profil; hobi juga bisa dipajang atau tidak.
+2. Fitur Edit Profil (data diubah 30 hari sekali, saklar pajang bebas), dikirim lewat antrean otomatis bila sinyal/server bermasalah.
+3. Kurma harian: sekali klaim sehari mendapat 3 kurma (bonus 7 hari beruntun tetap +1).
 
 v3.0.0: (tetap Worker v1.3.2)
 1. Perbaikan bug bar atas yang turun ke tengah layar di v2.9.9: pemblokir /arsip memakai document.write yang ternyata tidak menggantikan halaman (diabaikan browser saat halaman masih dimuat), sehingga blok "404" ikut disisipkan di atas Maker dan mendorong bar atas turun. Kini pemblokir menghentikan pemuatan (window.stop) lalu mengganti seluruh isi halaman dengan 404, sehingga Maker tidak dimuat sama sekali di alamat /arsip, /arsip.html, dan /arsip/...
 2. Tidak ada perubahan lain pada fitur Maker maupun Arsip. Syarat di luar file ini tetap satu: _redirects memuat aturan "/arsip /maker 200".
-
-v2.9.9: (tetap Worker v1.3.2)
-1. Pemblokir /arsip dipindahkan ke dalam file Maker ini (sebelumnya berupa pengalihan ke /maker); file 404.html, folder functions, dan perubahan sw-arsip.js tidak diperlukan lagi.
-2. Salinan cache lama /arsip dibuang dari semua cache setiap kali alamat itu terbuka.
 
 -->
 
@@ -2501,7 +2502,7 @@ if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip');
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v3.0.0';
+const APP_VERSION = 'v3.0.1';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -30006,7 +30007,7 @@ function _qmToggle(){
     if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
 })();
 </script>
-<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.0 (riwayat versi ada di komentar paling atas file) -->
+<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.1 (riwayat versi ada di komentar paling atas file) -->
 
 <!DOCTYPE html>
 <html lang="id">
@@ -31811,7 +31812,7 @@ function _qmToggle(){
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.0</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.1</span></div>
     </div>
     
     <⁣!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -32291,7 +32292,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><⁣/script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.0';
+        const APP_VERSION = 'v3.0.1';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -35981,11 +35982,12 @@ onmessage = async ({ data: { left, right } }) => {
         document.addEventListener('visibilitychange', function() { if (document.visibilityState === 'visible') infoKirim(); });
 
         function bukaDaftar(cb) {
-            const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama dan ID Anda.</p>' +
+            const o = sheet('<p class="s">Tanpa password dan tanpa Gmail. Akun dikenali dari browser dan perangkat ini. Data hanya dilihat admin; orang lain hanya melihat nama, ID, serta Instagram/hobi bila Anda memilih memajangnya.</p>' +
                 '<label>Nama tampilan</label><input id="kmN" maxlength="30">' +
                 '<label>Tanggal lahir</label><input id="kmT" type="date">' +
                 '<label>Jenis kelamin</label><select id="kmG"><option value="">Pilih...</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>' +
-                '<label>Hobi</label><input id="kmH" maxlength="60">' +
+                '<label>Hobi</label><input id="kmH" maxlength="60">' + cekPajang('kmHS', 'Pajang hobi di profil', 0) +
+                '<label>Link akun dakwah Instagram (opsional)</label><input id="kmI" maxlength="120" autocapitalize="none" autocomplete="off" placeholder="instagram.com/nama_akun atau @nama_akun">' + cekPajang('kmIS', 'Pajang di profil (anggota lain bisa membuka link)', 0) +
                 '<label>Kota / kabupaten</label><input id="kmK" maxlength="40">' +
                 '<label>Nomor WhatsApp aktif</label><input id="kmW" type="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx"><p class="s" style="margin:4px 0 0">Hanya dilihat admin, tidak tampil ke pengguna lain. Dipakai untuk verifikasi akun, untuk menghubungi Anda bila ada laporan penyalahgunaan seperti spam, ancaman, atau niat buruk, serta untuk keperluan blokir (banned) akun yang membuat masalah, kericuhan, atau melanggar adab di komunitas.</p>' +
                 '<label>Bermanhaj salaf?</label><select id="kmM"><option value="">Pilih...</option><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
@@ -35998,10 +36000,11 @@ onmessage = async ({ data: { left, right } }) => {
                 if (v('#kmN').trim().length < 2 || !v('#kmT')) return toast('Nama dan tanggal lahir wajib diisi');
                 if (v('#kmK').trim().length < 2) return toast('Isi kota atau kabupaten');
                 if (!/^(\+?62|0)\d{8,13}$/.test(v('#kmW').replace(/[\s-]/g, ''))) return toast('Nomor WhatsApp belum benar (contoh 08123456789)');
+                if (igUser(v('#kmI')) === null) return toast('Link Instagram belum benar (contoh instagram.com/nama_akun)');
                 const btn = this; if (btn.disabled) return; btn.disabled = true;
                 const baru = function() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); };
                 let rk = ''; try { rk = localStorage.getItem('kom_rk') || ''; if (!rk) { rk = baru(); localStorage.setItem('kom_rk', rk); } } catch (e) { rk = baru(); }
-                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), dev: devId(), rk: rk }, 30000);
+                const r = await api('/api/register', { nama: v('#kmN'), tgl: v('#kmT'), gender: v('#kmG'), hobi: v('#kmH'), manhaj: v('#kmM'), kota: v('#kmK'), wa: v('#kmW'), ig: igUser(v('#kmI')), sig: o.querySelector('#kmIS').checked ? 1 : 0, shob: o.querySelector('#kmHS').checked ? 1 : 0, dev: devId(), rk: rk }, 30000);
                 btn.disabled = false;
                 if (r.j && r.j.e === 'banned') return;
                 if (r.j && r.j.e === 'dup') return toast('Anda sudah terdaftar di perangkat ini, jadi ID tidak dibuat ganda. Ketuk "Sudah punya ID? Pulihkan", lalu isi ID dan tanggal lahir Anda.', 10000);
@@ -36493,7 +36496,7 @@ onmessage = async ({ data: { left, right } }) => {
             /* kurma */
             h += '<div class="kom-vc kr"><div class="kom-vh">Kurma Harian<span class="st on">' + (v.kurma || 0) + ' kurma</span><button type="button" class="kom-i" data-k="kinfo" aria-label="Penjelasan">?</button></div>' +
                 '<div class="kom-kc"><button type="button" class="kom-kic" data-k="kinfo" aria-label="Penjelasan kurma">' + kurmaSvg(54) + '</button><div><div class="kom-kn">' + (v.kurma || 0) + '<small>kurma</small></div><div class="kom-vl">Beruntun ' + (v.kstreak || 0) + ' hari - total didapat ' + (v.ktot || 0) + '</div></div></div>' +
-                '<button type="button" class="kom-go sm" data-k="claim"' + (v.kclaim ? ' disabled style="opacity:.55"' : '') + '>' + (v.kclaim ? 'Sudah diklaim hari ini - kembali besok' : 'Klaim kurma hari ini') + '</button>' +
+                '<button type="button" class="kom-go sm" data-k="claim"' + (v.kclaim ? ' disabled style="opacity:.55"' : '') + '>' + (v.kclaim ? 'Sudah diklaim hari ini - kembali besok' : 'Klaim 3 kurma hari ini') + '</button>' +
                 (v.tiers || []).map(function(t, i) { return '<div class="kom-kt"><span>' + t[0] + ' kurma = <b>' + t[1] + ' hari VIP</b></span><button type="button" class="kom-mini" data-k="tukar" data-t="' + i + '"' + ((v.kurma || 0) < t[0] ? ' disabled' : '') + '>Tukar</button></div>'; }).join('') +
                 '</div>';
             return h;
@@ -36535,7 +36538,7 @@ onmessage = async ({ data: { left, right } }) => {
         }
         async function kurmaKlaim(o, b) {
             b.disabled = true; const r = await api('/api/kurma', { act: 'claim' }); b.disabled = false;
-            if (r.j && r.j.ok) { toast('+' + r.j.got + ' kurma' + (r.j.got > 1 ? ' (bonus 7 hari beruntun)' : '')); vipTampil(o, r.j); return; }
+            if (r.j && r.j.ok) { toast('+' + r.j.got + ' kurma' + (r.j.got > 3 ? ' (termasuk bonus 7 hari beruntun)' : '')); vipTampil(o, r.j); return; }
             if (r.s === 0) return toast('Sinyal bermasalah, data aman. Coba lagi sebentar.');
             if (r.j && r.j.e === 'sudah') { toast('Kurma hari ini sudah diklaim, kembali besok'); vipSegar(o); return; }
             if (r.j && r.j.e === 'perangkat') return toast('Perangkat ini sudah dipakai klaim oleh akun lain hari ini');
@@ -36563,7 +36566,7 @@ onmessage = async ({ data: { left, right } }) => {
             sheet('<div style="margin:2px 0 10px">' + vkw('vip', 0, true) + '</div>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Centang biru</b> menandakan pengguna ini <b>member VIP Maker Pro</b>: langganan Studio Poster Maker Pro miliknya sedang aktif.</p>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Cara mendapatkannya</b></p>' +
-                '<p class="s">1. Berlangganan lewat admin: salin <b>ID Komunitas</b> di Profil Saya lalu kirim ke admin saat membeli.<br>2. Hadiah dari teman: sesama pengguna bisa mengirim hari VIP memakai ID Komunitas penerima (menu ketuk nama atau Profil Saya).<br>3. Tukar kurma harian: klaim 1 kurma tiap hari, lalu tukar dengan hari VIP.<br>4. Hadiah level sedekah: tiap kelipatan Level 10, owner memberi 10 hari VIP.</p>' +
+                '<p class="s">1. Berlangganan lewat admin: salin <b>ID Komunitas</b> di Profil Saya lalu kirim ke admin saat membeli.<br>2. Hadiah dari teman: sesama pengguna bisa mengirim hari VIP memakai ID Komunitas penerima (menu ketuk nama atau Profil Saya).<br>3. Tukar kurma harian: klaim 3 kurma tiap hari, lalu tukar dengan hari VIP.<br>4. Hadiah level sedekah: tiap kelipatan Level 10, owner memberi 10 hari VIP.</p>' +
                 '<p class="s" style="font-size:13px;color:#ddd"><b>Sistem</b></p>' +
                 '<p class="s">Centang muncul selama masa langganan masih berjalan dan <b>hilang otomatis</b> saat masa habis; muncul lagi bila VIP aktif kembali. Hari tambahan (dibeli, hadiah, kurma, level) menyambung ke sisa masa yang ada. Rincian waktu mulai, hari berjalan, dan sisa tersedia di Profil Saya. Saat mengirim hadiah, biaya 10% dipotong dari VIP pengirim saja; hari yang diterima teman tetap utuh.</p>' +
                 '<p class="s">Centang emas berkilau adalah owner, centang perak-biru adalah admin; keduanya berbeda dari member VIP.</p>', { title: 'Tentang Centang VIP', luar: true });
@@ -36577,10 +36580,10 @@ onmessage = async ({ data: { left, right } }) => {
         }
         function bukaInfoKurma() {
             sheet('<div style="margin:2px 0 8px;text-align:center">' + kurmaSvg(84) + '</div>' +
-                '<p class="s" style="font-size:13px;color:#ddd"><b>Kurma Harian</b> adalah tabungan kebiasaan baik: klaim <b>1 kurma setiap hari</b> di Profil Saya.</p>' +
+                '<p class="s" style="font-size:13px;color:#ddd"><b>Kurma Harian</b> adalah tabungan kebiasaan baik: klaim <b>3 kurma setiap hari</b> di Profil Saya.</p>' +
                 '<p class="s"><b>Bonus:</b> tiap kelipatan 7 hari berturut-turut tanpa terlewat, Anda mendapat +1 kurma tambahan. Bila terlewat sehari, hitungan beruntun mulai dari awal (kurma yang sudah terkumpul tidak hilang).</p>' +
                 '<p class="s"><b>Tukar hadiah VIP:</b> 30 kurma = 1 hari VIP; 100 kurma = 4 hari VIP; 365 kurma = 20 hari VIP. Hari langsung disambung ke langganan Anda.</p>' +
-                '<p class="s"><b>Aturan:</b> satu klaim per akun per hari, dan satu klaim per perangkat per hari. Hari dihitung mengikuti waktu Indonesia Barat (WIB). Sistem ini sengaja butuh waktu lama agar adil bagi pelanggan berbayar.</p>', { title: 'Tentang Kurma', luar: true });
+                '<p class="s"><b>Aturan:</b> satu klaim per akun per hari, dan satu klaim per perangkat per hari. Hari dihitung mengikuti waktu Indonesia Barat (WIB). Penukaran sengaja bertahap agar adil bagi pelanggan berbayar.</p>', { title: 'Tentang Kurma', luar: true });
         }
 
         /* ---------- hadiah VIP ---------- */
@@ -37160,17 +37163,85 @@ onmessage = async ({ data: { left, right } }) => {
             if (!el) { el = box.cloneNode(true); el.querySelectorAll('.kom-nh,.kom-ma,.kom-q,button,small').forEach(function(x) { x.remove(); }); }
             salin(el.textContent.trim(), t);
         }, true);
+        /* ---------- v3.0.1: Instagram, pajang data, edit profil (antrean kirim) ---------- */
+        const PF_JEDA = 30 * 864e5;
+        function igUser(v) {      /* '' = kosong, null = tidak valid */
+            v = String(v || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[\/?#]/)[0];
+            return !v ? '' : /^[A-Za-z0-9._]{1,30}$/.test(v) ? v : null;
+        }
+        function cekPajang(id, teks, on) { return '<label style="display:flex;gap:8px;align-items:center"><input id="' + id + '" type="checkbox" style="width:auto;margin:0"' + (on ? ' checked' : '') + '><span>' + teks + '</span></label>'; }
+        function pfInfo(el, j, milik) {
+            let h = '';
+            if (j.ig) h += '<p class="s">Instagram dakwah: <a href="https://instagram.com/' + encodeURIComponent(j.ig) + '" target="_blank" rel="noopener noreferrer" style="color:#D4AF37;font-weight:700">@' + esc(j.ig) + '</a>' + (milik && !j.sig ? ' (disembunyikan)' : '') + '</p>';
+            if (j.hobi) h += '<p class="s">Hobi: ' + esc(j.hobi) + (milik && !j.shob ? ' (disembunyikan)' : '') + '</p>';
+            el.innerHTML = h;
+        }
+        let pfSibuk = false, pfCoba = 0, pfTm = null, pfSelesai = null;
+        function pfAntre() { try { return JSON.parse(localStorage.getItem('kom_pq') || 'null') || pfMem; } catch (e) { return pfMem; } }
+        let pfMem = null;
+        function pfSet(v) { pfMem = v; try { if (v) localStorage.setItem('kom_pq', JSON.stringify(v)); else localStorage.removeItem('kom_pq'); } catch (e) {} }
+        async function pfKirim() {
+            const q = pfAntre(); if (!q || pfSibuk || !TK || !ME) return;
+            if (q.uid !== ME.uid) return pfSet(null);
+            clearTimeout(pfTm); pfSibuk = true;
+            const r = await api('/api/profedit', q.d, 20000); pfSibuk = false;
+            const baru = pfAntre(); if (baru && baru.t !== q.t) return pfKirim();      /* ada perubahan lebih baru saat mengirim */
+            const tunggu = r.j && r.j.e === 'tunggu';
+            if (r.s === 0 || r.s >= 500 || (r.s === 429 && !tunggu)) {      /* coba lagi: jeda berlipat + acak, maksimal 5 menit */
+                pfTm = setTimeout(pfKirim, Math.min(300000, 5000 * Math.pow(2, pfCoba++)) + Math.random() * 3000);
+                if (pfCoba === 1) toast('Perubahan masuk antrean, terkirim otomatis saat sambungan normal');
+                return;
+            }
+            if (r.s === 401) return;
+            pfCoba = 0; pfSet(null);
+            if (r.j && r.j.ok) { ME.nama = q.d.nama; C.me = ME; simpan(); toast('Profil tersimpan'); if (pfSelesai) pfSelesai(); return; }
+            toast(tunggu ? 'Data profil baru bisa diubah lagi ' + tgl(r.j.next) : r.j && r.j.e === 'wa' ? 'Nomor WhatsApp itu tidak bisa dipakai' : r.s === 404 ? 'Server belum diperbarui ke versi terbaru' : 'Data belum benar, periksa kembali', 8000);
+        }
+        window.addEventListener('online', pfKirim);
+        setTimeout(pfKirim, 9000);
+        function bukaEditProfil(j) {
+            const kunci = j.pnext > Date.now(), dis = kunci ? ' disabled' : '';
+            const isi = function(id, label, val, max) { return '<label>' + label + '</label><input id="' + id + '" maxlength="' + max + '" value="' + esc(val || '') + '"' + dis + '>'; };
+            const o = sheet('<p class="s">' + (kunci ? 'Data diri baru bisa diubah lagi <b>' + tgl(j.pnext) + '</b>. Pilihan pajang tetap bisa diubah kapan saja.' : 'Data diri hanya bisa diubah <b>30 hari sekali</b>. Pilihan pajang bebas diubah kapan saja.') + '</p>' +
+                isi('peN', 'Nama tampilan', j.nama, 30) + isi('peH', 'Hobi', j.hobi, 60) + cekPajang('peHS', 'Pajang hobi di profil', j.shob) +
+                isi('peI', 'Link akun dakwah Instagram', j.ig ? 'instagram.com/' + j.ig : '', 120) + cekPajang('peIS', 'Pajang di profil (anggota lain bisa membuka link)', j.sig) +
+                isi('peK', 'Kota / kabupaten', j.kota, 40) + isi('peW', 'Nomor WhatsApp (hanya dilihat admin)', j.wa, 18) +
+                '<label>Bermanhaj salaf?</label><select id="peM"' + dis + '><option value="ya">Ya</option><option value="belajar">Sedang belajar</option><option value="bukan">Belum</option></select>' +
+                '<button type="button" class="kom-go" id="peS">Simpan perubahan</button>', { title: 'Edit Profil' });
+            const $v = function(i) { return o.querySelector(i); };
+            $v('#peM').value = j.manhaj || 'belajar';
+            $v('#peS').onclick = function() {
+                const d = { nama: $v('#peN').value.trim(), hobi: $v('#peH').value.trim(), ig: igUser($v('#peI').value), kota: $v('#peK').value.trim(), wa: $v('#peW').value.replace(/\D/g, '').replace(/^0/, '62'), manhaj: $v('#peM').value, sig: $v('#peIS').checked ? 1 : 0, shob: $v('#peHS').checked ? 1 : 0 };
+                if (d.ig === null) return toast('Link Instagram belum benar');
+                const ubah = ['nama', 'hobi', 'ig', 'kota', 'wa', 'manhaj'].filter(function(k) { return d[k] !== (j[k] || (k === 'manhaj' ? 'belajar' : '')); });
+                if (!ubah.length && d.sig === (j.sig ? 1 : 0) && d.shob === (j.shob ? 1 : 0)) return toast('Tidak ada yang berubah');
+                if (ubah.indexOf('nama') >= 0 && d.nama.length < 2) return toast('Nama minimal 2 huruf');
+                if (ubah.indexOf('kota') >= 0 && d.kota.length < 2) return toast('Isi kota atau kabupaten');
+                if (ubah.indexOf('wa') >= 0 && !/^62\d{8,13}$/.test(d.wa)) return toast('Nomor WhatsApp belum benar');
+                if (ubah.length && !confirm('Simpan? Data diri baru bisa diubah lagi 30 hari kemudian.')) return;
+                pfSet({ uid: ME.uid, t: Date.now(), d: d }); pfCoba = 0; o.tutup();
+                pfSelesai = function() { document.querySelectorAll('.kom-ov').forEach(function(x) { if (x.querySelector('#pfV')) { x.tutup(); bukaProfil(); } }); };
+                pfKirim();
+            };
+        }
+
         async function profil(o, uid, milik) {
             const w = document.createElement('div'); w.style.cssText = 'text-align:center;margin:4px 0 12px';
             w.innerHTML = '<img alt="Foto profil" style="width:112px;height:112px;border-radius:50%;object-fit:cover;border:2px solid #D4AF37;cursor:pointer" hidden><p class="s" style="white-space:pre-wrap;word-break:break-word"></p>';
             o.querySelector('.kom-bd').prepend(w);
             const img = w.querySelector('img'), bio = w.querySelector('p');
-            const r = await api('/api/profile?uid=' + encodeURIComponent(uid));
+            const r = await api('/api/profile?d=1&uid=' + encodeURIComponent(uid));
             if (!r.j.ok) { bio.textContent = 'Foto dan bio belum bisa dimuat.'; return; }
             if (r.j.foto) { img.src = r.j.foto; img.hidden = false; avCacheDari(uid, r.j.foto); }
             bio.textContent = r.j.bio || 'Belum ada bio.';
             img.onclick = function() { const z = sheet('<img alt="Foto profil" style="display:block;width:min(100%,320px);aspect-ratio:1;border-radius:50%;object-fit:cover;margin:auto">', { title: 'Foto Profil', luar: true }); z.querySelector('.kom-bd img').src = img.src; };
+            const inf = document.createElement('div'); pfInfo(inf, r.j, milik); w.appendChild(inf);
             if (!milik) return;
+            if ('pnext' in r.j) {
+                const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'kom-go sm'; eb.textContent = 'Edit profil';
+                eb.onclick = function() { if (pfAntre()) { pfKirim(); return toast('Perubahan sebelumnya masih dalam antrean'); } bukaEditProfil(r.j); };
+                w.appendChild(eb);
+            }
             const f = document.createElement('div');
             if (r.j.next > Date.now()) { f.innerHTML = '<p class="s">Foto/bio bisa diubah lagi ' + tgl(r.j.next) + '.</p>'; w.appendChild(f); return; }
             f.innerHTML = '<label>Foto profil</label><input type="file" accept="image/*"><label>Bio (maks 150 huruf)</label><textarea maxlength="150"></textarea><button type="button" class="kom-go">Simpan profil</button><p class="s">Hanya bisa diubah 2 minggu sekali.</p>';
