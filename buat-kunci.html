@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Buat Kunci Izin VIP</title>
+<style>body{font:15px sans-serif;background:#111;color:#eee;padding:16px}textarea{width:100%;box-sizing:border-box;height:90px}button,input{font-size:15px;padding:10px;margin:6px 0}</style></head><body>
+<h3>1. Buat pasangan kunci (sekali saja)</h3><button id="b">Buat Kunci</button>
+<p>PRIVAT: hanya untuk secret Cloudflare IZIN_PRIVATE_KEY. Jangan disimpan di GitHub atau chat.</p><textarea id="pv" readonly></textarea>
+<p>PUBLIK (aman dibagikan):</p><textarea id="pb"></textarea>
+<h3>2. Pasang kunci publik ke maker.html</h3><input type="file" id="f" accept=".html">
+<script>
+const $=i=>document.getElementById(i),b64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
+$('b').onclick=async()=>{if($('pv').value)return;const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);$('pv').value=b64(await crypto.subtle.exportKey('pkcs8',k.privateKey));$('pb').value=b64(await crypto.subtle.exportKey('raw',k.publicKey))};
+$('f').onchange=async e=>{const file=e.target.files[0],p=$('pb').value.trim();if(!file)return;if(!/^[A-Za-z0-9+\/]{86,}=*$/.test(p)){alert('Kunci publik belum ada');return}
+const t=await file.text(),re=/const IZIN_PUBLIC_KEY = '[^']*';/;if(!re.test(t)){alert('Bukan maker.html v3.0.3');return}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t.replace(re,"const IZIN_PUBLIC_KEY = '"+p+"';")],{type:'text/html'}));a.download='maker.html';a.click()};
+</script></body></html>
