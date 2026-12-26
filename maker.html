@@ -1,14 +1,13 @@
 <!--
-Studio Poster Maker Pro - Update v3.0.1
+Studio Poster Maker Pro - Update v3.0.2
+
+v3.0.2: (butuh Worker v1.3.4)
+1. Jumlah Anggota Komunitas di sidebar kini hanya memakai satu sumber resmi (sama dengan panel admin), tidak lagi berubah-ubah.
 
 v3.0.1: (butuh Worker v1.3.3)
 1. Daftar ID: kolom baru link akun dakwah Instagram (opsional), bisa dipajang/disembunyikan di profil; hobi juga bisa dipajang atau tidak.
 2. Fitur Edit Profil (data diubah 30 hari sekali, saklar pajang bebas), dikirim lewat antrean otomatis bila sinyal/server bermasalah.
 3. Kurma harian: sekali klaim sehari mendapat 3 kurma (bonus 7 hari beruntun tetap +1).
-
-v3.0.0: (tetap Worker v1.3.2)
-1. Perbaikan bug bar atas yang turun ke tengah layar di v2.9.9: pemblokir /arsip memakai document.write yang ternyata tidak menggantikan halaman (diabaikan browser saat halaman masih dimuat), sehingga blok "404" ikut disisipkan di atas Maker dan mendorong bar atas turun. Kini pemblokir menghentikan pemuatan (window.stop) lalu mengganti seluruh isi halaman dengan 404, sehingga Maker tidak dimuat sama sekali di alamat /arsip, /arsip.html, dan /arsip/...
-2. Tidak ada perubahan lain pada fitur Maker maupun Arsip. Syarat di luar file ini tetap satu: _redirects memuat aturan "/arsip /maker 200".
 
 -->
 
@@ -2502,7 +2501,7 @@ if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip');
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v3.0.1';
+const APP_VERSION = 'v3.0.2';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -30007,7 +30006,7 @@ function _qmToggle(){
     if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
 })();
 </script>
-<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.1 (riwayat versi ada di komentar paling atas file) -->
+<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.2 (riwayat versi ada di komentar paling atas file) -->
 
 <!DOCTYPE html>
 <html lang="id">
@@ -31812,7 +31811,7 @@ function _qmToggle(){
         <span class="circuit-line right"></span>
         <div class="developer-title">Digital Dakwah Developer</div>
         <div class="brand-divider"></div>
-        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.1</span></div>
+        <div class="app-ver-badge" title="Versi Arsip Dakwah"><span class="avb-dot"></span><span class="avb-label">Versi</span><span class="avb-num" id="appVersionDisplay">v3.0.2</span></div>
     </div>
     
     <⁣!-- SEGMENTED MODE SWITCHER SINGLE HEAD -->
@@ -32292,7 +32291,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><⁣/script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.1';
+        const APP_VERSION = 'v3.0.2';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
@@ -37107,39 +37106,33 @@ onmessage = async ({ data: { left, right } }) => {
         window.komPV = { ada: function() { return !!ME; }, login: function(cb) { return perluLogin(cb); }, toast: toast };
 
         /* ---------- jumlah anggota komunitas (sidebar) ---------- */
-        let noEp = 0, lastCnt = 0, joined = false, turunN = -1; try { noEp = +localStorage.getItem('kom_noep') || 0; } catch (e) {}
-        function gambarJumlah() { const e = document.getElementById('komCountN'); if (e) e.textContent = (C.cn != null) ? Number(C.cn).toLocaleString('id-ID') : '\u2013'; }
+        /* v3.0.2: satu sumber saja = GET /api/usercount (sama persis dengan "Pengguna" di panel admin). Gagal = angka resmi terakhir dipertahankan lalu dicoba lagi. */
+        let lastCnt = 0, cntSibuk = false, cntUlang = false, cntGagal = 0, cntT = 0;
+        delete C.cn; try { localStorage.removeItem('kom_noep'); } catch (e) {}      /* buang angka & penanda cadangan versi lama */
+        function gambarJumlah() { const e = document.getElementById('komCountN'); if (e) e.textContent = (C.cnt != null) ? Number(C.cnt).toLocaleString('id-ID') : '\u2013'; }
         async function muatJumlah() {
-            lastCnt = Date.now(); let n = null, resmi = false;
-            if (Date.now() - noEp > 600000) {                      /* jalur resmi: GET /api/usercount -> {n:...} bila Worker menyediakannya */
-                const r = await api('/api/usercount');
-                const v = r.j ? (r.j.n != null ? r.j.n : (r.j.total != null ? r.j.total : r.j.count)) : null;
-                if (r.s === 200 && typeof v === 'number') { n = v; resmi = true; }
-                else { noEp = Date.now(); try { localStorage.setItem('kom_noep', String(noEp)); } catch (e) {} }
-            }
-            if (n === null) {                                          /* cadangan: tiap anggota tercatat satu kali lewat jalur suka */
-                const r2 = await api('/api/stats', { ids: [MEMBER_KEY] }), s = r2.j && r2.j[MEMBER_KEY];
-                if (r2.s === 200 && s && typeof s.l === 'number' && isFinite(s.l)) {      /* v2.9.0: balasan kosong/ragu tidak dipakai (dulu terbaca 0 lalu +1 = 1) */
-                    const l = Math.max(0, Math.floor(s.l)), sudah = !!s.m;
-                    n = l;
-                    if (!STAT[MEMBER_KEY]) STAT[MEMBER_KEY] = { l: l, c: 0, m: sudah ? 1 : 0 };
-                    if (ME && !sudah && !joined) { joined = true; setLokal(MEMBER_KEY, 1); n = l + 1; qSinkron(MEMBER_KEY); }
-                }
-            }
-            if (n !== null) {
-                if (!resmi && C.cn > 0 && n < C.cn) {                /* turun mendadak: terima hanya bila dua kali berturut-turut sama */
-                    if (turunN !== n) { turunN = n; setTimeout(muatJumlah, 5000); return; }
-                }
-                turunN = -1; C.cn = n; simpan(); gambarJumlah();
+            if (cntSibuk) { cntUlang = true; return; }
+            cntSibuk = true; lastCnt = Date.now(); clearTimeout(cntT);
+            try {
+                const r = await api('/api/usercount'), n = r.s === 200 && r.j ? r.j.n : null;
+                if (typeof n === 'number' && n >= 0) { cntGagal = 0; C.cnt = n; simpan(); gambarJumlah(); }
+                else if (cntGagal < 5) cntT = setTimeout(muatJumlah, 3000 * Math.pow(2, cntGagal++));
+            } finally {
+                cntSibuk = false;
+                if (cntUlang) { cntUlang = false; setTimeout(muatJumlah, 300); }
             }
         }
+        function segarJumlah(jeda) { if (!document.hidden && Date.now() - lastCnt > jeda) { cntGagal = 0; muatJumlah(); } }
+        document.addEventListener('visibilitychange', function() { segarJumlah(10000); });
+        window.addEventListener('online', function() { segarJumlah(0); });
+        setInterval(function() { if (window.sbBuka) segarJumlah(25000); }, 30000);
         function segarkanSemua() {
             if (rowIO) document.querySelectorAll('.kom-row').forEach(function(r) { rowIO.unobserve(r); rowIO.observe(r); });
             else document.querySelectorAll('.kom-row').forEach(function(r) { antri.add(r.dataset.id); antri.add('sv_' + r.dataset.id); });
-            jadwalStat(); joined = false; muatJumlah();
+            jadwalStat(); muatJumlah();
         }
         gambarJumlah(); setTimeout(muatJumlah, 1500);
-        (function() { const bm = document.getElementById('btnOpenMenu'); if (bm) bm.addEventListener('click', function() { gambarJumlah(); if (Date.now() - lastCnt > 10000) muatJumlah(); }); })();
+        (function() { const bm = document.getElementById('btnOpenMenu'); if (bm) bm.addEventListener('click', function() { gambarJumlah(); segarJumlah(3000); }); })();
 
         /* ---------- sisipkan tombol Suka & Komentar ke kartu dan jendela detail (tanpa mengubah logika render lama) ---------- */
         function baris(id) {
