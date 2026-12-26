@@ -1,13 +1,12 @@
 <!--
-Studio Poster Maker Pro - Update v3.0.2
+Studio Poster Maker Pro - Update v3.0.3
+
+v3.0.3: (butuh Worker v1.3.5)
+1. Kunci voucher dihapus dari aplikasi; voucher hanya diperiksa Worker.
+2. VIP offline memakai surat izin bertanda tangan digital (7 hari, diperbarui otomatis saat online); status VIP/banned ditentukan Worker.
 
 v3.0.2: (butuh Worker v1.3.4)
 1. Jumlah Anggota Komunitas di sidebar kini hanya memakai satu sumber resmi (sama dengan panel admin), tidak lagi berubah-ubah.
-
-v3.0.1: (butuh Worker v1.3.3)
-1. Daftar ID: kolom baru link akun dakwah Instagram (opsional), bisa dipajang/disembunyikan di profil; hobi juga bisa dipajang atau tidak.
-2. Fitur Edit Profil (data diubah 30 hari sekali, saklar pajang bebas), dikirim lewat antrean otomatis bila sinyal/server bermasalah.
-3. Kurma harian: sekali klaim sehari mendapat 3 kurma (bonus 7 hari beruntun tetap +1).
 
 -->
 
@@ -2501,7 +2500,7 @@ if(location.hash==='#arsip')document.documentElement.classList.add('spm-arsip');
 
 <script>
 /* v1.6.7: satu sumber versi (sinkron dengan catatan atas file) */
-const APP_VERSION = 'v3.0.2';
+const APP_VERSION = 'v3.0.3';
 const TABLE_DEFAULT_PAD_X = 32; // jarak kiri-kanan teks dalam kotak tabel (bawaan, px kanvas) 
 const STORAGE_KEY='MAKER_STUDIO_ACTIVE_PROJ_V8';
 const CURRENT_PROJ_ID_KEY='MAKER_STUDIO_CURRENT_ID_V8';
@@ -23144,7 +23143,73 @@ const TRIAL_DURATION = 7 * 60 * 1000;
 const LIC_KEY = 'MAKER_PRO_LICENSE_V2';
 const INSTALL_TIME_KEY = 'MAKER_PRO_INSTALL_TIME';
 const GITHUB_REPO_API = 'https://api.github.com/repos/Muhram07/Salinan-Eksperimen-Arsip-Dakwah/commits?per_page=1';
-const SECRET_KEY_VOUCHER = "MAKER_PRO_SECRET_KEY_2026"; 
+/* v3.0.3: surat izin VIP. Isi HANYA kunci PUBLIK (lewat buat-kunci.html). Kosong = surat izin belum diberlakukan */
+const IZIN_PUBLIC_KEY = 'BNyxuLdKc3T+jDwZ8VHjbNBFTq66n2NN/3BtlPAl2MaOoF/SfOcJwNPnn/H27A4MSp4u7lLTj84i+R+T9UQ9N+0=';
+const IZIN_KEY = 'MAKER_PRO_IZIN_V1';
+const IZIN_RILIS = Date.UTC(2026, 11, 28);      /* lisensi lama = aktif sebelum tanggal ini */
+const IZIN_BATAS_LAMA = Date.UTC(2027, 0, 10);  /* masa peralihan lisensi yang belum punya surat */
+const IZIN_PERLU = 'Surat izin VIP perlu diperbarui. Sambungkan internet sebentar (pastikan tanggal HP otomatis), akses akan terbuka sendiri.';
+
+async function bacaIzin(t) {
+    try {
+        const [p, s] = String(t).split('.');
+        const un = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        const kunci = await crypto.subtle.importKey('raw', un(IZIN_PUBLIC_KEY), { name:'ECDSA', namedCurve:'P-256' }, false, ['verify']);
+        if (!await crypto.subtle.verify({ name:'ECDSA', hash:'SHA-256' }, kunci, un(s), new TextEncoder().encode(p))) return null;
+        return JSON.parse(new TextDecoder().decode(un(p)));
+    } catch(e) { return null; }
+}
+async function simpanIzin(t) {
+    if (!t || !IZIN_PUBLIC_KEY) return false;
+    const p = await bacaIzin(t);
+    if (!p || p.dev !== getStoredDeviceId()) return false;
+    localStorage.setItem(IZIN_KEY, JSON.stringify({ t: t, last: Date.now() }));
+    return true;
+}
+/* '' = boleh masuk; selain itu pesan untuk dinding langganan */
+async function alasanIzin(lic) {
+    if (!IZIN_PUBLIC_KEY) return '';
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(IZIN_KEY) || 'null'); } catch(e) {}
+    const p = s ? await bacaIzin(s.t) : null;
+    const cocok = p && p.dev === getStoredDeviceId() && (!lic.uid || p.uid === lic.uid);
+    if (cocok && p.ban) return 'Akun Anda dibanned admin.';
+    const tanpaCatatan = lic.voucher && !lic.synced;
+    /* lisensi lama yang tidak tercatat di server tidak bisa dibedakan asli/palsu: dibiarkan sampai habis (maks. 1 tahun) */
+    if (tanpaCatatan && lic.activationTime < IZIN_RILIS && lic.expireTime - lic.activationTime <= 366 * 864e5) return '';
+    if (!s) return (!tanpaCatatan && Date.now() < IZIN_BATAS_LAMA) ? '' : IZIN_PERLU;
+    if (!cocok) return IZIN_PERLU;
+    if (!p.vip) return 'Masa VIP akun Anda sudah habis atau dicabut.';
+    const kini = Date.now();
+    if (kini >= p.exp || kini < p.iat - 864e5 || kini < s.last - 36e5) return IZIN_PERLU;
+    if (kini > s.last) { s.last = kini; localStorage.setItem(IZIN_KEY, JSON.stringify(s)); }
+    return '';
+}
+function bukaAkses() {
+    document.getElementById('subscriptionWall').style.display = 'none';
+    document.getElementById('trialStartModal').classList.remove('active');
+    if (isTrialMode) {
+        isTrialMode = false;
+        clearInterval(trialTimerInterval);
+        document.getElementById('trialTimerDisplay').style.display = 'none';
+        showToast('VIP aktif. Selamat berkarya!');
+    }
+}
+async function periksaIzin() {
+    if (!window.__licSiap || !IZIN_PUBLIC_KEY) return;
+    let lic = null;
+    try { lic = JSON.parse(localStorage.getItem(LIC_KEY) || 'null'); } catch(e) {}
+    if (!lic || lic.deviceId !== getStoredDeviceId() || Date.now() > lic.expireTime) return;
+    const komId = getKomId();
+    if (komId && lic.uid && lic.uid !== komId) return;
+    const alasan = await alasanIzin(lic);
+    if (alasan) {
+        if (!isTrialMode) { window.__dindingIzin = true; showSubscriptionWall(alasan); }
+    } else if (window.__dindingIzin) {
+        window.__dindingIzin = false;
+        bukaAkses();
+    }
+}
 
 function generateDeviceId() {
     const nav = window.navigator;
@@ -23212,18 +23277,6 @@ function copyKomId() {
 
 function showIdInfo() {
     alert("INFO ID KOMUNITAS:\n\nID Komunitas adalah satu identitas untuk langganan, hadiah, pertemanan, dan chat. ID ini dibuat di halaman Arsip Dakwah (Profil Saya).\n\nKirim ID ini ke Admin saat membeli langganan. Kode voucher hanya bisa dipakai oleh ID tersebut, satu kali.\n\nPindah HP? Pulihkan ID yang sama di Arsip Dakwah, lalu hubungi Admin untuk voucher baru.");
-}
-
-async function createSignature(text) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(text);
-    const keyMaterial = await crypto.subtle.importKey(
-        "raw", encoder.encode(SECRET_KEY_VOUCHER),
-        { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
-    );
-    const signature = await crypto.subtle.sign("HMAC", keyMaterial, data);
-    const hashArray = Array.from(new Uint8Array(signature));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').substring(0, 8).toUpperCase();
 }
 
 async function checkDeadMansSwitch() {
@@ -23448,6 +23501,7 @@ async function verifyLicenseStatus() {
     if(isOwnerInactive) {
         return; 
     }
+    window.__licSiap = true;
 
     const deviceId = getStoredDeviceId();
     let installTime = localStorage.getItem(INSTALL_TIME_KEY);
@@ -23479,6 +23533,7 @@ async function verifyLicenseStatus() {
                     return;
                 }
             }
+            await periksaIzin();
             return; 
         } catch(e) {
             localStorage.removeItem(LIC_KEY);
@@ -23590,21 +23645,7 @@ async function redeemVoucher() {
         return;
     }
 
-    const durationDays = parseInt(parts[1]);
-    const deadlineHex = parts[2];
-    const salt = parts[3];
-    const providedSig = parts[4];
-
-    if(isNaN(durationDays) || durationDays <= 0) {
-        alert("Kode voucher tidak valid (Durasi salah)!");
-        return;
-    }
-
-    const deadlineTime = parseInt(deadlineHex, 16) * 1000;
-    if(Date.now() > deadlineTime) {
-        alert("VOUCHER HANGUS!\nBatas waktu klaim untuk voucher ini sudah melewati tenggat yang ditentukan oleh Admin.");
-        return;
-    }
+    const durationDays = parseInt(parts[1], 10); /* sah/tidaknya diputuskan Worker */
 
     const komId = getKomId();
     if(!komId) {
@@ -23612,21 +23653,6 @@ async function redeemVoucher() {
         return;
     }
     const deviceId = getStoredDeviceId();
-    /* voucher baru terikat ID Komunitas; voucher terbitan lama (belum dipakai) masih terikat perangkat */
-    let cocok = providedSig === await createSignature(`${durationDays}-${komId}-${deadlineHex}-${salt}`);
-    if(!cocok) cocok = providedSig === await createSignature(`${durationDays}-${deviceId}-${deadlineHex}-${salt}`);
-
-    if(!cocok) {
-        alert("VOUCHER DITOLAK!\nKode tidak valid, telah dimanipulasi, atau bukan ditujukan untuk ID Komunitas " + komId + ".");
-        return;
-    }
-
-    let usedVouchers = JSON.parse(localStorage.getItem('USED_VOUCHERS_LOG') || '[]');
-    if(usedVouchers.includes(input)) {
-        alert("VOUCHER SUDAH DIPAKAI!\nVoucher ini sudah pernah Anda gunakan sebelumnya.");
-        return;
-    }
-    
     /* klaim dicatat server dulu agar satu kode hanya bisa dipakai satu kali */
     const tombol = document.getElementById('btnAktivasi');
     redeemVoucher.busy = true;
@@ -23674,6 +23700,7 @@ async function redeemVoucher() {
     };
 
     localStorage.setItem(LIC_KEY, JSON.stringify(licenseData));
+    await simpanIzin(j.izin);
     
     alert(`AKTIVASI BERHASIL!\n\nLisensi berhasil diikat ke ID Komunitas ${komId}.\nDurasi Aktif: ${durationDays} Hari.`);
     document.getElementById('subscriptionWall').style.display = 'none';
@@ -23681,11 +23708,14 @@ async function redeemVoucher() {
     isTrialMode = false;
     clearInterval(trialTimerInterval);
     document.getElementById('trialTimerDisplay').style.display = 'none';
+    await periksaIzin();
 }
 
 /* v2.9.3: cek pencabutan VIP + detak status online */
 async function cekServer() {
-    if(document.hidden || !navigator.onLine || window.__spmDiArsip) return;
+    if(document.hidden || window.__spmDiArsip) return;
+    await periksaIzin();
+    if(!navigator.onLine) return;
     const API = 'https://arsip-users.mnursurisma.workers.dev';
     try {
         const tk = localStorage.getItem('kom_tk'), fp = localStorage.getItem('kom_fp');
@@ -23695,13 +23725,15 @@ async function cekServer() {
         const res = await fetch(API + '/api/vredeem', { method:'POST', body: JSON.stringify({ code: lic.voucher, uid: lic.uid || getKomId(), dev: lic.deviceId, act: lic.activationTime }) });
         const j = await res.json();
         if(j && j.e === 'dicabut') { localStorage.removeItem(LIC_KEY); showSubscriptionWall('Langganan VIP Anda telah dicabut admin.'); lic = null; }
+        else if(j && await simpanIzin(j.izin)) await periksaIzin();
         }
         /* v2.9.4: masa VIP akun di server (hadiah, kurma, level, + Hari admin) */
         const id = akunKomId();
-        if(!tk || !fp || !id || (lic && lic.voucher && !lic.synced)) return;
-        const rv = await fetch(API + '/api/vip?_t=' + Date.now(), { cache:'no-store', headers:{'x-tk':tk,'x-fp':fp} });
+        if(!tk || !fp || !id) return;
+        const rv = await fetch(API + '/api/vip?dev=' + encodeURIComponent(getStoredDeviceId()) + '&_t=' + Date.now(), { cache:'no-store', headers:{'x-tk':tk,'x-fp':fp} });
         const v = await rv.json();
-        if(!rv.ok || !v.now) return;
+        if(await simpanIzin(v.izin)) await periksaIzin();
+        if(!rv.ok || !v.now || (lic && lic.voucher && !lic.synced)) return;
         if(v.active) {
             const habis = v.manual ? Date.now() + 3650 * 864e5 : Date.now() + (v.end - v.now);
             localStorage.setItem(LIC_KEY, JSON.stringify({ server:1, synced:1, uid:id, deviceId:getStoredDeviceId(), activationTime:v.lstart || Date.now(), expireTime:habis }));
@@ -30006,7 +30038,7 @@ function _qmToggle(){
     if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',function(){ seen.forEach(fit); });
 })();
 </script>
-<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.2 (riwayat versi ada di komentar paling atas file) -->
+<script type="text/plain" id="spmArsipSrc"><⁣!-- Arsip Dakwah Manhaj Salaf - dimuat di dalam Maker v3.0.3 (riwayat versi ada di komentar paling atas file) -->
 
 <!DOCTYPE html>
 <html lang="id">
@@ -32291,7 +32323,7 @@ onmessage = async ({ data: { left, right } }) => {
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"><⁣/script>
     <script>
         /* v2.5.1: nomor versi arsip (disamakan dengan Maker Pro) */
-        const APP_VERSION = 'v3.0.2';
+        const APP_VERSION = 'v3.0.3';
         (function(){ const v = document.getElementById('appVersionDisplay'); if (v) v.textContent = APP_VERSION; })();
         /* v2.6.2: animasi jam pasir mengikuti detik (0-59), terbalik tiap menit */
         let _hgPrev = -1;
