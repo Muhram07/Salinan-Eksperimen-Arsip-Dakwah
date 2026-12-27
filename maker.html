@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v4 (3.0.7): di browser Instagram/Facebook/TikTok, pengguna baru diarahkan ke Chrome sebelum isi data.
-v3 (3.0.6): sidik perangkat dikunci, formulir daftar tidak muncul lagi untuk yang sudah punya akun, daftar aman diulang saat sinyal buruk. -->
+v5 (3.0.8): Arsip jadi beranda (/maker#arsip), penegasan buat akun harus di Chrome.
+v4 (3.0.7): di browser Instagram/Facebook/TikTok, pengguna baru diarahkan ke Chrome sebelum isi data. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -16,8 +16,9 @@ v3 (3.0.6): sidik perangkat dikunci, formulir daftar tidak muncul lagi untuk yan
 <div id="g" hidden>
 <button id="gc">Buka di Chrome</button>
 <button id="gs">Salin tautan</button>
-<p id="gp">Kalau Chrome tidak terbuka, ketuk ⋮ atau ⋯ di kanan atas lalu pilih “Buka di Chrome” / “Buka di browser”.</p>
-<button id="gl">Tetap daftar di browser ini</button>
+<p id="gp">Jika muncul peringatan keluar aplikasi, pilih <b>LANJUTKAN</b>. Kalau Chrome tidak terbuka, ketuk ⋮ atau ⋯ di kanan atas lalu pilih “Buka di Chrome” / “Buka di browser”.</p>
+<p>Beda browser dianggap beda akun. Tombol di bawah hanya untuk yang benar-benar sudah di Chrome.</p>
+<button id="gl" style="background:none;border:1px solid #D4AF37;color:#D4AF37">Tetap di sini, saya sudah di Chrome</button>
 </div>
 <button id="u" hidden>Coba lagi</button>
 <div id="f">
@@ -26,6 +27,7 @@ v3 (3.0.6): sidik perangkat dikunci, formulir daftar tidak muncul lagi untuk yan
 <ul><li>Unduh konten dakwah, beri suka dan komentar</li><li>Edit poster dan video</li><li>Pisahkan suara orang dan alat musik</li><li>Tetap bisa dibuka offline setelah masuk</li></ul>
 <div class="c">Data dipakai untuk akun dan profil komunitas. <b>Nomor WA hanya dilihat admin.</b> Hobi dan Instagram tampil hanya jika Anda centang. Demi keamanan, info perangkat dan lokasi (jika diizinkan) juga dicatat. Kami tidak meminta kata sandi Instagram, OTP, atau data bank. Akun gratis; sebagian fitur lanjutan memerlukan VIP.</div>
 <div id="reg">
+<div class="c"><b>Buat akun wajib di Chrome.</b> Pakai Chrome yang sama seterusnya, karena beda browser dianggap beda akun.</div>
 <label>Nama tampilan<input id="nama" type="text" ></label>
 <label>Tanggal lahir (untuk pemulihan akun)<input id="tgl" type="date" ></label>
 <label>Jenis<select id="gender"><option value="L">Ikhwan</option><option value="P">Akhwat</option></select></label>
@@ -74,7 +76,8 @@ let FP='';
 const API="https://arsip-users.mnursurisma.workers.dev",$=i=>document.getElementById(i),ls=k=>localStorage.getItem(k)||'';
 const db=new Promise((y,n)=>{const q=indexedDB.open('spm-kode',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>y(q.result);q.onerror=n});
 const idb=async(fn,...a)=>{const d=await db;return new Promise((y,n)=>{const t=d.transaction('s','readwrite'),q=t.objectStore('s')[fn](...a);t.oncomplete=()=>y(q.result);t.onerror=n})};
-async function jalan(html){if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));document.open();document.write(html);document.close()}
+async function jalan(html){if(document.readyState!=='complete')await new Promise(r=>addEventListener('load',r));
+  if(!location.hash)history.replaceState(history.state,'',location.pathname+location.search+'#arsip');document.open();document.write(html);document.close()}
 async function kirim(minta){await fpReady;const lama=ls('kom_fp')||FP;let fp=lama,r=await minta(fp);
   if((r.status===401||r.status===403)&&lama!==FP){const r2=await minta(FP);if(r2.ok){fp=FP;r=r2}}return{r,fp}}
 async function ambil(v){const{r,fp}=await kirim(f=>fetch(API+'/api/kode?v='+v,{cache:'no-store',headers:{'x-tk':ls('kom_tk'),'x-fp':f}}));
@@ -94,7 +97,7 @@ async function mulai(){let c;try{c=await idb('get','k')}catch(e){}
 const dalamApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|musical_ly|TikTok|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
 function keChrome(){const tanpa=location.host+location.pathname+location.search;
   location.href=/Android/i.test(navigator.userAgent)?'intent://'+tanpa+'#Intent;scheme=https;package=com.android.chrome;end':'googlechromes://'+tanpa}
-function gerbang(){$('m').textContent='Anda sedang di browser bawaan aplikasi. Buka di Chrome dulu supaya akun tersimpan aman.';$('f').style.display='none';$('g').hidden=false;
+function gerbang(){$('m').textContent='Anda sedang di browser bawaan aplikasi. Buka website ini di Chrome agar data Anda aman dan tidak membuat akun ganda. Akun wajib dibuat di Chrome.';$('f').style.display='none';$('g').hidden=false;
   try{if(/Android/i.test(navigator.userAgent)&&!sessionStorage.getItem('oto')){sessionStorage.setItem('oto','1');keChrome()}}catch(e){}}
 $('gc').onclick=keChrome;
 $('gs').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>{$('gs').textContent='Tautan disalin'}).catch(()=>{prompt('Salin tautan ini:',location.href)});
