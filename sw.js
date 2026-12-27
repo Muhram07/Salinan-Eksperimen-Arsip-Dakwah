@@ -1,8 +1,8 @@
 importScripts('/arsip-sw/sw-arsip.js');
 
-/* Service Worker - Maker Pro v1.2.6
+/* Service Worker - Maker Pro v1.2.7
+   v1.2.7: /maker disimpan hanya satu salinan (salinan lama ?v=... dibuang) agar kerangka baru yang dipakai saat offline.
    v1.2.6: memuat pembersih cache UI lama milik /arsip (arsip-sw/sw-arsip.js); logika Maker Pro tidak diubah.
-   v1.2.5: demo.zip ikut disimpan untuk mode offline (demo.json lama tetap dicoba sebagai cadangan).
 
    Struktur situs: halaman aplikasi di /maker, berkas pendamping di akar situs (/).
    Strategi:
@@ -10,8 +10,8 @@ importScripts('/arsip-sw/sw-arsip.js');
      (tidak lagi cache-first, jadi versi baru langsung terpakai saat online).
    - Berkas satu asal (demo.zip, demo.json, ikon, dll) + font Google: tampilkan cache dulu, perbarui di latar belakang.
    - Permintaan lain (mis. cek lisensi api.github.com) TIDAK disentuh sama sekali. */
-const APP_VERSION = 'v1.2.6';
-const CACHE_NAME = 'maker-pro-' + APP_VERSION;
+const APP_VERSION = 'v1.2.7';
+const CACHE_NAME = 'maker-pro-v1.2.6'; // nama sengaja tetap agar font & demo offline tidak terhapus
 const APP_PAGE = '/maker';
 const CORE_FILES = [
   APP_PAGE,
@@ -40,7 +40,10 @@ self.addEventListener('install', (event) => {
     await Promise.all(CORE_FILES.map(async (url) => {
       try {
         const res = await fetch(new Request(url, { cache: 'reload' }));
-        if (res && res.ok) await cache.put(url, await cleanResponse(res));
+        if (res && res.ok) {
+          if (url === APP_PAGE) await cache.delete(url, { ignoreSearch: true });
+          await cache.put(url, await cleanResponse(res));
+        }
       } catch (e) { /* abaikan */ }
     }));
     await self.skipWaiting();
@@ -77,7 +80,10 @@ self.addEventListener('fetch', (event) => {
         const fresh = await fetch(req);
         if (fresh && fresh.ok) {
           const copy = await cleanResponse(fresh.clone());
-          cache.put(req, copy).catch(() => {});
+          if (new URL(req.url).pathname === APP_PAGE) {
+            await cache.delete(APP_PAGE, { ignoreSearch: true });
+            await cache.put(APP_PAGE, copy).catch(() => {});
+          } else cache.put(req, copy).catch(() => {});
         }
         return fresh;
       } catch (e) {
