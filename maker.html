@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v3 (3.0.6): sidik perangkat dikunci, formulir daftar tidak muncul lagi untuk yang sudah punya akun, daftar aman diulang saat sinyal buruk.
-v2 (3.0.6): halaman daftar resmi, data sama dengan form profil, pilihan pajang hobi/IG, nomor versi dihapus dari tampilan. -->
+v4 (3.0.7): di browser Instagram/Facebook/TikTok, pengguna baru diarahkan ke Chrome sebelum isi data.
+v3 (3.0.6): sidik perangkat dikunci, formulir daftar tidak muncul lagi untuk yang sudah punya akun, daftar aman diulang saat sinyal buruk. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -13,6 +13,12 @@ v2 (3.0.6): halaman daftar resmi, data sama dengan form profil, pilihan pajang h
 <body>
 <h2>Arsip Dakwah &amp; Studio Poster Maker Pro</h2>
 <p id="m">Memuat...</p>
+<div id="g" hidden>
+<button id="gc">Buka di Chrome</button>
+<button id="gs">Salin tautan</button>
+<p id="gp">Kalau Chrome tidak terbuka, ketuk ⋮ atau ⋯ di kanan atas lalu pilih “Buka di Chrome” / “Buka di browser”.</p>
+<button id="gl">Tetap daftar di browser ini</button>
+</div>
 <button id="u" hidden>Coba lagi</button>
 <div id="f">
 <div class="c">Situs resmi <a href="https://instagram.com/tauhidsunnah_id" target="_blank" rel="noopener">@tauhidsunnah_id</a> &amp; <a href="https://instagram.com/an.nashiha_daily" target="_blank" rel="noopener">@an.nashiha_daily</a>, dikembangkan oleh Muhram Nur Surisma.</div>
@@ -36,6 +42,7 @@ v2 (3.0.6): halaman daftar resmi, data sama dengan form profil, pilihan pajang h
 <button id="br" hidden>Akun sudah dihapus admin? Daftar baru</button>
 </div>
 <script>
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
 (function(){
 let FP='';
         async function sha(s) {
@@ -78,11 +85,20 @@ async function ambil(v){const{r,fp}=await kirim(f=>fetch(API+'/api/kode?v='+v,{c
   await idb('put',c,'k');return c}
 async function mulai(){let c;try{c=await idb('get','k')}catch(e){}
  if(c){await jalan(c.html);if(navigator.onLine&&ls('kom_tk'))ambil(c.v).catch(()=>{});return}
-   if(!ls('kom_tk'))return tampil('Daftar atau pulihkan ID (butuh internet sekali).',1);
+   if(!ls('kom_tk')&&dalamApp)return gerbang();
+  if(!ls('kom_tk'))return tampil('Daftar atau pulihkan ID (butuh internet sekali).',1);
   $('f').style.display='none';$('u').hidden=true;$('m').textContent='Memuat...';
   try{c=await ambil('');await jalan(c.html)}
   catch(e){if(e===401){tampil('Akun Anda sudah ada, jangan daftar lagi. Sesinya terputus, cukup pulihkan.',0);return}
     $('m').textContent=(typeof e==='string'?e:'Butuh internet untuk pertama kali.')+' Akun Anda aman, tidak perlu daftar ulang.';$('u').hidden=false}}
+const dalamApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|musical_ly|TikTok|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
+function keChrome(){const tanpa=location.host+location.pathname+location.search;
+  location.href=/Android/i.test(navigator.userAgent)?'intent://'+tanpa+'#Intent;scheme=https;package=com.android.chrome;end':'googlechromes://'+tanpa}
+function gerbang(){$('m').textContent='Anda sedang di browser bawaan aplikasi. Buka di Chrome dulu supaya akun tersimpan aman.';$('f').style.display='none';$('g').hidden=false;
+  try{if(/Android/i.test(navigator.userAgent)&&!sessionStorage.getItem('oto')){sessionStorage.setItem('oto','1');keChrome()}}catch(e){}}
+$('gc').onclick=keChrome;
+$('gs').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>{$('gs').textContent='Tautan disalin'}).catch(()=>{prompt('Salin tautan ini:',location.href)});
+$('gl').onclick=()=>{$('g').hidden=true;tampil('Daftar atau pulihkan ID (butuh internet sekali).',1)};
 function tampil(pesan,baru){$('m').textContent=pesan;$('f').style.display='block';$('reg').style.display=baru?'':'none';$('br').hidden=!!baru;
   if(!baru){document.querySelector('details').open=true;$('uid').value=ls('kom_uid')}}
 let sibuk=0;
