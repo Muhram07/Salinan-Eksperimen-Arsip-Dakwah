@@ -1,20 +1,35 @@
 <!DOCTYPE html>
+<!-- Kerangka Maker, urutan cadangan:
+v2 (3.0.6): halaman daftar resmi, data sama dengan form profil, pilihan pajang hobi/IG, nomor versi dihapus dari tampilan.
+v1 (3.0.4): kerangka awal, kode asli dikirim Worker. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Studio Poster Maker Pro</title>
 <link rel="manifest" href="/postermaker.manifest.json">
-<style>body{background:#111;color:#eee;font:15px sans-serif;max-width:360px;margin:auto;padding:24px}h3{color:#D4AF37}input,select,button{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:8px;border:1px solid #555;background:#1c1c1c;color:#eee}button{background:#D4AF37;color:#111;font-weight:700}#f{display:none}</style>
+<style>body{background:#111;color:#eee;font:14px/1.5 system-ui,sans-serif;max-width:400px;margin:auto;padding:20px}h2{color:#D4AF37;margin:0;font-size:20px}a{color:#D4AF37}ul{padding-left:18px}.c{background:#181818;border:1px solid #3a3320;border-radius:12px;padding:12px;margin:12px 0}label{display:block;margin-top:10px;color:#bbb}input,select,button{width:100%;box-sizing:border-box;margin-top:4px;padding:11px;border-radius:8px;border:1px solid #555;background:#1c1c1c;color:#eee;font:inherit}label.k{display:flex;gap:8px;align-items:center;margin-top:6px}.k input{width:auto;margin:0}button{background:#D4AF37;color:#111;font-weight:700;margin-top:14px}summary{color:#D4AF37;margin-top:16px}#f{display:none}</style>
 </head>
 <body>
-<h3>Studio Poster Maker Pro <small>v3.0.4</small></h3>
+<h2>Arsip Dakwah &amp; Studio Poster Maker Pro</h2>
 <p id="m">Memuat...</p>
 <div id="f">
-<input id="nama" placeholder="Nama"><input id="tgl" type="date"><select id="gender"><option value="L">Ikhwan</option><option value="P">Akhwat</option></select><input id="kota" placeholder="Kota"><input id="wa" inputmode="tel" placeholder="Nomor WA">
-<button id="d">Daftar</button>
-<p>Sudah punya ID? Isi tanggal lahir di atas.</p>
-<input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><button id="p">Pulihkan</button>
+<div class="c">Situs resmi <a href="https://instagram.com/tauhidsunnah_id" target="_blank" rel="noopener">@tauhidsunnah_id</a> &amp; <a href="https://instagram.com/an.nashiha_daily" target="_blank" rel="noopener">@an.nashiha_daily</a>, dikembangkan oleh Muhram Nur Surisma.</div>
+<p><b>Buat akun sekali, lalu lanjutkan:</b></p>
+<ul><li>Unduh konten dakwah, beri suka dan komentar</li><li>Edit poster dan video</li><li>Pisahkan suara orang dan alat musik</li><li>Tetap bisa dibuka offline setelah masuk</li></ul>
+<div class="c">Data dipakai untuk akun dan profil komunitas. <b>Nomor WA hanya dilihat admin.</b> Hobi dan Instagram tampil hanya jika Anda centang. Demi keamanan, info perangkat dan lokasi (jika diizinkan) juga dicatat. Kami tidak meminta kata sandi Instagram, OTP, atau data bank. Akun gratis; sebagian fitur lanjutan memerlukan VIP.</div>
+<label>Nama tampilan<input id="nama" type="text" ></label>
+<label>Tanggal lahir (untuk pemulihan akun)<input id="tgl" type="date" ></label>
+<label>Jenis<select id="gender"><option value="L">Ikhwan</option><option value="P">Akhwat</option></select></label>
+<label>Kota / kabupaten<input id="kota" type="text" ></label>
+<label>Nomor WhatsApp<input id="wa" type="tel" ></label>
+<label>Hobi (boleh kosong)<input id="hobi" type="text" ></label>
+<label class="k"><input type="checkbox" id="shob">Pajang hobi di profil</label>
+<label>Instagram dakwah (boleh kosong)<input id="ig" type="text" ></label>
+<label class="k"><input type="checkbox" id="sig">Pajang Instagram di profil</label>
+<label>Bermanhaj salaf?<select id="manhaj"><option value="ya">Ya</option><option value="belajar" selected>Masih belajar</option><option value="bukan">Bukan</option></select></label>
+<button id="d">Daftar dan lanjutkan</button>
+<details><summary>Sudah punya ID? Pulihkan akun</summary><p>Isi tanggal lahir di atas, lalu ID Anda.</p><input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><button id="p">Pulihkan</button></details>
 </div>
 <script>
 (function(){
@@ -62,7 +77,7 @@ async function mulai(){let c;try{c=await idb('get','k')}catch(e){}
 async function akun(path,body){$('m').textContent='Mengirim...';await fpReady;try{const j=await(await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':FP},body:JSON.stringify(body)})).json();
  if(!j.tk){$('m').textContent=j.e==='dup'?'Sudah terdaftar di perangkat ini, pakai Pulihkan.':'Gagal, periksa data ('+j.e+').';return}
  localStorage.setItem('kom_tk',j.tk);localStorage.setItem('kom_fp',FP);mulai()}catch(e){$('m').textContent='Sambungan gagal.'}}
-$('d').onclick=()=>akun('/api/register',{nama:$('nama').value,tgl:$('tgl').value,gender:$('gender').value,kota:$('kota').value,wa:$('wa').value,dev:devId()});
+$('d').onclick=()=>akun('/api/register',{nama:$('nama').value,tgl:$('tgl').value,gender:$('gender').value,kota:$('kota').value,wa:$('wa').value,hobi:$('hobi').value,manhaj:$('manhaj').value,ig:$('ig').value.trim().replace(/^.*instagram\.com\//i,'').replace(/^@|[\/?].*$/g,''),sig:$('sig').checked?1:0,shob:$('shob').checked?1:0,dev:devId()});
 $('p').onclick=()=>akun('/api/recover',{uid:$('uid').value,tgl:$('tgl').value,dev:devId()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 mulai();
