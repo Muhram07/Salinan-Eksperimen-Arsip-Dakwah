@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v5 (3.0.8): Arsip jadi beranda (/maker#arsip), penegasan buat akun harus di Chrome.
-v4 (3.0.7): di browser Instagram/Facebook/TikTok, pengguna baru diarahkan ke Chrome sebelum isi data. -->
+v6 (3.0.9): pertanyaan aqidah, tanggal pemulihan DD/MM/YYYY.
+v5 (3.0.8): Arsip jadi beranda (/maker#arsip), penegasan buat akun harus di Chrome. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -38,9 +38,16 @@ v4 (3.0.7): di browser Instagram/Facebook/TikTok, pengguna baru diarahkan ke Chr
 <label>Instagram dakwah (boleh kosong)<input id="ig" type="text" ></label>
 <label class="k"><input type="checkbox" id="sig">Pajang Instagram di profil</label>
 <label>Bermanhaj salaf?<select id="manhaj"><option value="ya">Ya</option><option value="belajar" selected>Masih belajar</option><option value="bukan">Bukan</option></select></label>
+<p><b>Di manakah Allah Ta'ala?</b> (dilihat admin)</p>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="aq" value="A" style="width:auto;flex:none;margin-top:4px"><span>A. Beristiwa' di atas Arasy (sesuai keagungan-Nya, tanpa menyerupai makhluk) (tanpa takwil, tanpa tahrif, tanpa ta'thil, tanpa takyif, dan tanpa tamtsil)</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="aq" value="B" style="width:auto;flex:none;margin-top:4px"><span>B. Ada tanpa tempat dan tanpa arah</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="aq" value="C" style="width:auto;flex:none;margin-top:4px"><span>C. Ada di mana-mana (menyatu dengan seluruh ciptaan-Nya)</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="aq" value="D" style="width:auto;flex:none;margin-top:4px"><span>D. Di dalam hati hamba-Nya yang beriman</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="radio" name="aq" value="E" style="width:auto;flex:none;margin-top:4px"><span>E. Tidak ada di atas maupun di bawah, melainkan hanya sebagai "wujud mutlak" dalam pikiran manusia</span></label>
+
 <button id="d">Daftar dan lanjutkan</button>
 </div>
-<details><summary>Sudah punya ID? Pulihkan akun</summary><p>Isi ID dan tanggal lahir yang Anda daftarkan.</p><input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><input id="tgl2" type="date"><button id="p">Pulihkan</button></details>
+<details><summary>Sudah punya ID? Pulihkan akun</summary><p>Isi ID dan tanggal lahir yang Anda daftarkan.</p><input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><input id="tgl2" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"><button id="p">Pulihkan</button></details>
 <button id="br" hidden>Akun sudah dihapus admin? Daftar baru</button>
 </div>
 <script>
@@ -116,8 +123,8 @@ async function akun(path,body){if(sibuk)return;sibuk=1;$('d').disabled=$('p').di
 function rk(){let k=ls('kom_rk');if(!k){k='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('kom_rk',k)}return k}
 $('u').onclick=()=>mulai();
 $('br').onclick=()=>tampil('Daftar akun baru.',1);
-$('d').onclick=()=>akun('/api/register',{nama:$('nama').value,tgl:$('tgl').value,gender:$('gender').value,kota:$('kota').value,wa:$('wa').value,hobi:$('hobi').value,manhaj:$('manhaj').value,ig:$('ig').value.trim().replace(/^.*instagram\.com\//i,'').replace(/^@|[\/?].*$/g,''),sig:$('sig').checked?1:0,shob:$('shob').checked?1:0,dev:devId(),rk:rk()});
-$('p').onclick=()=>akun('/api/recover',{uid:$('uid').value,tgl:$('tgl2').value||$('tgl').value,dev:devId()});
+$('d').onclick=()=>!document.querySelector('[name=aq]:checked')?($('m').textContent='Jawab dulu pertanyaan "Di manakah Allah Ta\'ala?"',scrollTo(0,0)):akun('/api/register',{nama:$('nama').value,tgl:$('tgl').value,gender:$('gender').value,kota:$('kota').value,wa:$('wa').value,hobi:$('hobi').value,manhaj:$('manhaj').value,aqidah:(document.querySelector('[name=aq]:checked')||{}).value||'',ig:$('ig').value.trim().replace(/^.*instagram\.com\//i,'').replace(/^@|[\/?].*$/g,''),sig:$('sig').checked?1:0,shob:$('shob').checked?1:0,dev:devId(),rk:rk()});
+$('p').onclick=()=>akun('/api/recover',{uid:$('uid').value,tgl:(v=>{const m=String(v).trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):v})($('tgl2').value)||$('tgl').value,dev:devId()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 mulai();
 })();
