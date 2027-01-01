@@ -1,6 +1,5 @@
-importScripts('/arsip-sw/sw-arsip.js');
-
-/* Service Worker - Maker Pro v1.2.7
+/* Service Worker - Maker Pro v1.2.8
+   v1.2.8: arsip-sw/sw-arsip.js dilebur ke berkas ini (bersihkan cache halaman lama, "/" diarahkan ke /maker).
    v1.2.7: /maker disimpan hanya satu salinan (salinan lama ?v=... dibuang) agar kerangka baru yang dipakai saat offline.
    v1.2.6: memuat pembersih cache UI lama milik /arsip (arsip-sw/sw-arsip.js); logika Maker Pro tidak diubah.
 
@@ -10,7 +9,7 @@ importScripts('/arsip-sw/sw-arsip.js');
      (tidak lagi cache-first, jadi versi baru langsung terpakai saat online).
    - Berkas satu asal (demo.zip, demo.json, ikon, dll) + font Google: tampilkan cache dulu, perbarui di latar belakang.
    - Permintaan lain (mis. cek lisensi api.github.com) TIDAK disentuh sama sekali. */
-const APP_VERSION = 'v1.2.7';
+const APP_VERSION = 'v1.2.8';
 const CACHE_NAME = 'maker-pro-v1.2.6'; // nama sengaja tetap agar font & demo offline tidak terhapus
 const APP_PAGE = '/maker';
 const CORE_FILES = [
@@ -25,6 +24,8 @@ const CORE_FILES = [
   '/apple-touch-icon.png'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// Halaman lama yang dibuang dari SEMUA cache (dulu di sw-arsip.js)
+const HALAMAN_LAMA = ['/', '/index.html', '/index', '/arsip', '/arsip.html'];
 
 /* Respons hasil redirect tidak boleh dipakai untuk navigasi: bersihkan dulu */
 async function cleanResponse(res) {
@@ -54,7 +55,16 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k.startsWith('maker-pro-') && k !== CACHE_NAME).map((k) => caches.delete(k)));
+    for (const k of await caches.keys()) {
+      const c = await caches.open(k);
+      for (const halaman of HALAMAN_LAMA) await c.delete(halaman, { ignoreSearch: true });
+    }
     await self.clients.claim();
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    wins.forEach((w) => {
+      const p = new URL(w.url).pathname;
+      if (p === '/' || p === '/index.html') w.navigate('/maker');
+    });
   })());
 });
 
@@ -64,6 +74,13 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.mode === 'navigate') {
+    const p = new URL(req.url).pathname;
+    if (p === '/' || p === '/index.html') {
+      event.respondWith(Response.redirect(new URL(APP_PAGE, self.location.origin).href, 302));
+      return;
+    }
+  }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
