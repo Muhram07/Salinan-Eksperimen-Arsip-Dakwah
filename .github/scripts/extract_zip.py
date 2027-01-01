@@ -9,6 +9,8 @@ import json
 import zipfile
 import shutil
 import sys
+import html
+from urllib.parse import quote
 import yaml  # FIX: Library YAML sekarang benar-benar digunakan
 
 # Kamus pemetaan bulan Hijriah versi bersih NON-PETIK
@@ -244,6 +246,66 @@ def fix_folder_sequences(posters_root):
             os.rename(old_path, new_path)
             print(f"🔄 Auto-Urutkan: {kat_folder}/{folder} -> {new_folder_name}")
 
+# ---------- Halaman publik untuk Google (/materi/) + sitemap otomatis ----------
+SITUS = "https://file-dakwah-muhram-of.pages.dev"
+NAMA_SITUS = "Arsip Dakwah Manhaj Salaf"
+CSS = ("body{font:17px/1.7 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem;"
+       "color-scheme:light dark}img{max-width:100%;height:auto}h1{line-height:1.3}")
+
+def teks_html(md):
+    hasil = []
+    for blok in re.split(r"\n\s*\n", md.strip()):
+        b = html.escape(blok.strip())
+        if not b: continue
+        b = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", b, flags=re.DOTALL)
+        judul = re.match(r"#+\s*(.+)$", b)
+        hasil.append(f"<h2>{judul.group(1)}</h2>" if judul else '<p dir="auto">' + b.replace("\n", "<br>") + "</p>")
+    return "\n".join(hasil)
+
+def halaman(url, judul, deskripsi, isi, gambar=None):
+    j, d = html.escape(judul), html.escape(deskripsi)
+    og = f'<meta property="og:image" content="{gambar}">' if gambar else ""
+    return (f'<!doctype html><html lang="id"><head><meta charset="utf-8">'
+            f'<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{j}</title><meta name="description" content="{d}">'
+            f'<link rel="canonical" href="{url}"><meta property="og:title" content="{j}">'
+            f'<meta property="og:description" content="{d}">{og}<style>{CSS}</style></head><body>'
+            f'<nav><a href="/materi/">Semua materi</a> · <a href="/maker">Buka aplikasi</a></nav>{isi}</body></html>')
+
+def tulis(path, teks):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f: f.write(teks)
+
+def build_seo(posters):
+    shutil.rmtree("materi", ignore_errors=True)  # dibuat ulang, jadi poster terhapus ikut hilang
+    data = sorted(posters, key=lambda p: (p["kategori"], str(p["judul"])))
+    link = lambda p: f'<li><a href="/materi/{quote(p["path"])}/">{html.escape(str(p["judul"]))}</a></li>'
+    urls = [f"{SITUS}/maker", f"{SITUS}/materi/"]
+    for p in data:
+        url = f"{SITUS}/materi/{quote(p['path'])}/"
+        urls.append(url)
+        judul, sub = str(p["judul"]).strip(), str(p["sub_judul"] or "").strip()
+        polos = " ".join(re.sub(r"[#*_>`]", "", p["content"]).split())
+        deskripsi = (sub or polos or judul)[:155]
+        gambar = [f"{SITUS}/posters/{quote(p['path'])}/{quote(g)}" for g in p["images"].split(", ")
+                  if os.path.exists(os.path.join("posters", p["path"], g))]
+        isi = f"<main><h1>{html.escape(judul)}</h1><p>{html.escape(sub)}</p>"
+        isi += "".join(f'<img src="{g}" alt="{html.escape(judul)}" loading="lazy">' for g in gambar)
+        isi += teks_html(p["content"])
+        isi += f"<p>Kategori: {html.escape(p['kategori'])}<br>Topik: {html.escape(str(p['tags']))}</p></main>"
+        lain = [q for q in data if q["kategori"] == p["kategori"] and q is not p][:5]
+        if lain: isi += "<h2>Materi terkait</h2><ul>" + "".join(map(link, lain)) + "</ul>"
+        tulis(os.path.join("materi", p["path"], "index.html"),
+              halaman(url, f"{judul} | {NAMA_SITUS}", deskripsi, isi, gambar[0] if gambar else None))
+    daftar = f"<h1>{NAMA_SITUS}</h1>"
+    for k in sorted({p["kategori"] for p in data}):
+        daftar += f"<h2>{html.escape(k)}</h2><ul>" + "".join(link(p) for p in data if p["kategori"] == k) + "</ul>"
+    tulis("materi/index.html", halaman(f"{SITUS}/materi/", f"Materi Dakwah | {NAMA_SITUS}",
+          "Kumpulan poster dan materi dakwah sunnah: tauhid, akidah, sholat, doa, dzikir, adab, dan lainnya.", daftar))
+    tulis("./sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          + "".join(f"<url><loc>{html.escape(u)}</loc></url>\n" for u in urls) + "</urlset>\n")
+    print(f"✅ Halaman Google dibuat: {len(data)} materi.")
+
 def build_manifest():
     repo_root = os.getcwd()
     posters_dir = os.path.join(repo_root, "posters")
@@ -308,6 +370,7 @@ def build_manifest():
         json.dump(manifest_data, f, ensure_ascii=False, indent=2)
 
     print(f"✅ Manifest dibuat! Total: {len(posters_list)} poster.")
+    build_seo(posters_list)
 
 if __name__ == "__main__":
     extract_all_zips()
