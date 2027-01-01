@@ -250,7 +250,8 @@ def fix_folder_sequences(posters_root):
 SITUS = "https://file-dakwah-muhram-of.pages.dev"
 NAMA_SITUS = "Arsip Dakwah Manhaj Salaf"
 CSS = ("body{font:17px/1.7 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem;"
-       "color-scheme:light dark}img{max-width:100%;height:auto}h1{line-height:1.3}")
+       "background:#fff;color:#111}img{max-width:100%;height:auto}h1{line-height:1.3}"
+       "a,a:visited{color:#0b57d0}")
 
 def teks_html(md):
     hasil = []
@@ -258,6 +259,7 @@ def teks_html(md):
         b = html.escape(blok.strip())
         if not b: continue
         b = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", b, flags=re.DOTALL)
+        b = re.sub(r"(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])", r"<strong>\1</strong>", b)
         judul = re.match(r"#+\s*(.+)$", b)
         hasil.append(f"<h2>{judul.group(1)}</h2>" if judul else '<p dir="auto">' + b.replace("\n", "<br>") + "</p>")
     return "\n".join(hasil)
@@ -284,9 +286,9 @@ def build_seo(posters):
     for p in data:
         url = f"{SITUS}/materi/{quote(p['path'])}/"
         urls.append(url)
-        judul, sub = str(p["judul"]).strip(), str(p["sub_judul"] or "").strip()
+        judul, sub = str(p["judul"]).strip(), str(p["sub_judul"] or "").replace("*", "").strip()
         polos = " ".join(re.sub(r"[#*_>`]", "", p["content"]).split())
-        deskripsi = (sub or polos or judul)[:155]
+        deskripsi = (polos or sub or judul)[:155]  # isi dulu: sub judul sering hanya kredit
         gambar = [f"{SITUS}/posters/{quote(p['path'])}/{quote(g)}" for g in p["images"].split(", ")
                   if os.path.exists(os.path.join("posters", p["path"], g))]
         isi = f"<main><h1>{html.escape(judul)}</h1><p>{html.escape(sub)}</p>"
