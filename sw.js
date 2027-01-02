@@ -1,7 +1,6 @@
-/* Service Worker - Maker Pro v1.2.8
+/* Service Worker - Maker Pro v1.2.9
+   v1.2.9: rilis bersama Kerangka v18 dan Maker v3.4.5.
    v1.2.8: arsip-sw/sw-arsip.js dilebur ke berkas ini (bersihkan cache halaman lama, "/" diarahkan ke /maker).
-   v1.2.7: /maker disimpan hanya satu salinan (salinan lama ?v=... dibuang) agar kerangka baru yang dipakai saat offline.
-   v1.2.6: memuat pembersih cache UI lama milik /arsip (arsip-sw/sw-arsip.js); logika Maker Pro tidak diubah.
 
    Struktur situs: halaman aplikasi di /maker, berkas pendamping di akar situs (/).
    Strategi:
@@ -9,7 +8,7 @@
      (tidak lagi cache-first, jadi versi baru langsung terpakai saat online).
    - Berkas satu asal (demo.zip, demo.json, ikon, dll) + font Google: tampilkan cache dulu, perbarui di latar belakang.
    - Permintaan lain (mis. cek lisensi api.github.com) TIDAK disentuh sama sekali. */
-const APP_VERSION = 'v1.2.8';
+const APP_VERSION = 'v1.2.9';
 const CACHE_NAME = 'maker-pro-v1.2.6'; // nama sengaja tetap agar font & demo offline tidak terhapus
 const APP_PAGE = '/maker';
 const CORE_FILES = [

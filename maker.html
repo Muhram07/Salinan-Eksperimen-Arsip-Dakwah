@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v17: log out dua konfirmasi, halaman login tanpa form daftar, tombol isi otomatis di tabel data login.
-v16: halaman Masuk kembali setelah log out, pemantau format ID ARS, contoh tanggal netral. -->
+v18: login di aplikasi iPhone, tanggal lahir tanpa batas tahun.
+v17: log out dua konfirmasi, halaman login tanpa form daftar, tombol isi otomatis di tabel data login. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -119,7 +119,7 @@ ul>li{display:flex;align-items:center;justify-content:center}
 <button id="d">Daftar dan lanjutkan</button>
 <p class="err" id="ed" hidden></p>
 </div>
-<details><summary>Sudah punya ID? Pulihkan akun</summary><p>Isi ID dan tanggal lahir yang Anda daftarkan.</p><div class="c"><b style="color:#D4AF37">Lupa ID ARS?</b> Hubungi owner di Instagram <a href="https://instagram.com/tauhidsunnah_id" target="_blank" rel="noopener">@tauhidsunnah_id</a> untuk memulihkan akun. Ganti HP atau browser juga lewat owner.</div><input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><input id="tgl2" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10"><button id="p">Pulihkan</button><p class="err" id="ep" hidden></p></details>
+<details><summary>Sudah punya ID? Pulihkan akun</summary><p>Isi ID dan tanggal lahir yang Anda daftarkan.</p><div class="c"><b style="color:#D4AF37">Lupa ID ARS?</b> Hubungi owner di Instagram <a href="https://instagram.com/tauhidsunnah_id" target="_blank" rel="noopener">@tauhidsunnah_id</a> untuk memulihkan akun. Ganti HP atau browser juga lewat owner.</div><input id="uid" placeholder="ARS-XXXX-XXXX-XXXX"><input id="tgl2" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="12"><button id="p">Pulihkan</button><p class="err" id="ep" hidden></p></details>
 <button id="br" hidden>Akun sudah dihapus admin? Daftar baru</button>
 </div>
 <script>
@@ -201,7 +201,7 @@ async function ambil(v){const{r,fp}=await kirim(f=>fetch(API+'/api/kode?v='+v,{c
   localStorage.setItem('kom_fp',fp);if(r.headers.get('content-type').includes('json'))return null;
   const c={v:r.headers.get('x-v'),html:await r.text()};if(!c.html.includes('</html>'))throw 'Unduhan terputus.';
   await simpan(c.v,c.html);return c}
-async function mulai(){susulIngat();let c;try{c=await baca()}catch(e){}
+async function mulai(){susulIngat();catatHw();let c;try{c=await baca()}catch(e){}
  if(c&&!ls('spm_keluar')){await jalan(c.html);if(navigator.onLine&&ls('kom_tk'))ambil(c.v).catch(()=>{});return}
    if(!ls('kom_tk')&&dalamApp)return gerbang();
   if(ls('spm_keluar'))return halamanMasuk();
@@ -244,9 +244,9 @@ $('f').addEventListener('input',e=>{const l=e.target.closest('label');if(!l)retu
 async function akun(path,body){if(sibuk)return;sibuk=1;$('d').disabled=$('p').disabled=true;$('m').textContent='Mengirim...';beres();
   const di=path==='/api/recover'?'ep':'ed';
   try{let j,fp;
-    if(path==='/api/recover'){const h=await kirim(f=>fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':f},body:JSON.stringify(body)}));j=await h.r.json();fp=h.fp}
+    if(path==='/api/recover'){const h=await kirim(f=>fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':f},body:JSON.stringify({...body,hw:HW})}));j=await h.r.json();fp=h.fp}
     else{await fpReady;fp=ls('kom_fp')||FP;j=await(await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':fp},body:JSON.stringify(body)})).json()}
-    if(!j.tk){gagal(di,j.e==='dup'?'Nomor WhatsApp atau data ini sudah punya akun. Pakai browser yang sama dengan saat pertama daftar, lalu Pulihkan. Bila tidak bisa, hubungi admin.':j.e==='banned'?'Akun diblokir admin.':j.e==='batas'?'Terlalu banyak percobaan, coba lagi besok.':j.e==='busy'?'Server sedang padat, ketuk lagi. ID tidak akan dobel.':j.e==='gagal'?'Data belum cocok. Periksa ID ARS dan tanggal lahir, lalu pastikan memakai HP dan browser yang sama seperti saat daftar (bukan mode privat). Bila tetap gagal, hubungi owner.':'Gagal, periksa data ('+j.e+').');if(j.e==='gagal'&&$('f').classList.contains('masuk')){$('br').textContent='Akun sudah dihapus admin? Daftar baru';$('br').hidden=false}return}
+    if(!j.tk){gagal(di,j.e==='dup'?'Nomor WhatsApp atau data ini sudah punya akun. Pakai browser yang sama dengan saat pertama daftar, lalu Pulihkan. Bila tidak bisa, hubungi admin.':j.e==='banned'?'Akun diblokir admin.':j.e==='batas'?'Terlalu banyak percobaan, coba lagi besok.':j.e==='busy'?'Server sedang padat, ketuk lagi. ID tidak akan dobel.':j.e==='gagal'?(navigator.standalone?'Untuk aplikasi di iPhone: buka dulu versi website di Chrome/Safari satu kali saat online, lalu coba lagi. ':'')+'Data belum cocok. Periksa ID ARS dan tanggal lahir, lalu pastikan memakai HP dan browser yang sama seperti saat daftar (bukan mode privat). Bila tetap gagal, hubungi owner.':'Gagal, periksa data ('+j.e+').');if(j.e==='gagal'&&$('f').classList.contains('masuk')){$('br').textContent='Akun sudah dihapus admin? Daftar baru';$('br').hidden=false}return}
     localStorage.setItem('kom_tk',j.tk);localStorage.setItem('kom_fp',fp);localStorage.setItem('kom_uid',j.uid);localStorage.removeItem('kom_rk');localStorage.removeItem('spm_keluar');const o={uid:j.uid,tgl:dmy(body.tgl),fp};await ingat(o);if(path==='/api/register')await kartu(o);await mulai()}
   catch(e){gagal(di,'Sambungan gagal. Ketuk lagi, ID tidak akan dobel.')}
   finally{sibuk=0;$('d').disabled=$('p').disabled=false}}
@@ -254,10 +254,14 @@ function rk(){let k=ls('kom_rk');if(!k){k='r'+Date.now().toString(36)+Math.rando
 $('u').onclick=()=>mulai();
 $('br').onclick=()=>tampil('Daftar akun baru.',1);
 $('d').onclick=()=>periksa()&&akun('/api/register',{nama:$('nama').value,tgl:$('tgl').value,gender:$('gender').value,kota:$('kota').value,wa:$('wa').value,hobi:$('hobi').value,manhaj:$('manhaj').value,aqidah:(document.querySelector('[name=aq]:checked')||{}).value||'',ig:$('ig').value.trim().replace(/^.*instagram\.com\//i,'').replace(/^@|[\/?].*$/g,''),sig:$('sig').checked?1:0,shob:$('shob').checked?1:0,dev:devId(),rk:rk()});
-$('p').onclick=()=>(!$('uid').value.trim()||!($('tgl2').value.trim()||$('tgl').value))?gagal('ep','Isi ID ARS dan tanggal lahir dulu.'):akun('/api/recover',{uid:$('uid').value,tgl:(v=>{const m=String(v).trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):v})($('tgl2').value)||$('tgl').value,dev:devId()});
+$('p').onclick=()=>(!$('uid').value.trim()||!($('tgl2').value.trim()||$('tgl').value))?gagal('ep','Isi ID ARS dan tanggal lahir dulu.'):akun('/api/recover',{uid:$('uid').value,tgl:(v=>{const m=String(v).trim().match(/^(\d{1,2})\D(\d{1,2})\D(\d{4,6})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):v})($('tgl2').value)||$('tgl').value,dev:devId()});
 /* v15: ingatan login, disimpan ganda (localStorage + IndexedDB) */
 const dmy=t=>String(t||'').split('-').reverse().join('/'),rata=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const tglSah=v=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v);if(!m)return false;const d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()===+m[1]&&d.getMonth()===m[2]-1&&+m[3]>1900&&d<new Date()};
+const tglSah=v=>{const m=/^(\d\d)\/(\d\d)\/(\d{4,6})$/.exec(v);if(!m)return false;const d=+m[1],b=+m[2],y=+m[3];return y>0&&b>0&&b<13&&d>0&&d<=[31,y%4===0&&y%100!==0||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][b-1]};
+/* ciri perangkat yang sama antara browser dan aplikasi layar utama */
+const HW=[Math.min(screen.width,screen.height),Math.max(screen.width,screen.height),window.devicePixelRatio,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.maxTouchPoints].join('|');
+try{localStorage.setItem('spm_hw',HW)}catch(e){}
+function catatHw(){if(navigator.onLine&&ls('kom_tk'))fetch(API+'/api/me?hw='+encodeURIComponent(HW),{headers:{'x-tk':ls('kom_tk'),'x-fp':ls('kom_fp')||''}}).catch(()=>{})}
 async function bacaIngat(){try{const a=JSON.parse(ls('spm_ingat'));if(a&&a.uid)return a}catch(e){}try{return await idb('get','ingat')||null}catch(e){return null}}
 async function ingat(o){try{localStorage.setItem('spm_ingat',JSON.stringify(o))}catch(e){}try{await idb('put',o,'ingat')}catch(e){}
   try{navigator.storage.persist().catch(()=>{})}catch(e){}}
@@ -277,9 +281,9 @@ function kartu(o){return new Promise(y=>{const w=document.createElement('div');w
   tabel(w.firstChild.children[2],o);w.querySelector('.ig-ok').onclick=()=>{w.remove();y()};document.body.appendChild(w)})}
 (function(){const i=$('tgl2'),h=document.createElement('p');h.className='ig-cek';h.setAttribute('aria-live','polite');i.after(h);
   const cek=()=>{const v=i.value,ok=tglSah(v);h.textContent=!v?'':ok?'✓ Format tanggal lahir sudah benar, siap dipakai':'✗ Gunakan DD/MM/YYYY dengan garis miring, contoh 01/01/2001';h.classList.toggle('ok',ok)};
-  i.addEventListener('input',e=>{if(!String(e.inputType).startsWith('delete')){const v=i.value.trim(),m=/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/.exec(v);
+  i.addEventListener('input',e=>{if(!String(e.inputType).startsWith('delete')){const v=i.value.trim(),m=/^(\d{1,2})\D(\d{1,2})\D(\d{4,6})$/.exec(v);
       if(m)i.value=m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3];
-      else{const p=v.split(/\D+/),n=p.length;if(n>1&&!p[n-1])p[n-2]=p[n-2].padStart(2,'0');const d=p.join('').slice(0,8);i.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')}}
+      else{const p=v.split(/\D+/),n=p.length;if(n>1&&!p[n-1])p[n-2]=p[n-2].padStart(2,'0');const d=p.join('').slice(0,10);i.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')}}
     cek()});
   const kirimLama=$('p').onclick;$('p').onclick=async()=>{if(i.value&&!tglSah(i.value)){cek();return gagal('ep','Tanggal lahir harus DD/MM/YYYY, contoh 01/01/2001.')}
     const a=await bacaIngat();if(a&&a.fp&&rata(a.uid)===rata($('uid').value))localStorage.setItem('kom_fp',a.fp);kirimLama()};
