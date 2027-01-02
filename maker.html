@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v16: halaman Masuk kembali setelah log out, pemantau format ID ARS, contoh tanggal netral.
-v15: ingatan login di browser (ID ARS + tanggal lahir, tombol salin), format tanggal otomatis, pratinjau M2 dan M3. -->
+v17: log out dua konfirmasi, halaman login tanpa form daftar, tombol isi otomatis di tabel data login.
+v16: halaman Masuk kembali setelah log out, pemantau format ID ARS, contoh tanggal netral. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -204,11 +204,12 @@ async function ambil(v){const{r,fp}=await kirim(f=>fetch(API+'/api/kode?v='+v,{c
 async function mulai(){susulIngat();let c;try{c=await baca()}catch(e){}
  if(c&&!ls('spm_keluar')){await jalan(c.html);if(navigator.onLine&&ls('kom_tk'))ambil(c.v).catch(()=>{});return}
    if(!ls('kom_tk')&&dalamApp)return gerbang();
-  if(!ls('kom_tk')&&ls('spm_keluar'))return halamanMasuk();
+  if(ls('spm_keluar'))return halamanMasuk();
+  if(!ls('kom_tk')){const m=await bacaIngat();if(m&&m.uid||ls('kom_uid'))return halamanMasuk('Sesi Anda berakhir. Masuk kembali untuk melanjutkan.')}
   if(!ls('kom_tk'))return tampil('Daftar atau pulihkan ID (butuh internet sekali).',1);
   $('f').style.display='none';$('pv').hidden=true;$('u').hidden=true;$('m').textContent='Memuat...';
   try{c=await ambil('');await jalan(c.html)}
-  catch(e){if(e===401){tampil('Akun Anda sudah ada, jangan daftar lagi. Sesinya terputus, cukup pulihkan.',0);return}
+  catch(e){if(e===401){halamanMasuk('Sesi Anda berakhir. Masuk kembali untuk melanjutkan.');return}
     $('m').textContent=(typeof e==='string'?e:'Butuh internet untuk pertama kali.')+' Akun Anda aman, tidak perlu daftar ulang.';$('u').hidden=false}}
 const dalamApp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|musical_ly|TikTok|BytedanceWebview|Snapchat|; wv\)/i.test(navigator.userAgent);
 /* tujuan (#kebijakan dll) dititipkan di ?ke= karena link intent membuang bagian # */
@@ -245,7 +246,7 @@ async function akun(path,body){if(sibuk)return;sibuk=1;$('d').disabled=$('p').di
   try{let j,fp;
     if(path==='/api/recover'){const h=await kirim(f=>fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':f},body:JSON.stringify(body)}));j=await h.r.json();fp=h.fp}
     else{await fpReady;fp=ls('kom_fp')||FP;j=await(await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':fp},body:JSON.stringify(body)})).json()}
-    if(!j.tk){gagal(di,j.e==='dup'?'Nomor WhatsApp atau data ini sudah punya akun. Pakai browser yang sama dengan saat pertama daftar, lalu Pulihkan. Bila tidak bisa, hubungi admin.':j.e==='banned'?'Akun diblokir admin.':j.e==='batas'?'Terlalu banyak percobaan, coba lagi besok.':j.e==='busy'?'Server sedang padat, ketuk lagi. ID tidak akan dobel.':j.e==='gagal'?'Data belum cocok. Periksa ID ARS dan tanggal lahir, lalu pastikan memakai HP dan browser yang sama seperti saat daftar (bukan mode privat). Bila tetap gagal, hubungi owner.':'Gagal, periksa data ('+j.e+').');return}
+    if(!j.tk){gagal(di,j.e==='dup'?'Nomor WhatsApp atau data ini sudah punya akun. Pakai browser yang sama dengan saat pertama daftar, lalu Pulihkan. Bila tidak bisa, hubungi admin.':j.e==='banned'?'Akun diblokir admin.':j.e==='batas'?'Terlalu banyak percobaan, coba lagi besok.':j.e==='busy'?'Server sedang padat, ketuk lagi. ID tidak akan dobel.':j.e==='gagal'?'Data belum cocok. Periksa ID ARS dan tanggal lahir, lalu pastikan memakai HP dan browser yang sama seperti saat daftar (bukan mode privat). Bila tetap gagal, hubungi owner.':'Gagal, periksa data ('+j.e+').');if(j.e==='gagal'&&$('f').classList.contains('masuk')){$('br').textContent='Akun sudah dihapus admin? Daftar baru';$('br').hidden=false}return}
     localStorage.setItem('kom_tk',j.tk);localStorage.setItem('kom_fp',fp);localStorage.setItem('kom_uid',j.uid);localStorage.removeItem('kom_rk');localStorage.removeItem('spm_keluar');const o={uid:j.uid,tgl:dmy(body.tgl),fp};await ingat(o);if(path==='/api/register')await kartu(o);await mulai()}
   catch(e){gagal(di,'Sambungan gagal. Ketuk lagi, ID tidak akan dobel.')}
   finally{sibuk=0;$('d').disabled=$('p').disabled=false}}
@@ -266,9 +267,11 @@ async function susulIngat(){try{if(!navigator.onLine||!ls('kom_tk')||!ls('kom_fp
 async function salin(t,b){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   const l=b.textContent;b.textContent='Tersalin ✓';setTimeout(()=>b.textContent=l,1500)}
 const aman='Akun terikat pada browser dan HP tempat mendaftar, jadi ID dan tanggal lahir saja tidak cukup untuk masuk dari browser atau perangkat lain. Tetap simpan untuk diri sendiri.';
-function tabel(el,o){el.className='ig-box';el.innerHTML='<b class="ig-h">Ingatan browser: data login Anda</b><table><tr><th>ID ARS</th><td></td><td><button type="button">Salin</button></td></tr><tr><th>Tanggal lahir</th><td></td><td><button type="button">Salin</button></td></tr></table><button type="button" class="ig-all">Salin keduanya untuk catatan HP</button><small></small>';
+function tabel(el,o,isi){el.className='ig-box';el.innerHTML='<b class="ig-h">Ingatan browser: data login Anda</b><table><tr><th>ID ARS</th><td></td><td><button type="button">Salin</button></td></tr><tr><th>Tanggal lahir</th><td></td><td><button type="button">Salin</button></td></tr></table><button type="button" class="ig-all">Salin keduanya untuk catatan HP</button><small></small>';
   const td=el.querySelectorAll('td'),b=el.querySelectorAll('button');td[0].textContent=o.uid;td[2].textContent=o.tgl;
-  b[0].onclick=()=>salin(o.uid,b[0]);b[1].onclick=()=>salin(o.tgl,b[1]);b[2].onclick=()=>salin('ID ARS: '+o.uid+'\nTanggal lahir: '+o.tgl,b[2]);el.querySelector('small').textContent=aman}
+  b[0].onclick=()=>salin(o.uid,b[0]);b[1].onclick=()=>salin(o.tgl,b[1]);b[2].onclick=()=>salin('ID ARS: '+o.uid+'\nTanggal lahir: '+o.tgl,b[2]);el.querySelector('small').textContent=aman;
+  if(isi){const x=document.createElement('button');x.type='button';x.className='ig-all';x.style.marginTop='8px';x.textContent='Masukkan ke kolom login';
+    x.onclick=()=>{$('uid').value=o.uid;$('uid').dispatchEvent(new Event('change'));$('tgl2').value=o.tgl;$('tgl2').dispatchEvent(new Event('input'))};el.insertBefore(x,el.querySelector('small'))}}
 function kartu(o){return new Promise(y=>{const w=document.createElement('div');w.className='ig-lapis';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');
   w.innerHTML='<div><h3>Pendaftaran berhasil</h3><p>Salin dan simpan data ini sekarang. Dipakai untuk memulihkan akun.</p><div></div><button type="button" class="ig-ok">Sudah saya simpan, lanjutkan</button></div>';
   tabel(w.firstChild.children[2],o);w.querySelector('.ig-ok').onclick=()=>{w.remove();y()};document.body.appendChild(w)})}
@@ -280,7 +283,7 @@ function kartu(o){return new Promise(y=>{const w=document.createElement('div');w
     cek()});
   const kirimLama=$('p').onclick;$('p').onclick=async()=>{if(i.value&&!tglSah(i.value)){cek();return gagal('ep','Tanggal lahir harus DD/MM/YYYY, contoh 01/01/2001.')}
     const a=await bacaIngat();if(a&&a.fp&&rata(a.uid)===rata($('uid').value))localStorage.setItem('kom_fp',a.fp);kirimLama()};
-  bacaIngat().then(a=>{if(!a)return;const d=document.createElement('div');$('uid').before(d);tabel(d,a)})})();
+  bacaIngat().then(a=>{if(!a)return;const d=document.createElement('div');$('uid').before(d);tabel(d,a,true)})})();
 /* v16: pemantau format ID ARS (baru 12 karakter, lama 6 karakter) */
 (function(){const i=$('uid'),h=document.createElement('p');h.className='ig-cek';h.setAttribute('aria-live','polite');i.after(h);i.autocapitalize='characters';i.autocomplete='off';i.spellcheck=false;
   const inti=v=>{let t=rata(v);if(t.startsWith('ARS')&&(t.length===15||t.length===9))t=t.slice(3);return t},
@@ -295,15 +298,17 @@ let bukaKeluar=0;
 window.__spmKeluar=async()=>{if(bukaKeluar)return;if(!navigator.onLine)return alert('Sambungkan internet dulu. Masuk kembali juga butuh internet.');bukaKeluar=1;
   await susulIngat();const a=await bacaIngat();if(!a||a.uid!==ls('kom_uid')){bukaKeluar=0;return alert('Data login belum tersimpan. Coba lagi sebentar agar Anda tidak terkunci di luar.')}
   const host=document.createElement('div'),r=host.attachShadow({mode:'open'});
-  r.innerHTML='<style>'+gayaKeluar+'</style><div class="l" role="dialog" aria-modal="true"><div class="p"><h3>Keluar dari akun?</h3><div>Salin data login ini dulu. Anda memerlukannya untuk masuk kembali.</div><div id="t"></div><label><input type="checkbox" id="h"><span>HP ini dipakai orang lain: hapus ingatan data login dari browser</span></label><div class="a"><button type="button" class="b" id="n">Batal</button><button type="button" id="y">Keluar</button></div></div></div>';
+  r.innerHTML='<style>'+gayaKeluar+'</style><div class="l" role="dialog" aria-modal="true"><div class="p"><div id="s1"><h3>Keluar dari akun?</h3><div>Salin data login ini dulu. Anda memerlukannya untuk masuk kembali.</div><div id="t"></div><label><input type="checkbox" id="h"><span>HP ini dipakai orang lain: hapus ingatan data login dari browser</span></label><div class="a"><button type="button" class="b" id="n">Batal</button><button type="button" id="y">Keluar</button></div></div><div id="s2" hidden><h3>Yakin ingin log out?</h3><p>Anda akan keluar sekarang dan kembali ke halaman login.</p><div class="a"><button type="button" class="b" id="t2">Tidak</button><button type="button" id="ya">Ya, log out</button></div></div></div></div>';
   const q=x=>r.getElementById(x);tabel(q('t'),a);
   q('n').onclick=()=>{host.remove();bukaKeluar=0};
-  q('y').onclick=async()=>{q('y').disabled=true;
+  q('y').onclick=()=>{q('s1').hidden=true;q('s2').hidden=false};
+  q('t2').onclick=q('n').onclick;
+  q('ya').onclick=async()=>{q('ya').disabled=true;
     try{localStorage.setItem('spm_keluar','1');localStorage.removeItem('kom_tk');await idb('delete','k');await idb('delete','k2');
       if(q('h').checked){localStorage.removeItem('spm_ingat');localStorage.removeItem('kom_uid');await idb('delete','ingat')}}catch(e){}
     history.replaceState(null,'',location.pathname+location.search);location.reload()};
   document.body.appendChild(host)};
-function halamanMasuk(){tampil('Anda sudah keluar dengan aman. Masuk kembali untuk melanjutkan.',0);$('pv').hidden=true;
+function halamanMasuk(pesan){tampil(pesan||'Anda sudah keluar dengan aman. Masuk kembali untuk melanjutkan.',0);bacaIngat().then(m=>{$('br').hidden=!!(m&&m.uid||ls('kom_uid'))});$('pv').hidden=true;
   const f=$('f'),sm=f.querySelector('summary'),asal=[sm.textContent,$('p').textContent];f.classList.add('masuk');sm.textContent='Masuk ke akun Anda';$('p').textContent='Masuk';$('br').textContent='Belum punya akun? Daftar';
   if(window.__cekUid)__cekUid();
   $('br').onclick=()=>{f.classList.remove('masuk');sm.textContent=asal[0];$('p').textContent=asal[1];tampil('Daftar akun baru.',1);f.querySelector('details').open=false}}
