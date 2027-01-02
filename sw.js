@@ -1,6 +1,6 @@
-/* Service Worker - Maker Pro v1.2.9
+/* Service Worker - Maker Pro v1.3.0
+   v1.3.0: notifikasi web push.
    v1.2.9: rilis bersama Kerangka v18 dan Maker v3.4.5.
-   v1.2.8: arsip-sw/sw-arsip.js dilebur ke berkas ini (bersihkan cache halaman lama, "/" diarahkan ke /maker).
 
    Struktur situs: halaman aplikasi di /maker, berkas pendamping di akar situs (/).
    Strategi:
@@ -8,7 +8,7 @@
      (tidak lagi cache-first, jadi versi baru langsung terpakai saat online).
    - Berkas satu asal (demo.zip, demo.json, ikon, dll) + font Google: tampilkan cache dulu, perbarui di latar belakang.
    - Permintaan lain (mis. cek lisensi api.github.com) TIDAK disentuh sama sekali. */
-const APP_VERSION = 'v1.2.9';
+const APP_VERSION = 'v1.3.0';
 const CACHE_NAME = 'maker-pro-v1.2.6'; // nama sengaja tetap agar font & demo offline tidak terhapus
 const APP_PAGE = '/maker';
 const CORE_FILES = [
@@ -122,5 +122,21 @@ self.addEventListener('fetch', (event) => {
     if (cached) { event.waitUntil(network); return cached; }
     const res = await network;
     return res || new Response('', { status: 504 });
+  })());
+});
+
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data.json(); } catch (e) {}
+  event.waitUntil(self.registration.showNotification(d.t || 'Arsip Dakwah', {
+    body: d.b || 'Ada kabar baru', tag: d.g || 'spm', renotify: true,
+    icon: '/pwa-icon-192.png', badge: '/pwa-icon-192.png'
+  }));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    return wins.length ? wins[0].focus() : self.clients.openWindow(APP_PAGE);
   })());
 });
