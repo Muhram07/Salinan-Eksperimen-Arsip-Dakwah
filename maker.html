@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Kerangka Maker, urutan cadangan:
-v15: ingatan login di browser (ID ARS + tanggal lahir, tombol salin), format tanggal otomatis, pratinjau M2 dan M3.
-v14: kartu jumlah anggota langsung dari server (/api/usercount). -->
+v16: halaman Masuk kembali setelah log out, pemantau format ID ARS, contoh tanggal netral.
+v15: ingatan login di browser (ID ARS + tanggal lahir, tombol salin), format tanggal otomatis, pratinjau M2 dan M3. -->
 <html lang="id">
 <head>
 <meta charset="UTF-8">
@@ -58,6 +58,7 @@ ul>li{display:flex;align-items:center;justify-content:center}
 .ig-box button{width:auto;margin:0;padding:7px 10px;font-size:12px}.ig-box .ig-all{width:100%}.ig-box small{display:block;margin-top:8px;color:#aaa;line-height:1.5}
 .ig-cek{margin:4px 2px;font-size:12px;color:#ff8a8a;text-align:left}.ig-cek.ok{color:#4ade80}.ig-cek:empty{display:none}
 .ig-lapis{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.82);display:flex;overflow:auto;padding:16px}.ig-lapis>div{margin:auto;width:100%;max-width:380px;background:#1f1c16;border:1px solid #D4AF37;border-radius:20px;padding:18px;color:#eee;text-align:center}.ig-lapis h3{color:#D4AF37;margin:0 0 6px}.ig-lapis .ig-ok{width:100%}
+#f.masuk details{border:1px solid #D4AF37;border-radius:22px;padding:18px 14px;box-shadow:0 18px 50px #0009}#f.masuk summary{pointer-events:none;list-style:none;text-align:center;font-size:20px}#f.masuk summary::-webkit-details-marker{display:none}#f.masuk summary::before{content:"🔒";display:block;font-size:30px}
 </style>
 </head>
 <body>
@@ -201,8 +202,9 @@ async function ambil(v){const{r,fp}=await kirim(f=>fetch(API+'/api/kode?v='+v,{c
   const c={v:r.headers.get('x-v'),html:await r.text()};if(!c.html.includes('</html>'))throw 'Unduhan terputus.';
   await simpan(c.v,c.html);return c}
 async function mulai(){susulIngat();let c;try{c=await baca()}catch(e){}
- if(c){await jalan(c.html);if(navigator.onLine&&ls('kom_tk'))ambil(c.v).catch(()=>{});return}
+ if(c&&!ls('spm_keluar')){await jalan(c.html);if(navigator.onLine&&ls('kom_tk'))ambil(c.v).catch(()=>{});return}
    if(!ls('kom_tk')&&dalamApp)return gerbang();
+  if(!ls('kom_tk')&&ls('spm_keluar'))return halamanMasuk();
   if(!ls('kom_tk'))return tampil('Daftar atau pulihkan ID (butuh internet sekali).',1);
   $('f').style.display='none';$('pv').hidden=true;$('u').hidden=true;$('m').textContent='Memuat...';
   try{c=await ambil('');await jalan(c.html)}
@@ -244,7 +246,7 @@ async function akun(path,body){if(sibuk)return;sibuk=1;$('d').disabled=$('p').di
     if(path==='/api/recover'){const h=await kirim(f=>fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':f},body:JSON.stringify(body)}));j=await h.r.json();fp=h.fp}
     else{await fpReady;fp=ls('kom_fp')||FP;j=await(await fetch(API+path,{method:'POST',headers:{'content-type':'application/json','x-fp':fp},body:JSON.stringify(body)})).json()}
     if(!j.tk){gagal(di,j.e==='dup'?'Nomor WhatsApp atau data ini sudah punya akun. Pakai browser yang sama dengan saat pertama daftar, lalu Pulihkan. Bila tidak bisa, hubungi admin.':j.e==='banned'?'Akun diblokir admin.':j.e==='batas'?'Terlalu banyak percobaan, coba lagi besok.':j.e==='busy'?'Server sedang padat, ketuk lagi. ID tidak akan dobel.':j.e==='gagal'?'Data belum cocok. Periksa ID ARS dan tanggal lahir, lalu pastikan memakai HP dan browser yang sama seperti saat daftar (bukan mode privat). Bila tetap gagal, hubungi owner.':'Gagal, periksa data ('+j.e+').');return}
-    localStorage.setItem('kom_tk',j.tk);localStorage.setItem('kom_fp',fp);localStorage.setItem('kom_uid',j.uid);localStorage.removeItem('kom_rk');const o={uid:j.uid,tgl:dmy(body.tgl),fp};await ingat(o);if(path==='/api/register')await kartu(o);await mulai()}
+    localStorage.setItem('kom_tk',j.tk);localStorage.setItem('kom_fp',fp);localStorage.setItem('kom_uid',j.uid);localStorage.removeItem('kom_rk');localStorage.removeItem('spm_keluar');const o={uid:j.uid,tgl:dmy(body.tgl),fp};await ingat(o);if(path==='/api/register')await kartu(o);await mulai()}
   catch(e){gagal(di,'Sambungan gagal. Ketuk lagi, ID tidak akan dobel.')}
   finally{sibuk=0;$('d').disabled=$('p').disabled=false}}
 function rk(){let k=ls('kom_rk');if(!k){k='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);localStorage.setItem('kom_rk',k)}return k}
@@ -271,14 +273,40 @@ function kartu(o){return new Promise(y=>{const w=document.createElement('div');w
   w.innerHTML='<div><h3>Pendaftaran berhasil</h3><p>Salin dan simpan data ini sekarang. Dipakai untuk memulihkan akun.</p><div></div><button type="button" class="ig-ok">Sudah saya simpan, lanjutkan</button></div>';
   tabel(w.firstChild.children[2],o);w.querySelector('.ig-ok').onclick=()=>{w.remove();y()};document.body.appendChild(w)})}
 (function(){const i=$('tgl2'),h=document.createElement('p');h.className='ig-cek';h.setAttribute('aria-live','polite');i.after(h);
-  const cek=()=>{const v=i.value,ok=tglSah(v);h.textContent=!v?'':ok?'✓ Format benar':'✗ Gunakan DD/MM/YYYY dengan garis miring, contoh 09/12/1999';h.classList.toggle('ok',ok)};
+  const cek=()=>{const v=i.value,ok=tglSah(v);h.textContent=!v?'':ok?'✓ Format tanggal lahir sudah benar, siap dipakai':'✗ Gunakan DD/MM/YYYY dengan garis miring, contoh 01/01/2001';h.classList.toggle('ok',ok)};
   i.addEventListener('input',e=>{if(!String(e.inputType).startsWith('delete')){const v=i.value.trim(),m=/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/.exec(v);
       if(m)i.value=m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3];
       else{const p=v.split(/\D+/),n=p.length;if(n>1&&!p[n-1])p[n-2]=p[n-2].padStart(2,'0');const d=p.join('').slice(0,8);i.value=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('/')}}
     cek()});
-  const kirimLama=$('p').onclick;$('p').onclick=async()=>{if(i.value&&!tglSah(i.value)){cek();return gagal('ep','Tanggal lahir harus DD/MM/YYYY, contoh 09/12/1999.')}
+  const kirimLama=$('p').onclick;$('p').onclick=async()=>{if(i.value&&!tglSah(i.value)){cek();return gagal('ep','Tanggal lahir harus DD/MM/YYYY, contoh 01/01/2001.')}
     const a=await bacaIngat();if(a&&a.fp&&rata(a.uid)===rata($('uid').value))localStorage.setItem('kom_fp',a.fp);kirimLama()};
   bacaIngat().then(a=>{if(!a)return;const d=document.createElement('div');$('uid').before(d);tabel(d,a)})})();
+/* v16: pemantau format ID ARS (baru 12 karakter, lama 6 karakter) */
+(function(){const i=$('uid'),h=document.createElement('p');h.className='ig-cek';h.setAttribute('aria-live','polite');i.after(h);i.autocapitalize='characters';i.autocomplete='off';i.spellcheck=false;
+  const inti=v=>{let t=rata(v);if(t.startsWith('ARS')&&(t.length===15||t.length===9))t=t.slice(3);return t},
+  rapi=t=>'ARS-'+(t.length===12?t.slice(0,4)+'-'+t.slice(4,8)+'-'+t.slice(8):t),
+  cek=()=>{const t=inti(i.value),ok=t.length===12||t.length===6&&!t.startsWith('ARS');h.textContent=!i.value?'':ok?'✓ Format ID ARS sudah benar':'✗ Gunakan format ARS-XXXX-XXXX-XXXX, contoh ARS-ABCD-2345-EFGH';h.classList.toggle('ok',ok)};
+  i.addEventListener('input',()=>{const t=inti(i.value);if(t.length===12&&!(rata(i.value).length===12&&t.startsWith('ARS')))i.value=rapi(t);cek()});
+  i.addEventListener('change',()=>{const t=inti(i.value);if(t.length===12||t.length===6&&!t.startsWith('ARS'))i.value=rapi(t);cek()});
+  window.__cekUid=cek})();
+/* v16: log out */
+const gayaKeluar=':host{all:initial}.l{position:fixed;inset:0;z-index:2147483647;background:#000d;display:flex;overflow:auto;padding:16px;font:14px/1.5 system-ui,sans-serif;color:#eee}.p{margin:auto;width:100%;max-width:380px;box-sizing:border-box;background:#1f1c16;border:1px solid #D4AF37;border-radius:20px;padding:18px}h3{color:#D4AF37;margin:0 0 6px}button{font:600 13px system-ui,sans-serif;background:#D4AF37;color:#111;border:0;border-radius:10px;padding:9px 12px}.ig-box{border:1px solid #6b5a22;border-radius:14px;padding:12px;margin:10px 0}.ig-h{color:#D4AF37}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{padding:7px 3px;border-bottom:1px solid #3a321a;text-align:left;font-size:13px}td{font-weight:700;overflow-wrap:anywhere}.ig-all{width:100%}small{display:block;margin-top:8px;color:#aaa}label{display:flex;gap:8px;margin:10px 0}.a{display:flex;gap:10px}.a button{flex:1;padding:12px}.b{background:#3a3528;color:#eee}';
+let bukaKeluar=0;
+window.__spmKeluar=async()=>{if(bukaKeluar)return;if(!navigator.onLine)return alert('Sambungkan internet dulu. Masuk kembali juga butuh internet.');bukaKeluar=1;
+  await susulIngat();const a=await bacaIngat();if(!a||a.uid!==ls('kom_uid')){bukaKeluar=0;return alert('Data login belum tersimpan. Coba lagi sebentar agar Anda tidak terkunci di luar.')}
+  const host=document.createElement('div'),r=host.attachShadow({mode:'open'});
+  r.innerHTML='<style>'+gayaKeluar+'</style><div class="l" role="dialog" aria-modal="true"><div class="p"><h3>Keluar dari akun?</h3><div>Salin data login ini dulu. Anda memerlukannya untuk masuk kembali.</div><div id="t"></div><label><input type="checkbox" id="h"><span>HP ini dipakai orang lain: hapus ingatan data login dari browser</span></label><div class="a"><button type="button" class="b" id="n">Batal</button><button type="button" id="y">Keluar</button></div></div></div>';
+  const q=x=>r.getElementById(x);tabel(q('t'),a);
+  q('n').onclick=()=>{host.remove();bukaKeluar=0};
+  q('y').onclick=async()=>{q('y').disabled=true;
+    try{localStorage.setItem('spm_keluar','1');localStorage.removeItem('kom_tk');await idb('delete','k');await idb('delete','k2');
+      if(q('h').checked){localStorage.removeItem('spm_ingat');localStorage.removeItem('kom_uid');await idb('delete','ingat')}}catch(e){}
+    history.replaceState(null,'',location.pathname+location.search);location.reload()};
+  document.body.appendChild(host)};
+function halamanMasuk(){tampil('Anda sudah keluar dengan aman. Masuk kembali untuk melanjutkan.',0);$('pv').hidden=true;
+  const f=$('f'),sm=f.querySelector('summary'),asal=[sm.textContent,$('p').textContent];f.classList.add('masuk');sm.textContent='Masuk ke akun Anda';$('p').textContent='Masuk';$('br').textContent='Belum punya akun? Daftar';
+  if(window.__cekUid)__cekUid();
+  $('br').onclick=()=>{f.classList.remove('masuk');sm.textContent=asal[0];$('p').textContent=asal[1];tampil('Daftar akun baru.',1);f.querySelector('details').open=false}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 mulai();
 })();
